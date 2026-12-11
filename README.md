@@ -1,0 +1,23 @@
+# Sarum Schola
+
+The Psalter of the 1662 Book of Common Prayer (Coverdale), sung to the Gregorian psalm tones.
+Every verse is set out in square notation; press play (or tap a verse) and it sings along,
+lighting up each syllable and note as it goes. Psalms are arranged by the prayer book's
+thirty-day cycle, with today's Morning and Evening Prayer psalms on the front page.
+
+**Web app:** https://eatonconnor.com/sarumschola/ (on iPhone: Share → Add to Home Screen)
+**Android:** [SarumSchola.apk](SarumSchola.apk)
+
+## Building
+
+- `./app/build.sh` builds `SarumSchola.apk` from `app/assets/` (the same page the website uses).
+- `./publish_pages.sh` publishes the web app to the `gh-pages` branch.
+- `node tests/app_test.js --browser` runs the tests (`--browser` drives headless Chrome).
+- `tools/build_psalter.py` regenerates `app/assets/psalter.js` (needs `pyphen`).
+
+## Sources
+
+- Psalter text: the 1662 Book of Common Prayer, as transcribed by Lynda M. Howell (eskimo.com/~lhowell/bcp1662).
+- Psalm tone formulas: [jgabc](https://github.com/bbloomf/jgabc) by Benjamin Bloomfield (public domain).
+- Syllable stresses: the CMU Pronouncing Dictionary (BSD licence).
+- Fonts: EB Garamond and Cinzel Decorative (SIL Open Font Licence).

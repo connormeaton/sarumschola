@@ -89,6 +89,28 @@ async function browser() {
     await b.eval(`$("setBtn").click(); $("gloriaSw").click()`);
     check("turning the Gloria off leaves six verses", await b.eval(`document.querySelectorAll(".verse").length === 6`));
     await b.eval(`$("gloriaSw").click(); closeSheets()`);
+    // practice: pick a passage, loop it slowly
+    await b.eval(`$("practiceBtn").click()`);
+    check("practise starts with the current verse selected", await b.eval(`practice && sel.part === "verse" && document.querySelectorAll(".syl.sel").length > 5`));
+    await b.eval(`document.querySelector('.syl[data-v="1"][data-h="1"][data-s="2"]').click(); document.querySelector('.syl[data-v="1"][data-h="1"][data-s="5"]').click()`);
+    check("two taps pick a passage (4 syllables)", await b.eval(`document.querySelectorAll(".syl.sel").length === 4 && !pending`));
+    await b.eval(`document.querySelector('[data-rate="2"]').click(); $("playBtn").click()`);
+    await sleep(3200);
+    check("the passage repeats, counting the times round", await b.eval(`playing && looping && reps >= 2 && cursor.v === 1 && cursor.h === 1 && cursor.s <= 5`));
+    await b.eval(`document.querySelector('[data-part="end"]').click()`);
+    check("'ending' selects the verse's closing cadence and plays it", await b.eval(`sel.part === "end" && sel.a.h === 1 && sel.b.s === pointed[sel.a.v].term.length - 1 && playing`));
+    check("½ speed doubles the length of each beat", await b.eval(`(() => { const f = beat(); cfg.prate = 0; const h = beat(); cfg.prate = 2; return Math.abs(h - 2 * f) < 1e-9; })()`));
+    await b.eval(`stop(); $("practiceBtn").click()`);
+    check("leaving practice clears the selection", await b.eval(`!practice && !document.querySelector(".syl.sel")`));
+    // voice range
+    const tenorStart = await b.eval(`toneRange().start`);
+    await b.eval(`$("setBtn").click(); document.querySelector('[data-recite="67"]').click()`);
+    check("Soprano raises the starting note 10 semitones, and the pitch pipe shows it", await b.eval(`cfg.recite === 67 && toneRange().start === ${tenorStart} + 10 && $("pipeBtn").textContent.replace(/\\s/g, "") === ("♪startson" + noteName(toneRange().start).replace(/<[^>]+>/g, ""))`));
+    await b.eval(`$("pDown").click()`);
+    check("the stepper fine-tunes by a semitone", await b.eval(`cfg.recite === 66`));
+    await b.eval(`document.querySelector('[data-recite="57"]').click(); document.querySelector('[data-sound="organ"]').click()`);
+    check("sound choice is remembered", await b.eval(`JSON.parse(localStorage.sarumschola).sound === "organ"`));
+    await b.eval(`document.querySelector('[data-sound="soft"]').click(); closeSheets()`);
     check("Android back: closes nothing open → leaves the psalm", await b.eval(`handleBack() && !document.body.classList.contains("psalm")`));
     await b.eval(`document.querySelector('[data-office]').click()`); await sleep(300);
     check("an office opens its first psalm with 'n of m'", await b.eval(`/· 1 of \\d/.test($("pCtx").textContent)`));

@@ -126,6 +126,38 @@
   .small:active .iconbtn { transform: scale(.94); background: var(--deep); }
   .small:disabled { opacity: .35; }
 
+  .pills { display: flex; justify-content: center; gap: 8px; margin: 8px 0 14px; }
+  .pills .tonepill { margin: 0; }
+  .tonepill.pipe { color: var(--ink); font-size: 16px; }
+  .tonepill.pipe b { color: var(--accent); font-weight: 500; }
+  .tonepill:active { transform: scale(.96); background: var(--deep); }
+
+  /* ---------- practice ---------- */
+  #practice { position: fixed; left: 0; right: 0; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 6; display: none;
+              background: rgba(253,247,236,.98); border-top: 1px solid var(--rule); box-shadow: 0 -3px 12px var(--shadow); padding: 10px 14px 6px; }
+  body.practice.psalm #practice { display: block; }
+  body.practice { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+  #practice > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .prtop { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+  #prSel { flex: 1; font-size: 16px; line-height: 1.25; }
+  #prSel b { color: var(--accent); font-weight: 500; }
+  #prSel i { color: var(--soft); }
+  #prReps { color: var(--green); font-style: italic; font-size: 15px; }
+  .prx { border: none; background: none; color: var(--faint); font-size: 18px; padding: 4px 6px; }
+  .prrow { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .prl { width: 48px; color: var(--faint); font-style: italic; font-size: 14px; }
+  .prrow .chip { padding: 3px 12px; font-size: 15.5px; }
+  .prrow .chip.loop { margin-left: auto; }
+  .prhint { color: var(--faint); font-style: italic; font-size: 13.5px; text-align: center; margin-top: 6px; }
+  body.practice #practiceBtn .iconbtn { background: var(--accent); border-color: var(--accent); }
+  body.practice #practiceBtn .iconbtn svg { stroke: var(--card); }
+  .syl.sel .tx { background: rgba(111,138,104,.18); border-radius: 0; }
+  .syl.sela .tx { border-radius: 5px 0 0 5px; box-shadow: inset 2px 0 0 var(--green); }
+  .syl.selb .tx { border-radius: 0 5px 5px 0; box-shadow: inset -2px 0 0 var(--green); }
+  .syl.sela.selb .tx { border-radius: 5px; box-shadow: inset 2px 0 0 var(--green), inset -2px 0 0 var(--green); }
+  .syl.sel.on .tx { background: var(--accent); }
+  .setting.col { flex-direction: column; align-items: stretch; gap: 8px; }
+
   /* ---------- sheets ---------- */
   .scrim { position: fixed; inset: 0; background: rgba(43,34,28,.32); z-index: 9; display: none; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card); border-radius: 18px 18px 0 0;
@@ -186,14 +218,21 @@
   </div></div>
   <div class="wrap">
     <div class="ctx" id="pCtx"></div>
-    <button class="tonepill" id="tonePill"></button>
+    <div class="pills"><button class="tonepill" id="tonePill"></button><button class="tonepill pipe" id="pipeBtn" aria-label="Sound the starting note"></button></div>
     <div id="verses"></div>
     <div class="endnav" id="endnav"></div>
   </div>
 </div>
 
+<div id="practice">
+  <div class="prtop"><div id="prSel"></div><span id="prReps"></span><button class="prx" id="prClose" aria-label="Stop practising">✕</button></div>
+  <div class="prrow"><span class="prl">Learn</span><button class="chip" data-part="verse">verse</button><button class="chip" data-part="med">mediation</button><button class="chip" data-part="end">ending</button></div>
+  <div class="prrow"><span class="prl">Speed</span><button class="chip" data-rate="0">½</button><button class="chip" data-rate="1">¾</button><button class="chip" data-rate="2">full</button>
+    <button class="chip loop" id="prLoop">⟲ repeat</button></div>
+  <div class="prhint">or tap the first and last syllable of any passage</div>
+</div>
 <div id="player"><div class="row">
-  <button class="small" id="prevPs"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M11 6l-6 6 6 6M19 6l-6 6 6 6"/></svg></div><span>psalm</span></button>
+  <button class="small" id="practiceBtn"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></div><span>practise</span></button>
   <button class="small" id="prevV"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><span>verse</span></button>
   <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24"><path class="tri" d="M7 4.5v15l13-7.5z"/><path class="pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
   <button class="small" id="nextV"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><span>verse</span></button>
@@ -203,8 +242,11 @@
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="toneSheet"><div class="grab"></div><h3>Psalm tone</h3><div id="toneList"></div></div>
 <div class="sheet" id="setSheet"><div class="grab"></div><h3>Singing</h3>
-  <div class="setting"><div class="lbl">Reciting note<small>the pitch most of each verse is sung on</small></div>
-    <div class="stepper"><button id="pDown">−</button><output id="pitchOut"></output><button id="pUp">+</button></div></div>
+  <div class="setting col"><div class="lbl">Your voice<small>sets the pitch to suit your range; fine-tune below</small></div>
+    <div class="chips" id="voiceChips"></div></div>
+  <div class="setting"><div class="lbl">Starting note<small id="rangeOut"></small></div>
+    <div class="stepper"><button id="pDown" aria-label="lower">−</button><output id="pitchOut"></output><button id="pUp" aria-label="higher">+</button></div></div>
+  <div class="setting col"><div class="lbl">Sound</div><div class="chips" id="soundChips"></div></div>
   <div class="setting"><div class="lbl">Pace<small>how quickly the syllables go by</small></div>
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
   <div class="setting"><div class="lbl">Glory be to the Father<small>sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
@@ -221,7 +263,7 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {} },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "soft", prate: 1, ploop: true },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 
@@ -437,8 +479,10 @@ function render() {
   const next = seq[k + 1], prev = seq[k - 1];
   $("endnav").innerHTML = (prev != null ? `<button data-go="${prev}">‹ ${unitTitle(prev)}</button>` : "") +
     (next != null ? `<button class="main" data-go="${next}">${unitTitle(next)} ›</button>` : `<button data-home="1">Back to the psalter</button>`);
-  $("prevPs").disabled = prev == null; $("nextPs").disabled = next == null;
+  $("nextPs").disabled = next == null;
   cursor = { v: 0, h: 0, s: 0 };
+  renderPipe();
+  if (practice) { sel = null; pending = false; selectVerse(0, "verse"); }
 }
 $("endnav").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
@@ -446,6 +490,12 @@ $("endnav").addEventListener("click", e => {
 });
 $("verses").addEventListener("click", e => {
   const v = e.target.closest(".verse"); if (!v) return;
+  if (practice) {
+    const c = e.target.closest(".syl[data-v]");
+    if (c) tapSyllable({ v: +c.dataset.v, h: +c.dataset.h, s: +c.dataset.s });
+    else selectVerse(+v.dataset.verse, "verse");
+    return;
+  }
   playFrom({ v: +v.dataset.verse, h: 0, s: 0 });
 });
 function step(d) {
@@ -457,71 +507,149 @@ function step(d) {
 }
 
 // ---------------------------------------------------------------- sound
-let ac = null;
+// A soft, warm voice: a few gentle overtones, two voices a hair apart (like a small choir),
+// a slow vibrato that blooms on longer notes, and a little church acoustic around it.
+const SOUNDS = {
+  soft:  { name: "Soft voice", h: [1, .3, .11, .05, .025], cut: 3, vib: 7, chorus: 5, attack: .09, wet: .3 },
+  flute: { name: "Flute",      h: [1, .14, .06, .02],       cut: 4, vib: 4, chorus: 0, attack: .06, wet: .26 },
+  organ: { name: "Organ",      h: [1, .5, .28, .2, .12, .08, .05, .035], cut: 5, vib: 0, chorus: 3, attack: .04, wet: .34 },
+};
+let ac = null, bus = null;
 function audio() {
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
   if (ac.state === "suspended") ac.resume();
+  if (!bus) bus = makeBus(ac);
   return ac;
 }
 function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
-// a soft reed-organ voice: overtones falling away, the deepest turned down for small speakers
-function organWave(c, f) {
-  const K = Math.max(1, Math.min(32, Math.floor(8000 / f))), imag = new Float32Array(K + 1);
-  for (let k = 1; k <= K; k++) imag[k] = Math.pow(k, -1.45) * Math.max(.3, 1 / (1 + Math.pow(130 / (f * k), 2))) * (k % 2 ? 1 : .8);
-  return c.createPeriodicWave(new Float32Array(K + 1), imag);
+// dry + reverb → gentle compressor → speaker
+function makeBus(c) {
+  const out = c.createDynamicsCompressor(), dry = c.createGain(), verb = c.createConvolver(), wet = c.createGain();
+  out.threshold.value = -18; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
+  verb.buffer = churchImpulse(c, 2.8);
+  dry.connect(out); verb.connect(wet); wet.connect(out); out.connect(c.destination);
+  return { dry, verb, wet };
+}
+// a made-up stone room: decaying noise that grows darker as it fades
+function churchImpulse(c, secs) {
+  const n = Math.floor(c.sampleRate * secs), buf = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch); let y = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, a = 0.55 * Math.pow(1 - t, 0.6) + 0.02;            // high frequencies die away first
+      y += a * ((Math.random() * 2 - 1) - y);
+      d[i] = y * Math.pow(1 - t, 2.4) * (i < c.sampleRate * .012 ? i / (c.sampleRate * .012) : 1);
+    }
+  }
+  return buf;
+}
+// how much of each overtone: the sound's recipe, with the deepest partials (which phone speakers can't play) eased down
+function wave(c, f, s) {
+  const imag = new Float32Array(s.h.length + 1);
+  s.h.forEach((a, k) => imag[k + 1] = a * Math.max(.35, 1 / (1 + Math.pow(140 / (f * (k + 1)), 2))));
+  return c.createPeriodicWave(new Float32Array(s.h.length + 1), imag);
+}
+function makeVoice(c, f0) {
+  const s = SOUNDS[cfg.sound] || SOUNDS.soft, w = wave(c, f0, s);
+  const amp = c.createGain(), filt = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain();
+  filt.type = "lowpass"; filt.Q.value = .3; filt.frequency.value = Math.min(3600, Math.max(700, f0 * s.cut));
+  amp.gain.value = 0; lfo.frequency.value = 5.1; depth.gain.value = 0; lfo.connect(depth);
+  const oscs = (s.chorus ? [-s.chorus, s.chorus] : [0]).map(dt => {
+    const o = c.createOscillator(); o.setPeriodicWave(w); o.frequency.value = f0; o.detune.value = dt;
+    depth.connect(o.frequency); o.connect(filt); return o;
+  });
+  const lvl = oscs.length > 1 ? .7 : 1;
+  filt.connect(amp); amp.connect(bus.dry); amp.connect(bus.verb);
+  bus.wet.gain.value = s.wet;
+  return { s, amp, filt, oscs, depth, lvl,
+    start(t) { oscs.forEach(o => o.start(t)); lfo.start(t); },
+    // glide to a note; the vibrato waits a moment, then blooms
+    note(f, t, glide, held) {
+      oscs.forEach(o => o.frequency.setTargetAtTime(f, t - .01, glide));
+      filt.frequency.setTargetAtTime(Math.min(3600, Math.max(700, f * s.cut)), t, .05);
+      const cents = s.vib * (held ? 1 : .35);
+      depth.gain.setTargetAtTime(0, t, .03);
+      depth.gain.setTargetAtTime(f * cents * .000578, t + .2, .18);
+    },
+    stop(t) {
+      amp.gain.cancelScheduledValues(t); amp.gain.setValueAtTime(amp.gain.value, t); amp.gain.linearRampToValueAtTime(0, t + .12);
+      oscs.forEach(o => { try { o.stop(t + .15); } catch (e) {} }); try { lfo.stop(t + .15); } catch (e) {}
+    } };
 }
 const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
+// one note on its own: the pitch pipe, and the preview when the pitch changes
+function soundNote(m, len = .9) {
+  const c = audio(), t = c.currentTime + .03, v = makeVoice(c, midiF(m)), G = .34 * v.lvl;
+  v.start(t); v.note(midiF(m), t, .001, true);
+  v.amp.gain.setValueAtTime(0, t); v.amp.gain.setTargetAtTime(G, t, v.s.attack / 2);
+  v.amp.gain.setTargetAtTime(0, t + len, .12);
+  setTimeout(() => v.stop(c.currentTime), (len + .8) * 1000);
+}
 
-let playing = false, voice = null, events = [], evAt = 0, schedAt = 0, timer = null, raf = 0, cursor = { v: 0, h: 0, s: 0 }, lastCell = null, lastNote = null;
-let lastRow = -1, userScrollAt = 0, contTimer = null;
-const beat = () => 0.36 / SPEEDS[cfg.speed][1];
+let playing = false, voice = null, events = [], base = [], evAt = 0, schedAt = 0, timer = null, raf = 0, cursor = { v: 0, h: 0, s: 0 }, lastCell = null, lastNote = null;
+let lastRow = -1, userScrollAt = 0, contTimer = null, looping = false, reps = 0;
+const beat = () => 0.36 / SPEEDS[cfg.speed][1] / (practice ? PRACTICE_RATES[cfg.prate][1] : 1);
+const shift = () => cfg.recite - tenorMidi(toneOf(unit)[0]);
+const before = (a, b) => a.v !== b.v ? a.v < b.v : a.h !== b.h ? a.h < b.h : a.s <= b.s;   // a comes no later than b
 
-function playFrom(c) {
+// the notes from one syllable (to another, if given), as events with times in beats
+function noteList(from, to) {
+  showVerses((to || from).v + 3); pointUpTo(pointed.length);
+  const [tone] = toneOf(unit), clef = TONES[tone].clef, sh = shift();
+  let tl = timeline(pointed, from.v).ev.filter(e => before(from, e) && (!to || before(e, to)));
+  if (!tl.length) return [];
+  const t0 = tl[0].t;
+  return tl.map(e => Object.assign({}, e, { t: e.t - t0, midi: midiOf(e.p, clef, e.flat) + sh }));
+}
+function playFrom(c) { start(noteList(c), false); }
+function start(list, loop) {
   stop(true);
-  showVerses(c.v + 3); pointUpTo(pointed.length);
-  const [tone] = toneOf(unit), shift = cfg.recite - tenorMidi(tone), clef = TONES[tone].clef;
-  const tl = timeline(pointed, c.v).ev;
-  const k0 = tl.findIndex(e => e.v > c.v || (e.v === c.v && (e.h > c.h || (e.h === c.h && e.s >= c.s))));
-  const from = tl[Math.max(0, k0)].t;
-  const c0 = audio(), t0 = c0.currentTime + 0.15, b = beat();
-  events = tl.slice(Math.max(0, k0)).map(e => Object.assign(e, { at: t0 + (e.t - from) * b, dur: e.d * b, midi: midiOf(e.p, clef, e.flat) + shift }));
-  if (!events.length) return;
+  if (!list.length) return;
+  const c0 = audio(), t0 = c0.currentTime + 0.15;
+  base = list; looping = loop; reps = 1;
+  events = list.map(e => Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat() }));
   session("playback");
-  const osc = c0.createOscillator(), filt = c0.createBiquadFilter(), g = c0.createGain();
-  filt.type = "lowpass"; filt.frequency.value = 2600; filt.Q.value = .5;
-  osc.setPeriodicWave(organWave(c0, midiF(cfg.recite)));
-  osc.frequency.value = midiF(events[0].midi);
-  g.gain.value = 0;
-  osc.connect(filt); filt.connect(g); g.connect(c0.destination);
-  osc.start(t0 - 0.05);
-  voice = { osc, g };
+  voice = makeVoice(c0, midiF(events[0].midi));
+  voice.start(t0 - 0.05);
   evAt = 0; schedAt = 0; playing = true; lastRow = -1;
   document.body.classList.add("playing");
   keepAwake(true);
   schedule();
   timer = setInterval(schedule, 80);
   raf = requestAnimationFrame(follow);
+  showReps();
 }
 // put the next second or so of notes on the audio clock
 function schedule() {
   if (!voice) return;
-  const c = ac, horizon = c.currentTime + 1.2, G = .3;
+  const c = ac, horizon = c.currentTime + 1.2, G = .34 * voice.lvl;
+  if (looping && schedAt >= events.length - 1) {            // practising: queue the passage again after a breath
+    const last = events[events.length - 1], t0 = last.at + last.dur + 1.6 * beat();
+    base.forEach(e => events.push(Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat(), rep: true })));
+  }
   while (schedAt < events.length && events[schedAt].at < horizon) {
-    const e = events[schedAt], nx = events[schedAt + 1], f = midiF(e.midi), gp = voice.g.gain, fp = voice.osc.frequency;
-    fp.setTargetAtTime(f, e.at, e.first ? 0.006 : 0.012);
-    const lvl = G * (pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s].stress ? 1 : .86);
-    if (e.first) { gp.setTargetAtTime(lvl * .55, e.at - 0.035, 0.012); }   // a small lift between syllables
-    gp.setTargetAtTime(lvl, e.at, 0.018);
+    const e = events[schedAt], nx = events[schedAt + 1], f = midiF(e.midi), gp = voice.amp.gain;
+    const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
+    const lvl = G * (syl && syl.stress ? 1 : .84), held = e.dur > .45;
+    const fresh = schedAt === 0 || events[schedAt - 1].at + events[schedAt - 1].dur < e.at - .01;   // after a breath
+    voice.note(f, e.at, fresh ? .001 : (e.first ? .022 : .035), held);
+    if (fresh) { gp.setValueAtTime(0, e.at - .005); gp.setTargetAtTime(lvl, e.at, voice.s.attack / 2.5); }
+    else if (e.first) { gp.setTargetAtTime(lvl * .7, e.at - .05, .02); gp.setTargetAtTime(lvl, e.at, .03); }   // a soft new syllable
+    else gp.setTargetAtTime(lvl, e.at, .03);
     const end = e.at + e.dur;
-    if (!nx || nx.at > end + 0.01) gp.setTargetAtTime(0, end - 0.03, 0.04);  // a breath
+    if (!nx || nx.at > end + 0.01) gp.setTargetAtTime(0, end - 0.06, 0.07);      // a breath
     schedAt++;
   }
-  if (schedAt >= events.length && c.currentTime > events[events.length - 1].at + events[events.length - 1].dur + 0.3) finished();
+  const last = events[events.length - 1];
+  if (!looping && schedAt >= events.length && c.currentTime > last.at + last.dur + 0.4) finished();
 }
 function follow() {
   if (!playing) return;
   const now = ac.currentTime - (ac.outputLatency || 0);
-  while (evAt + 1 < events.length && events[evAt + 1].at <= now) evAt++;
+  while (evAt + 1 < events.length && events[evAt + 1].at <= now) {
+    evAt++;
+    if (looping && events[evAt].t === 0 && evAt > 0) { reps++; showReps(); }
+  }
   const e = events[evAt];
   if (e && e.at <= now) mark(e);
   raf = requestAnimationFrame(follow);
@@ -546,31 +674,26 @@ function mark(e) {
 }
 function keepInView(cell) {
   if (performance.now() - userScrollAt < 2500) return;     // the reader is scrolling: leave them be
-  const r = cell.getBoundingClientRect(), top = 120, bottom = window.innerHeight - 110;
-  if (r.top < top || r.bottom > bottom - 60) window.scrollBy({ top: r.top - window.innerHeight * 0.32, behavior: "smooth" });
+  const r = cell.getBoundingClientRect(), top = 120, bottom = window.innerHeight - (practice ? 230 : 110);
+  if (r.top < top || r.bottom > bottom - 40) window.scrollBy({ top: r.top - window.innerHeight * 0.3, behavior: "smooth" });
 }
 ["touchmove", "wheel"].forEach(t => window.addEventListener(t, () => userScrollAt = performance.now(), { passive: true }));
 
 function stop(quiet) {
   clearTimeout(contTimer); contTimer = null;
-  if (voice) {
-    const t = ac.currentTime, gp = voice.g.gain;
-    gp.cancelScheduledValues(t); voice.osc.frequency.cancelScheduledValues(t);
-    gp.setValueAtTime(gp.value, t); gp.linearRampToValueAtTime(0, t + 0.06);
-    try { voice.osc.stop(t + 0.08); } catch (e) {}
-    voice = null;
-  }
+  if (voice) { voice.stop(ac.currentTime); voice = null; }
   clearInterval(timer); cancelAnimationFrame(raf);
   if (lastNote) lastNote.classList.remove("on");
   lastNote = null;
-  if (!quiet && lastCell) { lastCell.classList.remove("on"); lastCell = null; }
   if (lastCell) { lastCell.classList.remove("on"); lastCell = null; }
-  playing = false;
+  playing = false; looping = false;
   document.body.classList.remove("playing");
   keepAwake(false);
+  showReps();
 }
 function finished() {
   stop();
+  if (practice) return;                                     // a practised passage just ends; the selection stays
   document.querySelectorAll(".verse.cur").forEach(x => x.classList.remove("cur"));
   cursor = { v: 0, h: 0, s: 0 };
   const seq = sequence(), next = seq[seq.indexOf(unit) + 1];
@@ -581,11 +704,82 @@ function finished() {
     $("endnav").scrollIntoView({ behavior: "smooth", block: "center" });
   }
 }
-function togglePlay() { playing ? stop() : playFrom(cursor); }
+function togglePlay() {
+  if (playing) return stop();
+  if (practice) return playPart();
+  playFrom(cursor);
+}
 function skipVerse(d) {
   const v = Math.max(0, Math.min(pointed.length - 1, cursor.v + d));
+  if (practice) { cursor = { v, h: 0, s: 0 }; selectVerse(v, "verse"); if (playing) playPart(); return; }
   if (playing) playFrom({ v, h: 0, s: 0 });
   else { cursor = { v, h: 0, s: 0 }; const el = verseEl(v); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); document.querySelectorAll(".verse.cur").forEach(x => x.classList.remove("cur")); el.classList.add("cur"); } }
+}
+
+// ---------------------------------------------------------------- practice: loop a passage, slowly
+const PRACTICE_RATES = [["½", .5], ["¾", .75], ["full", 1]];
+let practice = false, sel = null, pending = false;           // sel: {a, b} — first and last syllable
+function setPractice(on) {
+  stop();
+  practice = on;
+  document.body.classList.toggle("practice", on);
+  if (on) selectVerse(cursor.v, "verse"); else { sel = null; paintSel(); }
+  renderPractice();
+}
+// a whole verse, or just its mediation or ending cadence (where the tune moves)
+function selectVerse(v, part) {
+  pointUpTo(v + 1); showVerses(v + 1);
+  const P = pointed[v], cad = h => { const k = P[h].findIndex(s => s.role !== "tenor" && s.role !== "inton"); return k < 0 ? 0 : k; };
+  // start a cadence a couple of syllables early, on the reciting note, so the ear has its bearings
+  if (part === "med") sel = { a: { v, h: 0, s: Math.max(0, cad("med") - 2) }, b: { v, h: 0, s: P.med.length - 1 } };
+  else if (part === "end") sel = { a: { v, h: 1, s: Math.max(0, cad("term") - 2) }, b: { v, h: 1, s: P.term.length - 1 } };
+  else sel = { a: { v, h: 0, s: 0 }, b: { v, h: 1, s: P.term.length - 1 } };
+  sel.part = part; pending = false;
+  paintSel(); renderPractice();
+  const el = cells[v][sel.a.h][sel.a.s];
+  if (el) { const r = el.getBoundingClientRect(); if (r.top < 110 || r.bottom > innerHeight - 240) window.scrollBy({ top: r.top - innerHeight * .3, behavior: "smooth" }); }
+}
+function tapSyllable(pos) {
+  stop();
+  if (!pending) { sel = { a: pos, b: pos, part: "pick" }; pending = true; }       // first tap: the start (and, for now, the end)
+  else { sel = before(sel.a, pos) ? { a: sel.a, b: pos, part: "pick" } : { a: pos, b: sel.a, part: "pick" }; pending = false; }
+  cursor = { ...sel.a };
+  paintSel(); renderPractice();
+}
+function paintSel() {
+  document.querySelectorAll(".syl.sel").forEach(c => c.classList.remove("sel", "sela", "selb"));
+  if (!sel) return;
+  for (let v = sel.a.v; v <= sel.b.v; v++) [0, 1].forEach(h => (cells[v] ? cells[v][h] : []).forEach((c, s) => {
+    const p = { v, h, s };
+    if (c && before(sel.a, p) && before(p, sel.b)) c.classList.add("sel");
+  }));
+  const ca = cells[sel.a.v] && cells[sel.a.v][sel.a.h][sel.a.s], cb = cells[sel.b.v] && cells[sel.b.v][sel.b.h][sel.b.s];
+  if (ca) ca.classList.add("sela"); if (cb) cb.classList.add("selb");
+}
+function selText() {
+  if (!sel) return "";
+  const words = [];
+  for (let v = sel.a.v; v <= sel.b.v; v++) [0, 1].forEach(h => (pointed[v] ? pointed[v][h ? "term" : "med"] : []).forEach((s, i) => {
+    const p = { v, h, s: i };
+    if (before(sel.a, p) && before(p, sel.b)) words.push(s.t + (s.end ? " " : ""));
+  }));
+  const t = words.join("").trim().replace(/[,;:.]$/, "");
+  return t.length > 46 ? t.slice(0, 20) + " … " + t.slice(-20) : t;
+}
+function renderPractice() {
+  if (!practice) return;
+  const vn = sel ? (pointed[sel.a.v].gloria ? "Gloria" : `Verse ${pointed[sel.a.v].n}`) : "";
+  $("prSel").innerHTML = pending ? `<i>Now tap the last syllable</i> — or play just this one`
+    : sel ? `<b>${vn}${sel.b.v !== sel.a.v ? "–" + (pointed[sel.b.v].gloria ? "Gloria" : pointed[sel.b.v].n) : ""}</b> “${esc(selText())}”` : "";
+  document.querySelectorAll("#practice [data-part]").forEach(b => b.classList.toggle("on", !!sel && sel.part === b.dataset.part));
+  document.querySelectorAll("#practice [data-rate]").forEach(b => b.classList.toggle("on", +b.dataset.rate === cfg.prate));
+  $("prLoop").classList.toggle("on", cfg.ploop);
+}
+function showReps() { const r = $("prReps"); if (r) r.textContent = playing && looping && reps > 1 ? `× ${reps}` : ""; }
+function playPart() {
+  if (!sel) selectVerse(cursor.v, "verse");
+  pending = false; renderPractice();
+  start(noteList(sel.a, sel.b), cfg.ploop);
 }
 function keepAwake(on) {
   try { if (window.Android && Android.keepAwake) Android.keepAwake(on); } catch (e) {}
@@ -617,39 +811,62 @@ $("toneList").addEventListener("click", e => {
   stop(); render(); closeSheets();
   if (was) playFrom({ v: at.v, h: 0, s: 0 });
 });
+// voices: where each part usually recites (most of the verse sits here)
+const VOICES = [["Bass", 50], ["Baritone", 53], ["Tenor", 57], ["Alto", 62], ["Soprano", 67]];
+// the lowest, first and highest note of this psalm's tone, at the chosen pitch
+function toneRange() {
+  const [tone, ending] = toneOf(unit), T = TONES[tone], sh = shift();
+  const notes = [formula(T.med), formula(T.ends[ending] || Object.values(T.ends)[0])]
+    .flatMap(f => [...f.inton, f.tenor, ...f.cad]).flatMap(t => t.notes);
+  const m = notes.map(n => midiOf(n.p, T.clef, n.flat) + sh);
+  const first = formula(T.med), start = cfg.inton && first.inton.length ? first.inton[0].notes[0] : first.tenor.notes[0];
+  return { lo: Math.min(...m), hi: Math.max(...m), start: midiOf(start.p, T.clef) + sh };
+}
 function renderSettings() {
-  $("pitchOut").innerHTML = noteName(cfg.recite);
+  const r = unit >= 0 ? toneRange() : null;
+  $("pitchOut").innerHTML = r ? noteName(r.start) : noteName(cfg.recite);
+  $("rangeOut").innerHTML = r ? `reciting on ${noteName(cfg.recite)} · this tone spans ${noteName(r.lo)}–${noteName(r.hi)}` : "";
+  $("voiceChips").innerHTML = VOICES.map(([n, m]) => `<button class="chip ${cfg.recite === m ? "on" : ""}" data-recite="${m}">${n}</button>`).join("");
+  $("soundChips").innerHTML = Object.entries(SOUNDS).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
   $("speedOut").textContent = SPEEDS[cfg.speed][0];
   $("gloriaSw").classList.toggle("on", cfg.gloria);
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
+  renderPipe();
 }
+function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
 function changed(rerender) {
   save(); renderSettings();
   const was = playing, at = cursor;
   if (rerender) { stop(); render(); }
-  if (was) playFrom(at.v < pointed.length ? { v: at.v, h: at.h, s: at.s } : { v: 0, h: 0, s: 0 });
+  if (was) { if (practice) playPart(); else playFrom(at.v < pointed.length ? { v: at.v, h: at.h, s: at.s } : { v: 0, h: 0, s: 0 }); }
 }
-$("pDown").onclick = () => { cfg.recite = Math.max(48, cfg.recite - 1); changed(); previewPitch(); };
-$("pUp").onclick = () => { cfg.recite = Math.min(67, cfg.recite + 1); changed(); previewPitch(); };
+const setRecite = m => { cfg.recite = Math.max(45, Math.min(72, m)); changed(); if (!playing) soundNote(toneRange().start); };
+$("pDown").onclick = () => setRecite(cfg.recite - 1);
+$("pUp").onclick = () => setRecite(cfg.recite + 1);
+$("voiceChips").onclick = e => { const b = e.target.closest("[data-recite]"); if (b) setRecite(+b.dataset.recite); };
+$("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(toneRange().start, .7); };
 $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); };
 $("sUp").onclick = () => { cfg.speed = Math.min(SPEEDS.length - 1, cfg.speed + 1); changed(); };
 $("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
 $("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
 $("followSw").onclick = () => { cfg.follow = !cfg.follow; save(); renderSettings(); };
-function previewPitch() {                         // sound the new reciting note briefly (when not already singing)
-  if (playing) return;
-  const c = audio(), t = c.currentTime + .02, o = c.createOscillator(), g = c.createGain(), f = midiF(cfg.recite);
-  o.setPeriodicWave(organWave(c, f)); o.frequency.value = f;
-  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.28, t + .05); g.gain.setValueAtTime(.28, t + .55); g.gain.linearRampToValueAtTime(0, t + .8);
-  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + .85);
-}
+$("pipeBtn").onclick = () => { if (!playing) soundNote(toneRange().start, 1.4); };
+
+// practice controls
+$("practiceBtn").onclick = () => setPractice(!practice);
+$("prClose").onclick = () => setPractice(false);
+$("practice").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.part) { selectVerse(sel ? sel.a.v : cursor.v, b.dataset.part); playPart(); }
+  else if (b.dataset.rate) { cfg.prate = +b.dataset.rate; save(); renderPractice(); if (playing) playPart(); }
+  else if (b.id === "prLoop") { cfg.ploop = !cfg.ploop; save(); renderPractice(); if (playing) playPart(); }
+});
 
 $("playBtn").onclick = togglePlay;
 // back a verse; while singing, back to the start of this verse unless it has only just begun
 $("prevV").onclick = () => skipVerse(playing && (cursor.h > 0 || cursor.s >= 3) ? 0 : -1);
 $("nextV").onclick = () => skipVerse(1);
-$("prevPs").onclick = () => step(-1);
 $("nextPs").onclick = () => step(1);
 $("backBtn").onclick = goHome;
 $("tonePill").onclick = showTones;
@@ -660,6 +877,7 @@ $("scrim").onclick = closeSheets;
 function handleBack() {
   if (sheetOpen()) { closeSheets(); return true; }
   if (playing) { stop(); return true; }
+  if (practice) { setPractice(false); return true; }
   if (unit >= 0) { goHome(); return true; }
   return false;
 }

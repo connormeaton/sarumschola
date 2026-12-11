@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sarum Schola</title>
+<meta name="theme-color" content="#f5ecdc">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sarum Schola">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<style>
+  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond.ttf); font-weight: 400 800; font-style: normal; }
+  @font-face { font-family: "EB Garamond"; src: url(fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
+  @font-face { font-family: "Cinzel Decorative"; src: url(fonts/CinzelDecorative-Regular.ttf); font-weight: 400; }
+  :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b; --deep:#efe1c8;
+          --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --staff:#a8927a; --shadow:rgba(120,85,40,.10);
+          --rowh: 82px; --nz: 52px; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-padding-top: 120px; }
+  body { margin: 0; color: var(--ink); line-height: 1.4; min-height: 100vh;
+         background: linear-gradient(180deg, var(--paper) 0%, var(--deep) 100%) fixed;
+         font-family: "EB Garamond", "Noto Serif", Georgia, serif; font-size: 18px;
+         padding: 0 0 calc(86px + env(safe-area-inset-bottom)); -webkit-user-select: none; user-select: none; }
+  button { font-family: inherit; color: inherit; cursor: pointer; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 0 16px; }
+
+  /* ---------- home ---------- */
+  .masthead { text-align: center; padding: calc(22px + env(safe-area-inset-top)) 16px 6px; }
+  .masthead h1 { font-family: "Cinzel Decorative", "EB Garamond", serif; font-weight: 400; font-size: 44px; letter-spacing: .06em; margin: 0; line-height: 1.1; }
+  .masthead p { margin: 4px 0 0; color: var(--soft); font-style: italic; }
+  .masthead .cross { color: var(--accent); font-size: 20px; }
+  h2 { font-weight: 500; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 26px 4px 10px; text-align: center; }
+  .card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 2px 12px var(--shadow); }
+  .today { padding: 14px 16px 6px; }
+  .today .date { text-align: center; font-size: 20px; }
+  .today .date i { color: var(--soft); }
+  .office { display: flex; align-items: center; gap: 12px; width: 100%; border: none; background: none; text-align: left;
+            padding: 12px 4px; border-top: 1px solid var(--rule); font-size: 18px; }
+  .today .office:first-of-type { border-top: none; }
+  .office .nm { flex: 1; }
+  .office .nm small { display: block; color: var(--soft); font-style: italic; font-size: 16px; }
+  .office .go { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--paper);
+                border: 1px solid var(--faint); color: var(--accent); flex: none; }
+  .office.now .go { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  .office .go svg { width: 16px; height: 16px; fill: currentColor; margin-left: 2px; }
+  .office:active { background: var(--deep); }
+  .days { padding: 4px 0; }
+  .dayrow { display: flex; align-items: stretch; border-top: 1px solid var(--rule); }
+  .dayrow:first-child { border-top: none; }
+  .dayrow .dn { width: 64px; flex: none; display: grid; place-items: center; color: var(--accent); font-size: 17px; }
+  .dayrow .dn b { font-weight: 500; }
+  .dayrow button { flex: 1; border: none; background: none; text-align: left; padding: 9px 8px; font-size: 16.5px; border-left: 1px solid var(--rule); }
+  .dayrow button small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; line-height: 1.1; }
+  .dayrow button:active { background: var(--deep); }
+  .dayrow.now { background: rgba(123,47,58,.06); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; padding: 12px; }
+  .grid button { height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--paper); font-size: 17px; }
+  .grid button:active { background: var(--accent); color: var(--card); }
+  .about { color: var(--soft); font-size: 15px; font-style: italic; text-align: center; padding: 18px 10px 8px; line-height: 1.5; }
+
+  /* ---------- psalm ---------- */
+  body:not(.psalm) #psalmView, body:not(.psalm) #player, body.psalm #homeView { display: none; }
+  .top { position: sticky; top: 0; z-index: 5; background: rgba(245,236,220,.96); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+         border-bottom: 1px solid var(--rule); padding: env(safe-area-inset-top) 0 0; }
+  .top .wrap { display: flex; align-items: center; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
+  .iconbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--faint); background: var(--card);
+             display: grid; place-items: center; box-shadow: 0 1px 5px var(--shadow); padding: 0; }
+  .iconbtn svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .iconbtn:active { transform: scale(.94); }
+  .ttl { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
+  .ttl b { font-weight: 500; font-size: 21px; display: block; }
+  .ttl i { color: var(--soft); font-size: 16px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ctx { text-align: center; color: var(--faint); font-style: italic; font-size: 15px; margin: 10px 0 2px; }
+  .tonepill { display: block; margin: 8px auto 14px; border: 1px solid var(--faint); background: var(--card); border-radius: 999px;
+              padding: 6px 16px; font-size: 17px; box-shadow: 0 2px 8px var(--shadow); color: var(--accent); }
+  .tonepill span { color: var(--faint); font-size: 13px; margin-left: 4px; }
+
+  /* a verse is a run of syllables; each syllable is a column: its notes on the staff above, its text below.
+     Every column is the same height, so the staff lines join up across columns and lines wrap like text. */
+  .verse { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 0 14px; padding-left: 24px; cursor: pointer;
+           background-repeat: repeat-y; background-size: 24px var(--rowh); background-position: 0 0; border-radius: 4px;
+           content-visibility: auto; contain-intrinsic-size: auto 330px; }   /* long psalms: lay out only the verses near the screen */
+  .syl { flex: none; height: var(--rowh); display: flex; flex-direction: column; align-items: center; padding: 0 1.5px;
+         background-image: var(--staffbg); background-repeat: repeat-x; background-size: 4px var(--nz); }
+  .syl svg { display: block; height: var(--nz); overflow: visible; flex: none; }
+  .syl .tx { white-space: nowrap; font-size: 18px; line-height: 1; padding: 1px 1px 3px; border-radius: 4px; transition: background .12s, color .12s; }
+  .syl.we { padding-right: 7px; }                         /* end of a word */
+  .syl .hy { color: var(--faint); }
+  .syl.acc .tx { font-weight: 600; }
+  .syl.inton .tx { font-style: italic; }
+  .syl.vn .tx { color: var(--faint); font-size: 15px; font-style: italic; padding-top: 5px; }
+  .syl.bar, .syl.fin { padding: 0 5px; }
+  .syl.bar .tx { color: var(--accent); }
+  .n rect, .n path.h { fill: var(--ink); transition: fill .1s; }
+  .stem { stroke: var(--ink); stroke-width: 1.3; }
+  .dot { fill: var(--ink); }
+  .flat { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+  .barl { stroke: var(--soft); stroke-width: 1.4; }
+  .syl.on .tx { background: var(--accent); color: var(--card); }
+  .syl.on .hy { color: var(--card); }
+  .n.on rect, .n.on path.h { fill: var(--accent); }
+  .syl.done .tx { color: var(--soft); }
+  .gloriahead { text-align: center; color: var(--accent); font-style: italic; margin: 18px 0 8px; font-size: 16px; }
+  .endnav { display: flex; gap: 10px; justify-content: center; margin: 24px 0 10px; flex-wrap: wrap; }
+  .endnav button { border: 1px solid var(--faint); background: var(--card); border-radius: 999px; padding: 9px 18px; font-size: 17px; box-shadow: 0 2px 8px var(--shadow); }
+  .endnav button.main { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  .verse.cur .vn .tx { color: var(--accent); font-weight: 600; }
+
+  /* ---------- player ---------- */
+  #player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: rgba(253,247,236,.97); border-top: 1px solid var(--rule);
+            box-shadow: 0 -3px 14px var(--shadow); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  #player .row { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  #player .play { width: 62px; height: 62px; border-radius: 50%; border: none; background: var(--accent); display: grid; place-items: center;
+                  box-shadow: 0 3px 12px rgba(123,47,58,.35); padding: 0; }
+  #player .play svg { width: 26px; height: 26px; fill: var(--card); }
+  #player .play .pause, body.playing #player .play .tri { display: none; }
+  body.playing #player .play .pause { display: inline; }
+  #player .play:active { transform: scale(.95); }
+  .small { display: flex; flex-direction: column; align-items: center; gap: 1px; border: none; background: none; padding: 2px 4px; min-width: 58px; }
+  .small .iconbtn { pointer-events: none; }
+  .small span { font-size: 12.5px; color: var(--soft); font-style: italic; }
+  .small:active .iconbtn { transform: scale(.94); background: var(--deep); }
+  .small:disabled { opacity: .35; }
+
+  .pills { display: flex; justify-content: center; gap: 8px; margin: 8px 0 14px; }
+  .pills .tonepill { margin: 0; }
+  .tonepill.pipe { color: var(--ink); font-size: 16px; }
+  .tonepill.pipe b { color: var(--accent); font-weight: 500; }
+  .tonepill:active { transform: scale(.96); background: var(--deep); }
+
+  /* ---------- practice ---------- */
+  #practice { position: fixed; left: 0; right: 0; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 6; display: none;
+              background: rgba(253,247,236,.98); border-top: 1px solid var(--rule); box-shadow: 0 -3px 12px var(--shadow); padding: 10px 14px 6px; }
+  body.practice.psalm #practice { display: block; }
+  body.practice { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
+  #practice > * { max-width: 520px; margin-left: auto; margin-right: auto; }
+  .prtop { display: flex; align-items: center; gap: 8px; min-height: 30px; }
+  #prSel { flex: 1; font-size: 16px; line-height: 1.25; }
+  #prSel b { color: var(--accent); font-weight: 500; }
+  #prSel i { color: var(--soft); }
+  #prReps { color: var(--green); font-style: italic; font-size: 15px; }
+  .prx { border: none; background: none; color: var(--faint); font-size: 18px; padding: 4px 6px; }
+  .prrow { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: wrap; }
+  .prl { width: 48px; color: var(--faint); font-style: italic; font-size: 14px; }
+  .prrow .chip { padding: 3px 12px; font-size: 15.5px; }
+  .prrow .chip.loop { margin-left: auto; }
+  .prhint { color: var(--faint); font-style: italic; font-size: 13.5px; text-align: center; margin-top: 6px; }
+  body.practice #practiceBtn .iconbtn { background: var(--accent); border-color: var(--accent); }
+  body.practice #practiceBtn .iconbtn svg { stroke: var(--card); }
+  .syl.sel .tx { background: rgba(111,138,104,.18); border-radius: 0; }
+  .syl.sela .tx { border-radius: 5px 0 0 5px; box-shadow: inset 2px 0 0 var(--green); }
+  .syl.selb .tx { border-radius: 0 5px 5px 0; box-shadow: inset -2px 0 0 var(--green); }
+  .syl.sela.selb .tx { border-radius: 5px; box-shadow: inset 2px 0 0 var(--green), inset -2px 0 0 var(--green); }
+  .syl.sel.on .tx { background: var(--accent); }
+  .setting.col { flex-direction: column; align-items: stretch; gap: 8px; }
+
+  /* ---------- sheets ---------- */
+  .scrim { position: fixed; inset: 0; background: rgba(43,34,28,.32); z-index: 9; display: none; }
+  .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card); border-radius: 18px 18px 0 0;
+           max-height: 82vh; overflow-y: auto; padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 30px rgba(0,0,0,.15);
+           transform: translateY(105%); transition: transform .22s ease; max-width: 640px; margin: 0 auto; }
+  body.sheet-open .scrim { display: block; }
+  .sheet.open { transform: none; }
+  .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 10px; }
+  .sheet h3 { font-weight: 500; text-align: center; margin: 2px 0 12px; font-size: 20px; }
+  .tone { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--rule); }
+  .tone .tn { width: 92px; flex: none; font-size: 18px; }
+  .tone .tn small { display: block; color: var(--faint); font-size: 13px; font-style: italic; line-height: 1; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--faint); background: var(--paper); border-radius: 999px; padding: 4px 13px; font-size: 16px; min-width: 42px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  .setting { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); }
+  .setting:first-of-type { border-top: none; }
+  .setting .lbl small { display: block; color: var(--faint); font-style: italic; font-size: 14px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--faint); background: var(--paper); color: var(--accent); font-size: 20px; line-height: 1; padding: 0; }
+  .stepper output { min-width: 72px; text-align: center; font-size: 18px; }
+  .switch { width: 52px; height: 30px; border-radius: 15px; border: 1px solid var(--faint); background: var(--paper); position: relative; padding: 0; flex: none; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--faint); transition: all .15s; }
+  .switch.on { background: var(--accent); border-color: var(--accent); }
+  .switch.on::after { left: 25px; background: var(--card); }
+  .sections button { display: flex; width: 100%; justify-content: space-between; border: none; border-top: 1px solid var(--rule); background: none; padding: 10px 2px; font-size: 17px; text-align: left; }
+  .sections button i { color: var(--soft); }
+  .toast { position: fixed; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: var(--card);
+           padding: 8px 18px; border-radius: 999px; font-size: 16px; opacity: 0; transition: opacity .25s; pointer-events: none; z-index: 8; white-space: nowrap; }
+  .toast.show { opacity: .92; }
+</style>
+</head>
+<body>
+
+<div id="homeView">
+  <div class="masthead">
+    <h1>Sarum Schola</h1>
+    <p><span class="cross">✠</span> The Psalter of 1662, sung to the Gregorian tones <span class="cross">✠</span></p>
+  </div>
+  <div class="wrap">
+    <h2>Today</h2>
+    <div class="card today" id="today"></div>
+    <h2>The Psalter by days</h2>
+    <div class="card days" id="days"></div>
+    <h2>Every psalm</h2>
+    <div class="card grid" id="grid"></div>
+    <div class="about">The words are Coverdale’s, as appointed in the Book of Common Prayer (1662), read through once a month.
+      Tap a verse to begin singing there; the note being sung lights up as it goes.<br>
+      Tone formulas from jgabc (public domain); syllable stresses from the CMU Pronouncing Dictionary.</div>
+  </div>
+</div>
+
+<div id="psalmView">
+  <div class="top"><div class="wrap">
+    <button class="iconbtn" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="ttl"><b id="pTitle"></b><i id="pLatin"></i></div>
+    <button class="iconbtn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </div></div>
+  <div class="wrap">
+    <div class="ctx" id="pCtx"></div>
+    <div class="pills"><button class="tonepill" id="tonePill"></button><button class="tonepill pipe" id="pipeBtn" aria-label="Sound the starting note"></button></div>
+    <div id="verses"></div>
+    <div class="endnav" id="endnav"></div>
+  </div>
+</div>
+
+<div id="practice">
+  <div class="prtop"><div id="prSel"></div><span id="prReps"></span><button class="prx" id="prClose" aria-label="Stop practising">✕</button></div>
+  <div class="prrow"><span class="prl">Learn</span><button class="chip" data-part="verse">verse</button><button class="chip" data-part="med">mediation</button><button class="chip" data-part="end">ending</button></div>
+  <div class="prrow"><span class="prl">Speed</span><button class="chip" data-rate="0">½</button><button class="chip" data-rate="1">¾</button><button class="chip" data-rate="2">full</button>
+    <button class="chip loop" id="prLoop">⟲ repeat</button></div>
+  <div class="prhint">or tap the first and last syllable of any passage</div>
+</div>
+<div id="player"><div class="row">
+  <button class="small" id="practiceBtn"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></div><span>practise</span></button>
+  <button class="small" id="prevV"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><span>verse</span></button>
+  <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24"><path class="tri" d="M7 4.5v15l13-7.5z"/><path class="pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
+  <button class="small" id="nextV"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><span>verse</span></button>
+  <button class="small" id="nextPs"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></div><span>psalm</span></button>
+</div></div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="toneSheet"><div class="grab"></div><h3>Psalm tone</h3><div id="toneList"></div></div>
+<div class="sheet" id="setSheet"><div class="grab"></div><h3>Singing</h3>
+  <div class="setting col"><div class="lbl">Your voice<small>sets the pitch to suit your range; fine-tune below</small></div>
+    <div class="chips" id="voiceChips"></div></div>
+  <div class="setting"><div class="lbl">Starting note<small id="rangeOut"></small></div>
+    <div class="stepper"><button id="pDown" aria-label="lower">−</button><output id="pitchOut"></output><button id="pUp" aria-label="higher">+</button></div></div>
+  <div class="setting col"><div class="lbl">Sound</div><div class="chips" id="soundChips"></div></div>
+  <div class="setting"><div class="lbl">Pace<small>how quickly the syllables go by</small></div>
+    <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
+  <div class="setting"><div class="lbl">Glory be to the Father<small>sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
+  <div class="setting"><div class="lbl">Intonation<small>the rising opening, on the first verse</small></div><button class="switch" id="intonSw"></button></div>
+  <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
+</div>
+<div class="sheet" id="secSheet"><div class="grab"></div><h3>Psalm 119</h3><div class="sections" id="secList"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="psalter.js"></script>
+<script src="chant.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KEY = "sarumschola";
+const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "soft", prate: 1, ploop: true },
+                        JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+
+const U = PSALTER.units;
+// where each unit sits: the office (day, morning/evening) it is read at
+const officeOf = [];
+PSALTER.days.forEach(([d, o, us], k) => us.forEach(u => officeOf[u] = k));
+const firstVerse = u => U[u].v[0][0], lastVerse = u => U[u].v[U[u].v.length - 1][0];
+const unitTitle = u => U[u].ps === 119 ? `Psalm 119 · ${firstVerse(u)}–${lastVerse(u)}` : `Psalm ${U[u].ps}`;
+const OFFICE = { M: "Morning Prayer", E: "Evening Prayer" };
+const NOTE_NAMES = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const noteName = m => NOTE_NAMES[m % 12] + "<sub style='font-size:.6em'>" + (Math.floor(m / 12) - 1) + "</sub>";
+
+// ---------------------------------------------------------------- home
+function todayOffice(now = new Date()) {
+  const day = Math.min(now.getDate(), 30);                // the 31st repeats the 30th day's psalms
+  return { day, office: now.getHours() < 15 ? "M" : "E" };
+}
+const officeIndex = (day, o) => PSALTER.days.findIndex(x => x[0] === day && x[1] === o);
+const psList = us => {
+  const ps = []; us.forEach(u => { if (!ps.includes(U[u].ps)) ps.push(U[u].ps); });
+  const parts = us.filter(u => U[u].ps === 119);
+  return ps.map(p => p === 119 && parts.length < 22 ? `119:${firstVerse(parts[0])}–${lastVerse(parts[parts.length - 1])}` : p).join(", ");
+};
+const PLAY_SVG = `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>`;
+function renderHome() {
+  const now = new Date(), t = todayOffice(now);
+  const date = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  $("today").innerHTML = `<div class="date">${date} · <i>Day ${t.day}</i></div>` + ["M", "E"].map(o => {
+    const k = officeIndex(t.day, o);
+    return `<button class="office ${o === t.office ? "now" : ""}" data-office="${k}"><div class="nm">${OFFICE[o]}<small>Psalms ${psList(PSALTER.days[k][2])}</small></div><div class="go">${PLAY_SVG}</div></button>`;
+  }).join("");
+  let h = "";
+  for (let d = 1; d <= 30; d++) {
+    h += `<div class="dayrow ${d === t.day ? "now" : ""}"><div class="dn"><b>${d}</b></div>` + ["M", "E"].map(o => {
+      const k = officeIndex(d, o);
+      return `<button data-office="${k}"><small>${o === "M" ? "Morning" : "Evening"}</small>${psList(PSALTER.days[k][2])}</button>`;
+    }).join("") + `</div>`;
+  }
+  $("days").innerHTML = h;
+  let g = "";
+  for (let p = 1; p <= 150; p++) g += `<button data-ps="${p}">${p}</button>`;
+  $("grid").innerHTML = g;
+}
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-office]");
+  if (o) { const k = +o.dataset.office; openUnit(PSALTER.days[k][2][0], { office: k }); return; }
+  const p = e.target.closest("[data-ps]");
+  if (p) {
+    const ps = +p.dataset.ps;
+    if (ps === 119) { showSections(); return; }
+    openUnit(U.findIndex(u => u.ps === ps), {});
+  }
+  const s = e.target.closest("[data-unit]");
+  if (s) { closeSheets(); openUnit(+s.dataset.unit, {}); }
+});
+function showSections() {
+  $("secList").innerHTML = U.map((u, i) => u.ps === 119 ? `<button data-unit="${i}"><span>Verses ${firstVerse(i)}–${lastVerse(i)}</span><i>${u.latin}</i></button>` : "").join("");
+  openSheet("secSheet");
+}
+
+// ---------------------------------------------------------------- the psalm page
+let unit = -1, ctx = {}, pointed = [], cells = [];   // cells[v][half][syllable] → element
+const toneOf = u => cfg.tones[u] || defaultTone(U[u].ps);
+// the units this psalm is read with: the rest of its office, or else the whole psalter
+const sequence = () => ctx.office != null ? PSALTER.days[ctx.office][2] : U.map((_, i) => i);
+
+function openUnit(u, context) {
+  stop();
+  unit = u; ctx = context;
+  cfg.last = { unit: u, office: context.office }; save();
+  document.body.classList.add("psalm");
+  render();
+  window.scrollTo(0, 0);
+}
+function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; window.scrollTo(0, 0); }
+
+const svgUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
+const S = 5;                                  // half the gap between staff lines, in px
+const yOf = p => (11 - p) * S + 3;            // staff position → y (lines at d f h j = 3 5 7 9)
+const STAFF_BG = (() => {
+  const lines = [3, 5, 7, 9].map(p => `<rect y='${yOf(p) - .5}' width='4' height='1'/>`).join("");
+  return svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='4' height='52'><g fill='#a8927a'>${lines}</g></svg>`);
+})();
+document.documentElement.style.setProperty("--staffbg", STAFF_BG);
+function clefBg(clef) {
+  const lines = [3, 5, 7, 9].map(p => `<rect y='${yOf(p) - .5}' width='24' height='1'/>`).join("");
+  const line = 1 + 2 * +clef[1], y = yOf(line);
+  // C clef: two squares hugging the C line; F clef adds a stemmed note before it
+  let g = `<rect x='9' y='${y - 8}' width='6' height='6.5' rx='.8'/><rect x='9' y='${y + 1.5}' width='6' height='6.5' rx='.8'/><rect x='8' y='${y - 8}' width='1.6' height='16'/>`;
+  if (clef[0] === "f") g = `<rect x='2' y='${y - 3.3}' width='5.5' height='6.5' rx='.8'/><rect x='6.4' y='${y - 3.3}' width='1.3' height='13'/>` + g.replace(/x='9'/g, "x='12'").replace("x='8'", "x='11'");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='82'><g fill='#a8927a'>${lines}</g><g fill='#2b221c'>${g}</g></svg>`;
+  return svgUrl(svg);
+}
+
+// one syllable's notes, drawn as square notation → [svg markup, width]
+function neume(notes) {
+  const W = 8, H = 6.6;
+  let x = 1, parts = [], k = 0;
+  const head = (x, p, sh, i) => {
+    const y = yOf(p);
+    if (sh === "d") return `<g class="n" data-i="${i}"><path class="h" d="M${x + 4} ${y - 4.2}L${x + 8.2} ${y}L${x + 4} ${y + 4.2}L${x - .2} ${y}Z"/></g>`;
+    return `<g class="n" data-i="${i}"><rect x="${x}" y="${y - H / 2}" width="${W}" height="${H}" rx=".9"/></g>`;   // a square note
+  };
+  const podatus = notes.length === 2 && notes[1].p > notes[0].p && notes.every(n => n.sh === "p");
+  notes.forEach((n, i) => {
+    if (n.sign) {                                          // a flat sign before the note
+      const y = yOf(n.p);
+      parts.push(`<path class="flat" d="M${x + 1.5} ${y - 11}V${y + 4}c3-3 6-4.5 4.5-6.5s-4.5 0-4.5 1"/>`);
+      x += 8;
+    }
+    if (podatus && i === 1) {
+      const x0 = x - W, y0 = yOf(notes[0].p), y1 = yOf(n.p);
+      parts.push(`<line class="stem" x1="${x0 + W - .6}" y1="${y0}" x2="${x0 + W - .6}" y2="${y1}"/>`);
+      parts.push(head(x0, n.p, "p", i));
+      return;
+    }
+    const prev = notes[i - 1];
+    if (prev && n.sh !== "d" && prev.sh !== "d" && prev.p !== n.p) {
+      parts.push(`<line class="stem" x1="${x + .6}" y1="${yOf(prev.p)}" x2="${x + .6}" y2="${yOf(n.p)}"/>`);
+    }
+    if (i === 0 && notes[1] && notes[1].p < n.p && notes[1].sh === "p" && !podatus)   // clivis: a stem down on the left
+      parts.push(`<line class="stem" x1="${x + .6}" y1="${yOf(n.p)}" x2="${x + .6}" y2="${yOf(n.p) + 2 * S + 2}"/>`);
+    parts.push(head(x, n.p, n.sh, i));
+    if (n.sh === "v") parts.push(`<line class="stem" x1="${x + W - .6}" y1="${yOf(n.p)}" x2="${x + W - .6}" y2="${yOf(n.p) + 3 * S + 2}"/>`);
+    x += n.sh === "d" ? 7 : (notes[i + 1] && notes[i + 1].p === n.p ? W + 3 : W - (notes[i + 1] && notes[i + 1].sh !== "d" ? 0.6 : -1));
+  });
+  // dots of lengthening go after the whole neume, one beside each dotted note, nudged off the lines
+  const dotted = notes.filter(n => n.mora);
+  if (dotted.length) {
+    if (podatus) x = 1 + W;
+    dotted.forEach(n => parts.push(`<circle class="dot" cx="${x + 3}" cy="${yOf(n.p) - (n.p % 2 === 1 ? S - .5 : 0)}" r="1.7"/>`));
+    x += 5;
+  }
+  if (podatus && !dotted.length) x = 1 + W;
+  const w = Math.ceil(x + (notes.some(n => n.mora) ? 4 : 1));
+  return [`<svg width="${w}" viewBox="0 0 ${w} 52">${parts.join("")}</svg>`, w];
+}
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function sylCell(s, v, h, i) {
+  const [svg] = neume(s.notes);
+  const hy = !s.end && !s.t.endsWith("-") ? `<span class="hy">-</span>` : "";
+  const cls = ["syl", s.end ? "we" : "", s.role === "accent" ? "acc" : "", s.role === "inton" ? "inton" : ""].join(" ");
+  return `<div class="${cls}" data-v="${v}" data-h="${h}" data-s="${i}">${svg}<div class="tx">${esc(s.t)}${hy}</div></div>`;
+}
+const BAR = (fin) => `<div class="syl ${fin ? "fin" : "bar"}"><svg width="${fin ? 7 : 3}" viewBox="0 0 ${fin ? 7 : 3} 52">` +
+  (fin ? `<line class="barl" x1="1" y1="${yOf(9)}" x2="1" y2="${yOf(3)}"/><line class="barl" x1="5" y1="${yOf(9)}" x2="5" y2="${yOf(3)}" style="stroke-width:2.6"/>`
+       : `<line class="barl" x1="1.5" y1="${yOf(9)}" x2="1.5" y2="${yOf(3)}"/>`) + `</svg><div class="tx">${fin ? "" : "*"}</div></div>`;
+
+let shown = 0, renderGen = 0, clefClass = "", rawVerses = [];
+const clefStyles = {};
+function useClef(clef) {                           // one CSS rule per clef (a data-URL picture), shared by every verse
+  if (!clefStyles[clef]) {
+    clefStyles[clef] = "clef-" + clef;
+    const st = document.createElement("style");
+    st.textContent = `.clef-${clef} { background-image: ${clefBg(clef)}; }`;
+    document.head.appendChild(st);
+  }
+  return clefStyles[clef];
+}
+// fit verses to the tone as they're needed (opening a long psalm stays quick)
+function pointUpTo(k) {
+  const [tone, ending] = toneOf(unit);
+  for (let i = 0; i < Math.min(k, rawVerses.length); i++)
+    if (!pointed[i]) pointed[i] = pointVerse(rawVerses[i], i, tone, ending, { intonation: cfg.inton });
+}
+function showVerses(upto) {
+  upto = Math.min(upto, pointed.length);
+  if (upto <= shown) return;
+  pointUpTo(upto);
+  let h = "";
+  for (let vi = shown; vi < upto; vi++) {
+    const v = pointed[vi];
+    if (v.gloria && !pointed[vi - 1].gloria) h += `<div class="gloriahead">Glory be to the Father</div>`;
+    h += `<div class="verse ${clefClass}" data-verse="${vi}">`;
+    h += `<div class="syl vn"><svg width="1" viewBox="0 0 1 52"></svg><div class="tx">${v.gloria ? "" : v.n}</div></div>`;
+    h += v.med.map((s, i) => sylCell(s, vi, 0, i)).join("") + BAR(false);
+    h += v.term.map((s, i) => sylCell(s, vi, 1, i)).join("") + BAR(true);
+    h += `</div>`;
+  }
+  const box = $("verses"), before = box.lastElementChild;
+  box.insertAdjacentHTML("beforeend", h);
+  for (let el = before ? before.nextElementSibling : box.firstElementChild; el; el = el.nextElementSibling)
+    el.querySelectorAll(".syl[data-v]").forEach(c => { cells[+c.dataset.v][+c.dataset.h][+c.dataset.s] = c; });
+  shown = upto;
+}
+const verseEl = v => { showVerses(v + 1); return document.querySelector(`.verse[data-verse="${v}"]`); };
+function render() {
+  const u = U[unit], [tone, ending] = toneOf(unit);
+  $("pTitle").textContent = unitTitle(unit);
+  $("pLatin").textContent = u.latin;
+  if (ctx.office != null) {
+    const [d, o, us] = PSALTER.days[ctx.office];
+    $("pCtx").textContent = `Day ${d} · ${OFFICE[o]} · ${us.indexOf(unit) + 1} of ${us.length}`;
+  } else {
+    const k = officeOf[unit], [d, o] = PSALTER.days[k];
+    $("pCtx").textContent = `Appointed for Day ${d} at ${OFFICE[o]}`;
+  }
+  $("tonePill").innerHTML = `${toneLabel(tone, ending)}<span>▾</span>`;
+  const verses = u.v.slice();
+  if (cfg.gloria) PSALTER.gloria.forEach(g => { const x = g.slice(); x.gloria = true; verses.push(x); });
+  rawVerses = verses; pointed = new Array(verses.length);
+  clefClass = useClef(TONES[tone].clef);
+  $("verses").innerHTML = "";
+  cells = Array.from(pointed, () => [[], []]);
+  shown = 0; const gen = ++renderGen;
+  showVerses(10);                                  // the first verses now, the rest a few at a time so the page opens at once
+  (function more() {
+    if (gen !== renderGen || shown >= pointed.length) return;
+    setTimeout(() => { if (gen === renderGen) { showVerses(shown + 8); more(); } }, 16);
+  })();
+  const seq = sequence(), k = seq.indexOf(unit);
+  const next = seq[k + 1], prev = seq[k - 1];
+  $("endnav").innerHTML = (prev != null ? `<button data-go="${prev}">‹ ${unitTitle(prev)}</button>` : "") +
+    (next != null ? `<button class="main" data-go="${next}">${unitTitle(next)} ›</button>` : `<button data-home="1">Back to the psalter</button>`);
+  $("nextPs").disabled = next == null;
+  cursor = { v: 0, h: 0, s: 0 };
+  renderPipe();
+  if (practice) { sel = null; pending = false; selectVerse(0, "verse"); }
+}
+$("endnav").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.home) goHome(); else openUnit(+b.dataset.go, ctx);
+});
+$("verses").addEventListener("click", e => {
+  const v = e.target.closest(".verse"); if (!v) return;
+  if (practice) {
+    const c = e.target.closest(".syl[data-v]");
+    if (c) tapSyllable({ v: +c.dataset.v, h: +c.dataset.h, s: +c.dataset.s });
+    else selectVerse(+v.dataset.verse, "verse");
+    return;
+  }
+  playFrom({ v: +v.dataset.verse, h: 0, s: 0 });
+});
+function step(d) {
+  const seq = sequence(), k = seq.indexOf(unit), n = seq[k + d];
+  if (n == null) return;
+  const was = playing;
+  openUnit(n, ctx);
+  if (was) playFrom({ v: 0, h: 0, s: 0 });
+}
+
+// ---------------------------------------------------------------- sound
+// A soft, warm voice: a few gentle overtones, two voices a hair apart (like a small choir),
+// a slow vibrato that blooms on longer notes, and a little church acoustic around it.
+const SOUNDS = {
+  soft:  { name: "Soft voice", h: [1, .3, .11, .05, .025], cut: 3, vib: 7, chorus: 5, attack: .09, wet: .3 },
+  flute: { name: "Flute",      h: [1, .14, .06, .02],       cut: 4, vib: 4, chorus: 0, attack: .06, wet: .26 },
+  organ: { name: "Organ",      h: [1, .5, .28, .2, .12, .08, .05, .035], cut: 5, vib: 0, chorus: 3, attack: .04, wet: .34 },
+};
+let ac = null, bus = null;
+function audio() {
+  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === "suspended") ac.resume();
+  if (!bus) bus = makeBus(ac);
+  return ac;
+}
+function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
+// dry + reverb → gentle compressor → speaker
+function makeBus(c) {
+  const out = c.createDynamicsCompressor(), dry = c.createGain(), verb = c.createConvolver(), wet = c.createGain();
+  out.threshold.value = -18; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
+  verb.buffer = churchImpulse(c, 2.8);
+  dry.connect(out); verb.connect(wet); wet.connect(out); out.connect(c.destination);
+  return { dry, verb, wet };
+}
+// a made-up stone room: decaying noise that grows darker as it fades
+function churchImpulse(c, secs) {
+  const n = Math.floor(c.sampleRate * secs), buf = c.createBuffer(2, n, c.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch); let y = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / n, a = 0.55 * Math.pow(1 - t, 0.6) + 0.02;            // high frequencies die away first
+      y += a * ((Math.random() * 2 - 1) - y);
+      d[i] = y * Math.pow(1 - t, 2.4) * (i < c.sampleRate * .012 ? i / (c.sampleRate * .012) : 1);
+    }
+  }
+  return buf;
+}
+// how much of each overtone: the sound's recipe, with the deepest partials (which phone speakers can't play) eased down
+function wave(c, f, s) {
+  const imag = new Float32Array(s.h.length + 1);
+  s.h.forEach((a, k) => imag[k + 1] = a * Math.max(.35, 1 / (1 + Math.pow(140 / (f * (k + 1)), 2))));
+  return c.createPeriodicWave(new Float32Array(s.h.length + 1), imag);
+}
+function makeVoice(c, f0) {
+  const s = SOUNDS[cfg.sound] || SOUNDS.soft, w = wave(c, f0, s);
+  const amp = c.createGain(), filt = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain();
+  filt.type = "lowpass"; filt.Q.value = .3; filt.frequency.value = Math.min(3600, Math.max(700, f0 * s.cut));
+  amp.gain.value = 0; lfo.frequency.value = 5.1; depth.gain.value = 0; lfo.connect(depth);
+  const oscs = (s.chorus ? [-s.chorus, s.chorus] : [0]).map(dt => {
+    const o = c.createOscillator(); o.setPeriodicWave(w); o.frequency.value = f0; o.detune.value = dt;
+    depth.connect(o.frequency); o.connect(filt); return o;
+  });
+  const lvl = oscs.length > 1 ? .7 : 1;
+  filt.connect(amp); amp.connect(bus.dry); amp.connect(bus.verb);
+  bus.wet.gain.value = s.wet;
+  return { s, amp, filt, oscs, depth, lvl,
+    start(t) { oscs.forEach(o => o.start(t)); lfo.start(t); },
+    // glide to a note; the vibrato waits a moment, then blooms
+    note(f, t, glide, held) {
+      oscs.forEach(o => o.frequency.setTargetAtTime(f, t - .01, glide));
+      filt.frequency.setTargetAtTime(Math.min(3600, Math.max(700, f * s.cut)), t, .05);
+      const cents = s.vib * (held ? 1 : .35);
+      depth.gain.setTargetAtTime(0, t, .03);
+      depth.gain.setTargetAtTime(f * cents * .000578, t + .2, .18);
+    },
+    stop(t) {
+      amp.gain.cancelScheduledValues(t); amp.gain.setValueAtTime(amp.gain.value, t); amp.gain.linearRampToValueAtTime(0, t + .12);
+      oscs.forEach(o => { try { o.stop(t + .15); } catch (e) {} }); try { lfo.stop(t + .15); } catch (e) {}
+    } };
+}
+const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
+// one note on its own: the pitch pipe, and the preview when the pitch changes
+function soundNote(m, len = .9) {
+  const c = audio(), t = c.currentTime + .03, v = makeVoice(c, midiF(m)), G = .34 * v.lvl;
+  v.start(t); v.note(midiF(m), t, .001, true);
+  v.amp.gain.setValueAtTime(0, t); v.amp.gain.setTargetAtTime(G, t, v.s.attack / 2);
+  v.amp.gain.setTargetAtTime(0, t + len, .12);
+  setTimeout(() => v.stop(c.currentTime), (len + .8) * 1000);
+}
+
+let playing = false, voice = null, events = [], base = [], evAt = 0, schedAt = 0, timer = null, raf = 0, cursor = { v: 0, h: 0, s: 0 }, lastCell = null, lastNote = null;
+let lastRow = -1, userScrollAt = 0, contTimer = null, looping = false, reps = 0;
+const beat = () => 0.36 / SPEEDS[cfg.speed][1] / (practice ? PRACTICE_RATES[cfg.prate][1] : 1);
+const shift = () => cfg.recite - tenorMidi(toneOf(unit)[0]);
+const before = (a, b) => a.v !== b.v ? a.v < b.v : a.h !== b.h ? a.h < b.h : a.s <= b.s;   // a comes no later than b
+
+// the notes from one syllable (to another, if given), as events with times in beats
+function noteList(from, to) {
+  showVerses((to || from).v + 3); pointUpTo(pointed.length);
+  const [tone] = toneOf(unit), clef = TONES[tone].clef, sh = shift();
+  let tl = timeline(pointed, from.v).ev.filter(e => before(from, e) && (!to || before(e, to)));
+  if (!tl.length) return [];
+  const t0 = tl[0].t;
+  return tl.map(e => Object.assign({}, e, { t: e.t - t0, midi: midiOf(e.p, clef, e.flat) + sh }));
+}
+function playFrom(c) { start(noteList(c), false); }
+function start(list, loop) {
+  stop(true);
+  if (!list.length) return;
+  const c0 = audio(), t0 = c0.currentTime + 0.15;
+  base = list; looping = loop; reps = 1;
+  events = list.map(e => Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat() }));
+  session("playback");
+  voice = makeVoice(c0, midiF(events[0].midi));
+  voice.start(t0 - 0.05);
+  evAt = 0; schedAt = 0; playing = true; lastRow = -1;
+  document.body.classList.add("playing");
+  keepAwake(true);
+  schedule();
+  timer = setInterval(schedule, 80);
+  raf = requestAnimationFrame(follow);
+  showReps();
+}
+// put the next second or so of notes on the audio clock
+function schedule() {
+  if (!voice) return;
+  const c = ac, horizon = c.currentTime + 1.2, G = .34 * voice.lvl;
+  if (looping && schedAt >= events.length - 1) {            // practising: queue the passage again after a breath
+    const last = events[events.length - 1], t0 = last.at + last.dur + 1.6 * beat();
+    base.forEach(e => events.push(Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat(), rep: true })));
+  }
+  while (schedAt < events.length && events[schedAt].at < horizon) {
+    const e = events[schedAt], nx = events[schedAt + 1], f = midiF(e.midi), gp = voice.amp.gain;
+    const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
+    const lvl = G * (syl && syl.stress ? 1 : .84), held = e.dur > .45;
+    const fresh = schedAt === 0 || events[schedAt - 1].at + events[schedAt - 1].dur < e.at - .01;   // after a breath
+    voice.note(f, e.at, fresh ? .001 : (e.first ? .022 : .035), held);
+    if (fresh) { gp.setValueAtTime(0, e.at - .005); gp.setTargetAtTime(lvl, e.at, voice.s.attack / 2.5); }
+    else if (e.first) { gp.setTargetAtTime(lvl * .7, e.at - .05, .02); gp.setTargetAtTime(lvl, e.at, .03); }   // a soft new syllable
+    else gp.setTargetAtTime(lvl, e.at, .03);
+    const end = e.at + e.dur;
+    if (!nx || nx.at > end + 0.01) gp.setTargetAtTime(0, end - 0.06, 0.07);      // a breath
+    schedAt++;
+  }
+  const last = events[events.length - 1];
+  if (!looping && schedAt >= events.length && c.currentTime > last.at + last.dur + 0.4) finished();
+}
+function follow() {
+  if (!playing) return;
+  const now = ac.currentTime - (ac.outputLatency || 0);
+  while (evAt + 1 < events.length && events[evAt + 1].at <= now) {
+    evAt++;
+    if (looping && events[evAt].t === 0 && evAt > 0) { reps++; showReps(); }
+  }
+  const e = events[evAt];
+  if (e && e.at <= now) mark(e);
+  raf = requestAnimationFrame(follow);
+}
+function mark(e) {
+  const cell = cells[e.v] && cells[e.v][e.h][e.s];
+  if (!cell) return;
+  cursor = { v: e.v, h: e.h, s: e.s };
+  if (cell !== lastCell) {
+    if (lastCell) { lastCell.classList.remove("on"); }
+    cell.classList.add("on");
+    const vEl = cell.parentNode;
+    if (!lastCell || lastCell.parentNode !== vEl) {
+      document.querySelectorAll(".verse.cur").forEach(x => x.classList.remove("cur"));
+      vEl.classList.add("cur");
+    }
+    lastCell = cell;
+    if (cfg.follow && cell.offsetTop !== lastRow) { lastRow = cell.offsetTop; keepInView(cell); }
+  }
+  const note = cell.querySelectorAll(".n")[e.n];
+  if (note !== lastNote) { if (lastNote) lastNote.classList.remove("on"); if (note) note.classList.add("on"); lastNote = note; }
+}
+function keepInView(cell) {
+  if (performance.now() - userScrollAt < 2500) return;     // the reader is scrolling: leave them be
+  const r = cell.getBoundingClientRect(), top = 120, bottom = window.innerHeight - (practice ? 230 : 110);
+  if (r.top < top || r.bottom > bottom - 40) window.scrollBy({ top: r.top - window.innerHeight * 0.3, behavior: "smooth" });
+}
+["touchmove", "wheel"].forEach(t => window.addEventListener(t, () => userScrollAt = performance.now(), { passive: true }));
+
+function stop(quiet) {
+  clearTimeout(contTimer); contTimer = null;
+  if (voice) { voice.stop(ac.currentTime); voice = null; }
+  clearInterval(timer); cancelAnimationFrame(raf);
+  if (lastNote) lastNote.classList.remove("on");
+  lastNote = null;
+  if (lastCell) { lastCell.classList.remove("on"); lastCell = null; }
+  playing = false; looping = false;
+  document.body.classList.remove("playing");
+  keepAwake(false);
+  showReps();
+}
+function finished() {
+  stop();
+  if (practice) return;                                     // a practised passage just ends; the selection stays
+  document.querySelectorAll(".verse.cur").forEach(x => x.classList.remove("cur"));
+  cursor = { v: 0, h: 0, s: 0 };
+  const seq = sequence(), next = seq[seq.indexOf(unit) + 1];
+  if (ctx.office != null && next != null) {                 // through the office: on to the next psalm
+    toast(`Next: ${unitTitle(next)}`);
+    contTimer = setTimeout(() => { openUnit(next, ctx); playFrom({ v: 0, h: 0, s: 0 }); }, 2600);
+  } else {
+    $("endnav").scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+}
+function togglePlay() {
+  if (playing) return stop();
+  if (practice) return playPart();
+  playFrom(cursor);
+}
+function skipVerse(d) {
+  const v = Math.max(0, Math.min(pointed.length - 1, cursor.v + d));
+  if (practice) { cursor = { v, h: 0, s: 0 }; selectVerse(v, "verse"); if (playing) playPart(); return; }
+  if (playing) playFrom({ v, h: 0, s: 0 });
+  else { cursor = { v, h: 0, s: 0 }; const el = verseEl(v); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); document.querySelectorAll(".verse.cur").forEach(x => x.classList.remove("cur")); el.classList.add("cur"); } }
+}
+
+// ---------------------------------------------------------------- practice: loop a passage, slowly
+const PRACTICE_RATES = [["½", .5], ["¾", .75], ["full", 1]];
+let practice = false, sel = null, pending = false;           // sel: {a, b} — first and last syllable
+function setPractice(on) {
+  stop();
+  practice = on;
+  document.body.classList.toggle("practice", on);
+  if (on) selectVerse(cursor.v, "verse"); else { sel = null; paintSel(); }
+  renderPractice();
+}
+// a whole verse, or just its mediation or ending cadence (where the tune moves)
+function selectVerse(v, part) {
+  pointUpTo(v + 1); showVerses(v + 1);
+  const P = pointed[v], cad = h => { const k = P[h].findIndex(s => s.role !== "tenor" && s.role !== "inton"); return k < 0 ? 0 : k; };
+  // start a cadence a couple of syllables early, on the reciting note, so the ear has its bearings
+  if (part === "med") sel = { a: { v, h: 0, s: Math.max(0, cad("med") - 2) }, b: { v, h: 0, s: P.med.length - 1 } };
+  else if (part === "end") sel = { a: { v, h: 1, s: Math.max(0, cad("term") - 2) }, b: { v, h: 1, s: P.term.length - 1 } };
+  else sel = { a: { v, h: 0, s: 0 }, b: { v, h: 1, s: P.term.length - 1 } };
+  sel.part = part; pending = false;
+  paintSel(); renderPractice();
+  const el = cells[v][sel.a.h][sel.a.s];
+  if (el) { const r = el.getBoundingClientRect(); if (r.top < 110 || r.bottom > innerHeight - 240) window.scrollBy({ top: r.top - innerHeight * .3, behavior: "smooth" }); }
+}
+function tapSyllable(pos) {
+  stop();
+  if (!pending) { sel = { a: pos, b: pos, part: "pick" }; pending = true; }       // first tap: the start (and, for now, the end)
+  else { sel = before(sel.a, pos) ? { a: sel.a, b: pos, part: "pick" } : { a: pos, b: sel.a, part: "pick" }; pending = false; }
+  cursor = { ...sel.a };
+  paintSel(); renderPractice();
+}
+function paintSel() {
+  document.querySelectorAll(".syl.sel").forEach(c => c.classList.remove("sel", "sela", "selb"));
+  if (!sel) return;
+  for (let v = sel.a.v; v <= sel.b.v; v++) [0, 1].forEach(h => (cells[v] ? cells[v][h] : []).forEach((c, s) => {
+    const p = { v, h, s };
+    if (c && before(sel.a, p) && before(p, sel.b)) c.classList.add("sel");
+  }));
+  const ca = cells[sel.a.v] && cells[sel.a.v][sel.a.h][sel.a.s], cb = cells[sel.b.v] && cells[sel.b.v][sel.b.h][sel.b.s];
+  if (ca) ca.classList.add("sela"); if (cb) cb.classList.add("selb");
+}
+function selText() {
+  if (!sel) return "";
+  const words = [];
+  for (let v = sel.a.v; v <= sel.b.v; v++) [0, 1].forEach(h => (pointed[v] ? pointed[v][h ? "term" : "med"] : []).forEach((s, i) => {
+    const p = { v, h, s: i };
+    if (before(sel.a, p) && before(p, sel.b)) words.push(s.t + (s.end ? " " : ""));
+  }));
+  const t = words.join("").trim().replace(/[,;:.]$/, "");
+  return t.length > 46 ? t.slice(0, 20) + " … " + t.slice(-20) : t;
+}
+function renderPractice() {
+  if (!practice) return;
+  const vn = sel ? (pointed[sel.a.v].gloria ? "Gloria" : `Verse ${pointed[sel.a.v].n}`) : "";
+  $("prSel").innerHTML = pending ? `<i>Now tap the last syllable</i> — or play just this one`
+    : sel ? `<b>${vn}${sel.b.v !== sel.a.v ? "–" + (pointed[sel.b.v].gloria ? "Gloria" : pointed[sel.b.v].n) : ""}</b> “${esc(selText())}”` : "";
+  document.querySelectorAll("#practice [data-part]").forEach(b => b.classList.toggle("on", !!sel && sel.part === b.dataset.part));
+  document.querySelectorAll("#practice [data-rate]").forEach(b => b.classList.toggle("on", +b.dataset.rate === cfg.prate));
+  $("prLoop").classList.toggle("on", cfg.ploop);
+}
+function showReps() { const r = $("prReps"); if (r) r.textContent = playing && looping && reps > 1 ? `× ${reps}` : ""; }
+function playPart() {
+  if (!sel) selectVerse(cursor.v, "verse");
+  pending = false; renderPractice();
+  start(noteList(sel.a, sel.b), cfg.ploop);
+}
+function keepAwake(on) {
+  try { if (window.Android && Android.keepAwake) Android.keepAwake(on); } catch (e) {}
+  try {
+    if (on && navigator.wakeLock && !window._wl) navigator.wakeLock.request("screen").then(l => window._wl = l).catch(() => {});
+    if (!on && window._wl) { window._wl.release(); window._wl = null; }
+  } catch (e) {}
+}
+let toastT = 0;
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 2400); }
+
+// ---------------------------------------------------------------- sheets
+function openSheet(id) { document.querySelectorAll(".sheet").forEach(s => s.classList.toggle("open", s.id === id)); document.body.classList.add("sheet-open"); }
+function closeSheets() { document.querySelectorAll(".sheet").forEach(s => s.classList.remove("open")); document.body.classList.remove("sheet-open"); }
+const sheetOpen = () => document.body.classList.contains("sheet-open");
+function showTones() {
+  const [tone, ending] = toneOf(unit);
+  $("toneList").innerHTML = TONE_ORDER.map(t => {
+    const T = TONES[t];
+    return `<div class="tone"><div class="tn">${t === "per" ? "Peregrinus" : "Tone " + T.name}${T.note ? `<small>${T.note}</small>` : ""}</div><div class="chips">` +
+      Object.keys(T.ends).map(e => `<button class="chip ${t === tone && e === ending ? "on" : ""}" data-t="${t}" data-e="${e}">${e}</button>`).join("") + `</div></div>`;
+  }).join("") + `<div class="about" style="padding-top:12px">Each psalm starts on a suggested tone; your choice is remembered.</div>`;
+  openSheet("toneSheet");
+}
+$("toneList").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  cfg.tones[unit] = [b.dataset.t, b.dataset.e]; save();
+  const was = playing, at = cursor;
+  stop(); render(); closeSheets();
+  if (was) playFrom({ v: at.v, h: 0, s: 0 });
+});
+// voices: where each part usually recites (most of the verse sits here)
+const VOICES = [["Bass", 50], ["Baritone", 53], ["Tenor", 57], ["Alto", 62], ["Soprano", 67]];
+// the lowest, first and highest note of this psalm's tone, at the chosen pitch
+function toneRange() {
+  const [tone, ending] = toneOf(unit), T = TONES[tone], sh = shift();
+  const notes = [formula(T.med), formula(T.ends[ending] || Object.values(T.ends)[0])]
+    .flatMap(f => [...f.inton, f.tenor, ...f.cad]).flatMap(t => t.notes);
+  const m = notes.map(n => midiOf(n.p, T.clef, n.flat) + sh);
+  const first = formula(T.med), start = cfg.inton && first.inton.length ? first.inton[0].notes[0] : first.tenor.notes[0];
+  return { lo: Math.min(...m), hi: Math.max(...m), start: midiOf(start.p, T.clef) + sh };
+}
+function renderSettings() {
+  const r = unit >= 0 ? toneRange() : null;
+  $("pitchOut").innerHTML = r ? noteName(r.start) : noteName(cfg.recite);
+  $("rangeOut").innerHTML = r ? `reciting on ${noteName(cfg.recite)} · this tone spans ${noteName(r.lo)}–${noteName(r.hi)}` : "";
+  $("voiceChips").innerHTML = VOICES.map(([n, m]) => `<button class="chip ${cfg.recite === m ? "on" : ""}" data-recite="${m}">${n}</button>`).join("");
+  $("soundChips").innerHTML = Object.entries(SOUNDS).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
+  $("speedOut").textContent = SPEEDS[cfg.speed][0];
+  $("gloriaSw").classList.toggle("on", cfg.gloria);
+  $("intonSw").classList.toggle("on", cfg.inton);
+  $("followSw").classList.toggle("on", cfg.follow);
+  renderPipe();
+}
+function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
+function changed(rerender) {
+  save(); renderSettings();
+  const was = playing, at = cursor;
+  if (rerender) { stop(); render(); }
+  if (was) { if (practice) playPart(); else playFrom(at.v < pointed.length ? { v: at.v, h: at.h, s: at.s } : { v: 0, h: 0, s: 0 }); }
+}
+const setRecite = m => { cfg.recite = Math.max(45, Math.min(72, m)); changed(); if (!playing) soundNote(toneRange().start); };
+$("pDown").onclick = () => setRecite(cfg.recite - 1);
+$("pUp").onclick = () => setRecite(cfg.recite + 1);
+$("voiceChips").onclick = e => { const b = e.target.closest("[data-recite]"); if (b) setRecite(+b.dataset.recite); };
+$("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(toneRange().start, .7); };
+$("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); };
+$("sUp").onclick = () => { cfg.speed = Math.min(SPEEDS.length - 1, cfg.speed + 1); changed(); };
+$("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
+$("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
+$("followSw").onclick = () => { cfg.follow = !cfg.follow; save(); renderSettings(); };
+$("pipeBtn").onclick = () => { if (!playing) soundNote(toneRange().start, 1.4); };
+
+// practice controls
+$("practiceBtn").onclick = () => setPractice(!practice);
+$("prClose").onclick = () => setPractice(false);
+$("practice").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.part) { selectVerse(sel ? sel.a.v : cursor.v, b.dataset.part); playPart(); }
+  else if (b.dataset.rate) { cfg.prate = +b.dataset.rate; save(); renderPractice(); if (playing) playPart(); }
+  else if (b.id === "prLoop") { cfg.ploop = !cfg.ploop; save(); renderPractice(); if (playing) playPart(); }
+});
+
+$("playBtn").onclick = togglePlay;
+// back a verse; while singing, back to the start of this verse unless it has only just begun
+$("prevV").onclick = () => skipVerse(playing && (cursor.h > 0 || cursor.s >= 3) ? 0 : -1);
+$("nextV").onclick = () => skipVerse(1);
+$("nextPs").onclick = () => step(1);
+$("backBtn").onclick = goHome;
+$("tonePill").onclick = showTones;
+$("setBtn").onclick = () => { renderSettings(); openSheet("setSheet"); };
+$("scrim").onclick = closeSheets;
+
+// Android back button and leaving the app
+function handleBack() {
+  if (sheetOpen()) { closeSheets(); return true; }
+  if (playing) { stop(); return true; }
+  if (practice) { setPractice(false); return true; }
+  if (unit >= 0) { goHome(); return true; }
+  return false;
+}
+function stopAll() { if (playing) stop(); }
+document.addEventListener("visibilitychange", () => { if (document.hidden && !window.Android) stopAll(); });
+
+renderHome();
+{ // a link straight to a psalm: #u=22 (unit), optionally &o=7 (office)
+  const m = location.hash.match(/u=(\d+)(?:&o=(\d+))?/);
+  if (m && U[+m[1]]) openUnit(+m[1], m[2] ? { office: +m[2] } : {});
+}
+document.addEventListener("touchstart", () => {}, { passive: true });
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

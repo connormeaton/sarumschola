@@ -599,7 +599,7 @@ const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
 // it keeps sounding and each new syllable is a slight dip, as a singer articulates on one note; when the pitch moves,
 // the next note cross-fades in over it. tail: "comma" (a pause at punctuation), "breath" (the colon), "end" (end of a verse) or "final" (end of the psalm).
 const OFFSET = .3;                                 // start past the recording's uneven first moments
-function beginNote(set, m, at, lvl, legatoIn, avoid, fromM) {
+function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons) {
   const c = ac, keys = Object.keys(set).map(Number).filter(k => k !== avoid);   // avoid: re-striking the same pitch from
                                                                                   // the same recording would phase-cancel
   const k = keys.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
@@ -613,17 +613,27 @@ function beginNote(set, m, at, lvl, legatoIn, avoid, fromM) {
   }
   g.gain.setValueAtTime(0, t0);
   g.gain.setTargetAtTime(lvl, t0, legatoIn ? .06 : .053);          // swell in
-  src.connect(g); g.connect(bus.dry); g.connect(bus.verb);
+  const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .4; f.frequency.value = OPEN;   // the singer's mouth
+  if (legatoIn && cons) {                                           // a new syllable on a new note opens from its consonant
+    f.frequency.setValueAtTime(MOUTH[cons].hz, t0); f.frequency.setTargetAtTime(OPEN, at, .045);
+  }
+  src.connect(f); f.connect(g); g.connect(bus.dry); g.connect(bus.verb);
   src.start(Math.max(c.currentTime, t0), OFFSET);
-  return { src, g, m, k, at, t0, lvl };
+  return { src, f, g, m, k, at, t0, lvl };
 }
-// A new syllable on the same note: the voice eases off and leans in again, as a singer's consonant would,
-// so a long reciting note pulses with the words rather than droning. Stressed syllables lean in a little more.
-function articulate(n, at, lvl, newSyl = true) {
-  const dip = newSyl ? .58 : .8;
-  n.g.gain.setTargetAtTime(lvl * dip, at - .07, .022);
-  n.g.gain.setTargetAtTime(lvl * 1.06, at - .005, .03);         // lean in…
+// A new syllable on the same note. A singer's consonant briefly closes the mouth, so the sound grows softer *and* darker,
+// then opens and leans into the vowel: a t or k nearly stops it, an m or l muffles it, a syllable starting with a vowel
+// barely breaks. So a long reciting note pulses with the words rather than droning.
+const OPEN = 9000;
+const MOUTH = { stop: { gain: .22, hz: 600 }, cont: { gain: .38, hz: 1100 }, vowel: { gain: .62, hz: 2600 }, tie: { gain: .78, hz: OPEN } };
+const consonant = t => { const c = (t || "").toLowerCase().replace(/[^a-z]/g, "")[0] || "";
+  return "bcdgkpqt".includes(c) ? "stop" : "aeiou".includes(c) ? "vowel" : "cont"; };
+function articulate(n, at, lvl, cons) {
+  const m = MOUTH[cons || "tie"], close = cons === "stop" ? .085 : .07;
+  n.g.gain.setTargetAtTime(lvl * m.gain, at - close, .022);
+  n.g.gain.setTargetAtTime(lvl * 1.08, at - .005, .03);          // lean in…
   n.g.gain.setTargetAtTime(lvl, at + .1, .08);                    // …and settle
+  if (m.hz < OPEN) { n.f.frequency.setTargetAtTime(m.hz, at - close, .02); n.f.frequency.setTargetAtTime(OPEN, at, .045); }
 }
 function endNote(n, end, { legatoOut = false, tail = null } = {}) {
   // time constant of the fade: joins are quick; the colon is a breath; a verse's last note rings away; the psalm's last longer
@@ -700,11 +710,12 @@ function schedule() {
     const lvl = .3 * voice.gain * (syl && syl.stress ? 1 : .82);
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
     const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : nx.v !== e.v ? "end" : nx.h !== e.h ? "breath" : "comma";
-    if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, e.at, lvl, e.first);   // same note: keep it sounding
+    const cons = e.first ? consonant(syl && syl.t) : null;           // how this syllable begins (null: the next note of a neume)
+    if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, e.at, lvl, cons);   // same note: keep it sounding
     else {
       const same = legatoIn && voice.cur && voice.cur.m === e.midi;
       const fromM = legatoIn && voice.cur ? voice.cur.m : null;
-      voice.cur = beginNote(voice.set, e.midi, e.at, lvl, legatoIn, same ? voice.cur.k : undefined, fromM); voice.srcs.push(voice.cur);
+      voice.cur = beginNote(voice.set, e.midi, e.at, lvl, legatoIn, same ? voice.cur.k : undefined, fromM, cons); voice.srcs.push(voice.cur);
     }
     const held = legatoOut && canHold(voice.cur, nx.midi, nx.at + nx.dur);
     if (!held) endNote(voice.cur, e.at + e.dur, { legatoOut, tail });

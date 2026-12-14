@@ -77,7 +77,8 @@ async function browser() {
     check("tapping 23 opens Psalm 23", await b.eval(`document.body.classList.contains("psalm") && $("pTitle").textContent === "Psalm 23"`));
     check("six verses plus the Gloria, each with its clef", await b.eval(`document.querySelectorAll(".verse").length === 8 && [...document.querySelectorAll(".verse")].every(v => getComputedStyle(v).backgroundImage.includes("svg"))`));
     await b.eval(`document.querySelector('.verse[data-verse="2"]').click()`);
-    await sleep(900);
+    for (let i = 0; i < 50 && !(await b.eval("playing")); i++) await sleep(100);   // the recorded voice loads on first play
+    await sleep(700);
     check("tapping verse 3 sings from verse 3, lighting syllable and note", await b.eval(`playing && document.querySelector(".syl.on")?.dataset.v === "2" && !!document.querySelector(".n.on")`));
     const a = await b.eval(`cursor.s`); await sleep(700); const c = await b.eval(`cursor.s`);
     check("the highlight moves on as it sings", c > a);

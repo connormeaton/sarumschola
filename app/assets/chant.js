@@ -173,7 +173,7 @@ function pointPsalm(verses, tone, ending, opts = {}) {
 }
 
 // The order of sounds: one event per note, with start time and length in beats.
-// A syllable is one beat; notes of a neume share out a little more; a dotted note is held double;
+// A syllable is one beat; notes of a neume each take nearly a beat, so the pulse stays even; a dotted note is held double;
 // a breath at the asterisk and between verses; optionally a short one at punctuation.
 function timeline(pointed, from = 0, { commas = false } = {}) {
   const ev = [];
@@ -183,7 +183,7 @@ function timeline(pointed, from = 0, { commas = false } = {}) {
       pointed[v][h].forEach((s, si) => {
         const k = s.notes.length;
         s.notes.forEach((x, ni) => {
-          let d = k > 1 ? 0.72 : (s.stress ? 1.12 : 1);
+          let d = k > 1 ? 0.9 : (s.stress ? 1.12 : 1);
           if (x.mora) d *= 1.9;
           ev.push({ v, h: hi, s: si, n: ni, p: x.p, flat: !!x.flat, t, d, first: ni === 0 });
           t += d;

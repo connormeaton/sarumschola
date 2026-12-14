@@ -606,13 +606,13 @@ function beginNote(set, m, at, lvl, legatoIn, avoid, fromM) {
   const src = c.createBufferSource(), g = c.createGain(), rate = Math.pow(2, (m - k) / 12);
   src.buffer = set[k]; src.playbackRate.value = rate;
   src.loop = true; src.loopStart = set[k].loopFrom; src.loopEnd = set[k].loopTo;
-  const t0 = at - (legatoIn ? .12 : .02);                        // joined notes start a little early and cross-fade
+  const t0 = at - (legatoIn ? .05 : .02);                        // joined notes cross-fade, arriving on the beat
   if (legatoIn && fromM != null && fromM !== m) {                 // and slide up (or down) from the last pitch, as a voice does
     src.playbackRate.setValueAtTime(rate * Math.pow(2, (fromM - m) / 12), t0);
-    src.playbackRate.setTargetAtTime(rate, t0, .035);
+    src.playbackRate.setTargetAtTime(rate, t0, .025);
   }
   g.gain.setValueAtTime(0, t0);
-  g.gain.setTargetAtTime(lvl, t0, legatoIn ? .08 : .053);          // swell in
+  g.gain.setTargetAtTime(lvl, t0, legatoIn ? .06 : .053);          // swell in
   src.connect(g); g.connect(bus.dry); g.connect(bus.verb);
   src.start(Math.max(c.currentTime, t0), OFFSET);
   return { src, g, m, k, at, t0, lvl };
@@ -624,8 +624,8 @@ function articulate(n, at, lvl) {                                // a new syllab
 function endNote(n, end, { legatoOut = false, tail = null } = {}) {
   // time constant of the fade: joins are quick; the colon is a breath; a verse's last note rings away; the psalm's last longer
   // a join: the old note gives way as the new one swells in, so together they stay level
-  const release = legatoOut ? .07 : { comma: .32, breath: .2, end: .6, final: 1.1 }[tail] || .12;
-  const fadeAt = end - (legatoOut ? .08 : .04);
+  const release = legatoOut ? .06 : { comma: .32, breath: .4, end: .6, final: 1.1 }[tail] || .12;
+  const fadeAt = end - (legatoOut ? .03 : .04);
   n.g.gain.setTargetAtTime(0, fadeAt, release);                  // fade away (exponential, like a voice or a pipe dying)
   n.src.stop(fadeAt + 6 * release + .02);
 }

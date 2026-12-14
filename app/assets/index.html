@@ -515,10 +515,10 @@ function step(d) {
 // shifted by at most a semitone to reach the notes in between. Notes cross-fade into each other so the line
 // stays smooth, and a little church acoustic sits around them.
 const SOUNDS = {
-  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 22,   wet: .24 },
-  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 24, wet: .24 },
-  organ:    { name: "Organ",       file: "church_organ", gain: 18,   wet: .3 },
-  recorder: { name: "Recorder",    file: "recorder",     gain: 17, wet: .2 },
+  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 22,   wet: .36 },
+  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .36 },
+  organ:    { name: "Organ",       file: "church_organ", gain: 15,   wet: .42 },
+  recorder: { name: "Recorder",    file: "recorder",     gain: 17, wet: .32 },
 };
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.oohs;
 let ac = null, bus = null;
@@ -533,7 +533,7 @@ function session(type) { try { if (navigator.audioSession) navigator.audioSessio
 function makeBus(c) {
   const out = c.createDynamicsCompressor(), dry = c.createGain(), verb = c.createConvolver(), wet = c.createGain();
   out.threshold.value = -16; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
-  verb.buffer = churchImpulse(c, 2.6);
+  verb.buffer = churchImpulse(c, 3.4);
   dry.connect(out); verb.connect(wet); wet.connect(out); out.connect(c.destination);
   return { dry, verb, wet };
 }
@@ -570,29 +570,44 @@ function samplesFor(key) {
   })().catch(e => { delete decoded[s.file]; throw e; });
 }
 const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
-// one sung note: the nearest recording, nudged to pitch, faded in and out
-function playSample(set, m, at, dur, lvl, { legatoIn = false, legatoOut = false } = {}) {
-  const c = ac, keys = Object.keys(set).map(Number);
+// One sounding recording: the nearest sample, nudged to pitch, with a soft swell. While the pitch stays the same
+// it keeps sounding and each new syllable is a slight dip, as a singer articulates on one note; when the pitch moves,
+// the next note cross-fades in over it. tail: "breath" (a short rest follows) or "end" (end of a verse: ring away).
+const OFFSET = .3;                                 // start past the recording's uneven first moments
+function beginNote(set, m, at, lvl, legatoIn, avoid) {
+  const c = ac, keys = Object.keys(set).map(Number).filter(k => k !== avoid);   // avoid: re-striking the same pitch from
+                                                                                  // the same recording would phase-cancel
   const k = keys.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
-  const src = c.createBufferSource(), g = c.createGain();
-  src.buffer = set[k]; src.playbackRate.value = Math.pow(2, (m - k) / 12);
-  const fadeIn = legatoIn ? .07 : .06, fadeOut = legatoOut ? .09 : .14;
-  const end = at + dur + (legatoOut ? .05 : 0);
-  g.gain.setValueAtTime(0, at - (legatoIn ? .03 : 0));
-  g.gain.linearRampToValueAtTime(lvl, at - (legatoIn ? .03 : 0) + fadeIn);
-  g.gain.setValueAtTime(lvl, Math.max(at + fadeIn, end - fadeOut));
-  g.gain.linearRampToValueAtTime(0, end + (legatoOut ? .04 : 0));
+  const src = c.createBufferSource(), g = c.createGain(), rate = Math.pow(2, (m - k) / 12);
+  src.buffer = set[k]; src.playbackRate.value = rate;
+  const t0 = at - (legatoIn ? .07 : .02);                        // joined notes start a little early and cross-fade
+  g.gain.setValueAtTime(0, t0);
+  g.gain.setTargetAtTime(lvl, t0, (legatoIn ? .11 : .16) / 3);   // swell in
   src.connect(g); g.connect(bus.dry); g.connect(bus.verb);
-  src.start(Math.max(c.currentTime, at - (legatoIn ? .03 : 0)), .3);   // start past the recording's uneven first moments; our own fade makes the onset
-  src.stop(end + .1);
-  return src;
+  src.start(Math.max(c.currentTime, t0), OFFSET);
+  return { src, g, m, k, at, t0, lvl, room: t0 + (set[k].duration - OFFSET) / rate };
 }
+function articulate(n, at, lvl) {                                // a new syllable on the same note
+  n.g.gain.setTargetAtTime(lvl * .74, at - .045, .018);
+  n.g.gain.setTargetAtTime(lvl, at + .005, .035);
+}
+function endNote(n, end, { legatoOut = false, tail = null } = {}) {
+  const release = legatoOut ? .1 : tail === "end" ? .42 : tail === "breath" ? .17 : .12;   // time constant of the fade
+  let fadeAt = end - (legatoOut ? 0 : .04);
+  const limit = n.room - 5 * release - .02;                      // never run past the end of the recording
+  if (fadeAt > limit) fadeAt = Math.max(n.t0 + .1, limit);
+  n.g.gain.setTargetAtTime(0, fadeAt, release);                  // fade away (exponential, like a voice or a pipe dying)
+  n.src.stop(fadeAt + 5 * release + .02);
+}
+// can this sounding note carry on through another syllable (same pitch, and recording long enough)?
+const canHold = (n, m, end) => n && n.m === m && end + 1.0 < n.room;
 // one note on its own: the pitch pipe, and the preview when the pitch changes
 async function soundNote(m, len = .9) {
   try {
     const set = await samplesFor(cfg.sound), c = audio();
     bus.wet.gain.value = snd().wet;
-    playSample(set, m, c.currentTime + .03, len, .3 * snd().gain);
+    const t = c.currentTime + .03, n = beginNote(set, m, t, .3 * snd().gain, false);
+    endNote(n, t + len, { tail: "end" });
   } catch (e) { toast("Couldn't load the sound"); }
 }
 
@@ -628,7 +643,7 @@ async function start(list, loop) {
   base = list; looping = loop; reps = 1;
   events = list.map(e => Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat() }));
   bus.wet.gain.value = snd().wet;
-  voice = { set, gain: snd().gain, srcs: [] };
+  voice = { set, gain: snd().gain, srcs: [], cur: null };
   evAt = 0; schedAt = 0; playing = true; lastRow = -1;
   document.body.classList.add("playing");
   keepAwake(true);
@@ -650,7 +665,14 @@ function schedule() {
     const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
     const lvl = .3 * voice.gain * (syl && syl.stress ? 1 : .82);
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
-    voice.srcs.push(playSample(voice.set, e.midi, e.at, e.dur, lvl, { legatoIn, legatoOut }));
+    const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : gap > beat() ? "end" : "breath";
+    if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, e.at, lvl);   // same note: keep it sounding
+    else {
+      const same = legatoIn && voice.cur && voice.cur.m === e.midi;
+      voice.cur = beginNote(voice.set, e.midi, e.at, lvl, legatoIn, same ? voice.cur.k : undefined); voice.srcs.push(voice.cur);
+    }
+    const held = legatoOut && canHold(voice.cur, nx.midi, nx.at + nx.dur);
+    if (!held) endNote(voice.cur, e.at + e.dur, { legatoOut, tail });
     if (voice.srcs.length > 12) voice.srcs.shift();
     schedAt++;
   }
@@ -699,9 +721,15 @@ function stop(quiet) {
   document.body.classList.remove("loading");
   if (voice) {
     const t = ac.currentTime;
-    bus.dry.gain.cancelScheduledValues(t); bus.dry.gain.setValueAtTime(1, t); bus.dry.gain.linearRampToValueAtTime(0, t + .05);
-    bus.dry.gain.setValueAtTime(1, t + .09);                                   // a quick fade, so nothing clicks
-    voice.srcs.forEach(src => { try { src.stop(t + .06); } catch (e) {} });   // cut the queued notes
+    // the note being sung fades over a moment (its echo rings on); notes not yet begun are dropped
+    voice.srcs.forEach(({ src, at }) => {
+      try {
+        if (at > t + .02) { src.stop(t); return; }
+        const fade = ac.createGain(); src.disconnect(); src.connect(fade);
+        fade.connect(bus.dry); fade.connect(bus.verb);
+        fade.gain.setValueAtTime(1, t); fade.gain.setTargetAtTime(0, t, .12); src.stop(t + .7);
+      } catch (e) {}
+    });
     voice = null;
   }
   clearInterval(timer); cancelAnimationFrame(raf);

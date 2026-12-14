@@ -189,7 +189,7 @@ function timeline(pointed, from = 0, { commas = false } = {}) {
           t += d;
         });
         // a small lift at punctuation inside the half-verse (a comma; a little more at ; . ! ?)
-        if (commas && s.end && si < pointed[v][h].length - 1) { const m = /([,;.!?])\W*$/.exec(s.t); if (m) t += m[1] === "," ? 0.6 : 0.9; }
+        if (commas && s.end && si < pointed[v][h].length - 1) { const m = /([,;.!?])\W*$/.exec(s.t); if (m) t += m[1] === "," ? 0.9 : 1.2; }
       });
       t += hi === 0 ? 1.8 : 2.2;               // a full pause at the colon (about two syllables); a breath after the verse
     });

@@ -13,6 +13,7 @@ thirty-day cycle, with today's Morning and Evening Prayer psalms on the front pa
 - `./app/build.sh` builds `SarumSchola.apk` from `app/assets/` (the same page the website uses).
 - `./publish_pages.sh` publishes the web app to the `gh-pages` branch.
 - `node tests/app_test.js --browser` runs the tests (`--browser` drives headless Chrome).
+- `tools/build_samples.py` re-packs the recorded voices into `app/assets/samples/`.
 - `tools/build_psalter.py` regenerates `app/assets/psalter.js` (needs `pyphen`).
 
 ## Sources
@@ -20,4 +21,5 @@ thirty-day cycle, with today's Morning and Evening Prayer psalms on the front pa
 - Psalter text: the 1662 Book of Common Prayer, as transcribed by Lynda M. Howell (eskimo.com/~lhowell/bcp1662).
 - Psalm tone formulas: [jgabc](https://github.com/bbloomf/jgabc) by Benjamin Bloomfield (public domain).
 - Syllable stresses: the CMU Pronouncing Dictionary (BSD licence).
+- Voices and instruments: the Fluid R3 GM soundfont by Frank Wen (CC BY 3.0), via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts); packed by `tools/build_samples.py`.
 - Fonts: EB Garamond and Cinzel Decorative (SIL Open Font Licence).

@@ -2,7 +2,7 @@
 // The page and its scripts are fetched fresh when online and served from cache when offline.
 const CACHE = "schola-v1";
 const ASSETS = [
-  "./", "index.html", "chant.js", "psalter.js", "manifest.webmanifest",
+  "./", "index.html", "chant.js", "psalter.js", "manifest.webmanifest", "samples/voice_oohs.js",
   "fonts/EBGaramond.ttf", "fonts/EBGaramond-Italic.ttf", "fonts/CinzelDecorative-Regular.ttf",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",
 ];

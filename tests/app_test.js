@@ -110,7 +110,7 @@ async function browser() {
     check("the stepper fine-tunes by a semitone", await b.eval(`cfg.recite === 66`));
     await b.eval(`document.querySelector('[data-recite="57"]').click(); document.querySelector('[data-sound="organ"]').click()`);
     check("sound choice is remembered", await b.eval(`JSON.parse(localStorage.sarumschola).sound === "organ"`));
-    await b.eval(`document.querySelector('[data-sound="soft"]').click(); closeSheets()`);
+    await b.eval(`document.querySelector('[data-sound="oohs"]').click(); closeSheets()`);
     check("Android back: closes nothing open → leaves the psalm", await b.eval(`handleBack() && !document.body.classList.contains("psalm")`));
     await b.eval(`document.querySelector('[data-office]').click()`); await sleep(300);
     check("an office opens its first psalm with 'n of m'", await b.eval(`/· 1 of \\d/.test($("pCtx").textContent)`));

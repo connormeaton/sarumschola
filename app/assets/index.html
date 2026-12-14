@@ -120,6 +120,8 @@
   #player .play .pause, body.playing #player .play .tri { display: none; }
   body.playing #player .play .pause { display: inline; }
   #player .play:active { transform: scale(.95); }
+  body.loading #player .play { animation: breathe 1s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .55; } }
   .small { display: flex; flex-direction: column; align-items: center; gap: 1px; border: none; background: none; padding: 2px 4px; min-width: 58px; }
   .small .iconbtn { pointer-events: none; }
   .small span { font-size: 12.5px; color: var(--soft); font-style: italic; }
@@ -206,7 +208,8 @@
     <div class="card grid" id="grid"></div>
     <div class="about">The words are Coverdale’s, as appointed in the Book of Common Prayer (1662), read through once a month.
       Tap a verse to begin singing there; the note being sung lights up as it goes.<br>
-      Tone formulas from jgabc (public domain); syllable stresses from the CMU Pronouncing Dictionary.</div>
+      Tone formulas from jgabc (public domain); syllable stresses from the CMU Pronouncing Dictionary;
+      voices and instruments from the Fluid R3 soundfont by Frank Wen (CC BY 3.0).</div>
   </div>
 </div>
 
@@ -263,9 +266,10 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "soft", prate: 1, ploop: true },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "oohs", prate: 1, ploop: true },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+if (!["oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "oohs";   // the old synthesised sounds are gone
 
 const U = PSALTER.units;
 // where each unit sits: the office (day, morning/evening) it is read at
@@ -507,13 +511,16 @@ function step(d) {
 }
 
 // ---------------------------------------------------------------- sound
-// A soft, warm voice: a few gentle overtones, two voices a hair apart (like a small choir),
-// a slow vibrato that blooms on longer notes, and a little church acoustic around it.
+// Real recordings — a choir singing "ooh" or "aah", a church organ, a recorder — one every three semitones,
+// shifted by at most a semitone to reach the notes in between. Notes cross-fade into each other so the line
+// stays smooth, and a little church acoustic sits around them.
 const SOUNDS = {
-  soft:  { name: "Soft voice", h: [1, .3, .11, .05, .025], cut: 3, vib: 7, chorus: 5, attack: .09, wet: .3 },
-  flute: { name: "Flute",      h: [1, .14, .06, .02],       cut: 4, vib: 4, chorus: 0, attack: .06, wet: .26 },
-  organ: { name: "Organ",      h: [1, .5, .28, .2, .12, .08, .05, .035], cut: 5, vib: 0, chorus: 3, attack: .04, wet: .34 },
+  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 22,   wet: .24 },
+  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 24, wet: .24 },
+  organ:    { name: "Organ",       file: "church_organ", gain: 18,   wet: .3 },
+  recorder: { name: "Recorder",    file: "recorder",     gain: 17, wet: .2 },
 };
+const snd = () => SOUNDS[cfg.sound] || SOUNDS.oohs;
 let ac = null, bus = null;
 function audio() {
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -525,8 +532,8 @@ function session(type) { try { if (navigator.audioSession) navigator.audioSessio
 // dry + reverb → gentle compressor → speaker
 function makeBus(c) {
   const out = c.createDynamicsCompressor(), dry = c.createGain(), verb = c.createConvolver(), wet = c.createGain();
-  out.threshold.value = -18; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
-  verb.buffer = churchImpulse(c, 2.8);
+  out.threshold.value = -16; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
+  verb.buffer = churchImpulse(c, 2.6);
   dry.connect(out); verb.connect(wet); wet.connect(out); out.connect(c.destination);
   return { dry, verb, wet };
 }
@@ -536,54 +543,57 @@ function churchImpulse(c, secs) {
   for (let ch = 0; ch < 2; ch++) {
     const d = buf.getChannelData(ch); let y = 0;
     for (let i = 0; i < n; i++) {
-      const t = i / n, a = 0.55 * Math.pow(1 - t, 0.6) + 0.02;            // high frequencies die away first
+      const t = i / n, a = 0.5 * Math.pow(1 - t, 0.7) + 0.02;
       y += a * ((Math.random() * 2 - 1) - y);
-      d[i] = y * Math.pow(1 - t, 2.4) * (i < c.sampleRate * .012 ? i / (c.sampleRate * .012) : 1);
+      d[i] = y * Math.pow(1 - t, 2.6) * (i < c.sampleRate * .015 ? i / (c.sampleRate * .015) : 1);
     }
   }
   return buf;
 }
-// how much of each overtone: the sound's recipe, with the deepest partials (which phone speakers can't play) eased down
-function wave(c, f, s) {
-  const imag = new Float32Array(s.h.length + 1);
-  s.h.forEach((a, k) => imag[k + 1] = a * Math.max(.35, 1 / (1 + Math.pow(140 / (f * (k + 1)), 2))));
-  return c.createPeriodicWave(new Float32Array(s.h.length + 1), imag);
+// the recordings: loaded (from samples/<file>.js) and decoded the first time a sound is used
+const decoded = {};
+function loadScript(src) {
+  return new Promise((ok, fail) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = fail; document.head.appendChild(t); });
 }
-function makeVoice(c, f0) {
-  const s = SOUNDS[cfg.sound] || SOUNDS.soft, w = wave(c, f0, s);
-  const amp = c.createGain(), filt = c.createBiquadFilter(), lfo = c.createOscillator(), depth = c.createGain();
-  filt.type = "lowpass"; filt.Q.value = .3; filt.frequency.value = Math.min(3600, Math.max(700, f0 * s.cut));
-  amp.gain.value = 0; lfo.frequency.value = 5.1; depth.gain.value = 0; lfo.connect(depth);
-  const oscs = (s.chorus ? [-s.chorus, s.chorus] : [0]).map(dt => {
-    const o = c.createOscillator(); o.setPeriodicWave(w); o.frequency.value = f0; o.detune.value = dt;
-    depth.connect(o.frequency); o.connect(filt); return o;
-  });
-  const lvl = oscs.length > 1 ? .7 : 1;
-  filt.connect(amp); amp.connect(bus.dry); amp.connect(bus.verb);
-  bus.wet.gain.value = s.wet;
-  return { s, amp, filt, oscs, depth, lvl,
-    start(t) { oscs.forEach(o => o.start(t)); lfo.start(t); },
-    // glide to a note; the vibrato waits a moment, then blooms
-    note(f, t, glide, held) {
-      oscs.forEach(o => o.frequency.setTargetAtTime(f, t - .01, glide));
-      filt.frequency.setTargetAtTime(Math.min(3600, Math.max(700, f * s.cut)), t, .05);
-      const cents = s.vib * (held ? 1 : .35);
-      depth.gain.setTargetAtTime(0, t, .03);
-      depth.gain.setTargetAtTime(f * cents * .000578, t + .2, .18);
-    },
-    stop(t) {
-      amp.gain.cancelScheduledValues(t); amp.gain.setValueAtTime(amp.gain.value, t); amp.gain.linearRampToValueAtTime(0, t + .12);
-      oscs.forEach(o => { try { o.stop(t + .15); } catch (e) {} }); try { lfo.stop(t + .15); } catch (e) {}
-    } };
+function samplesFor(key) {
+  const s = SOUNDS[key] || SOUNDS.oohs;
+  if (decoded[s.file]) return decoded[s.file];
+  return decoded[s.file] = (async () => {
+    if (!(window.SAMPLES && SAMPLES[s.file])) await loadScript(`samples/${s.file}.js`);
+    const c = audio(), out = {};
+    await Promise.all(Object.entries(SAMPLES[s.file]).map(async ([m, b64]) => {
+      const bin = atob(b64), bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      out[m] = await new Promise((ok, fail) => c.decodeAudioData(bytes.buffer, ok, fail));
+    }));
+    return out;
+  })().catch(e => { delete decoded[s.file]; throw e; });
 }
 const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
+// one sung note: the nearest recording, nudged to pitch, faded in and out
+function playSample(set, m, at, dur, lvl, { legatoIn = false, legatoOut = false } = {}) {
+  const c = ac, keys = Object.keys(set).map(Number);
+  const k = keys.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
+  const src = c.createBufferSource(), g = c.createGain();
+  src.buffer = set[k]; src.playbackRate.value = Math.pow(2, (m - k) / 12);
+  const fadeIn = legatoIn ? .07 : .06, fadeOut = legatoOut ? .09 : .14;
+  const end = at + dur + (legatoOut ? .05 : 0);
+  g.gain.setValueAtTime(0, at - (legatoIn ? .03 : 0));
+  g.gain.linearRampToValueAtTime(lvl, at - (legatoIn ? .03 : 0) + fadeIn);
+  g.gain.setValueAtTime(lvl, Math.max(at + fadeIn, end - fadeOut));
+  g.gain.linearRampToValueAtTime(0, end + (legatoOut ? .04 : 0));
+  src.connect(g); g.connect(bus.dry); g.connect(bus.verb);
+  src.start(Math.max(c.currentTime, at - (legatoIn ? .03 : 0)), .3);   // start past the recording's uneven first moments; our own fade makes the onset
+  src.stop(end + .1);
+  return src;
+}
 // one note on its own: the pitch pipe, and the preview when the pitch changes
-function soundNote(m, len = .9) {
-  const c = audio(), t = c.currentTime + .03, v = makeVoice(c, midiF(m)), G = .34 * v.lvl;
-  v.start(t); v.note(midiF(m), t, .001, true);
-  v.amp.gain.setValueAtTime(0, t); v.amp.gain.setTargetAtTime(G, t, v.s.attack / 2);
-  v.amp.gain.setTargetAtTime(0, t + len, .12);
-  setTimeout(() => v.stop(c.currentTime), (len + .8) * 1000);
+async function soundNote(m, len = .9) {
+  try {
+    const set = await samplesFor(cfg.sound), c = audio();
+    bus.wet.gain.value = snd().wet;
+    playSample(set, m, c.currentTime + .03, len, .3 * snd().gain);
+  } catch (e) { toast("Couldn't load the sound"); }
 }
 
 let playing = false, voice = null, events = [], base = [], evAt = 0, schedAt = 0, timer = null, raf = 0, cursor = { v: 0, h: 0, s: 0 }, lastCell = null, lastNote = null;
@@ -602,15 +612,23 @@ function noteList(from, to) {
   return tl.map(e => Object.assign({}, e, { t: e.t - t0, midi: midiOf(e.p, clef, e.flat) + sh }));
 }
 function playFrom(c) { start(noteList(c), false); }
-function start(list, loop) {
+let startToken = 0;
+async function start(list, loop) {
   stop(true);
   if (!list.length) return;
-  const c0 = audio(), t0 = c0.currentTime + 0.15;
+  const token = ++startToken;
+  audio(); session("playback");
+  document.body.classList.add("loading");
+  let set;
+  try { set = await samplesFor(cfg.sound); }
+  catch (e) { document.body.classList.remove("loading"); toast("Couldn't load the sound"); return; }
+  document.body.classList.remove("loading");
+  if (token !== startToken) return;                          // stopped (or restarted) while loading
+  const c0 = ac, t0 = c0.currentTime + 0.12;
   base = list; looping = loop; reps = 1;
   events = list.map(e => Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat() }));
-  session("playback");
-  voice = makeVoice(c0, midiF(events[0].midi));
-  voice.start(t0 - 0.05);
+  bus.wet.gain.value = snd().wet;
+  voice = { set, gain: snd().gain, srcs: [] };
   evAt = 0; schedAt = 0; playing = true; lastRow = -1;
   document.body.classList.add("playing");
   keepAwake(true);
@@ -622,22 +640,18 @@ function start(list, loop) {
 // put the next second or so of notes on the audio clock
 function schedule() {
   if (!voice) return;
-  const c = ac, horizon = c.currentTime + 1.2, G = .34 * voice.lvl;
+  const c = ac, horizon = c.currentTime + 1.2;
   if (looping && schedAt >= events.length - 1) {            // practising: queue the passage again after a breath
     const last = events[events.length - 1], t0 = last.at + last.dur + 1.6 * beat();
     base.forEach(e => events.push(Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat(), rep: true })));
   }
   while (schedAt < events.length && events[schedAt].at < horizon) {
-    const e = events[schedAt], nx = events[schedAt + 1], f = midiF(e.midi), gp = voice.amp.gain;
+    const e = events[schedAt], nx = events[schedAt + 1], pv = events[schedAt - 1];
     const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
-    const lvl = G * (syl && syl.stress ? 1 : .84), held = e.dur > .45;
-    const fresh = schedAt === 0 || events[schedAt - 1].at + events[schedAt - 1].dur < e.at - .01;   // after a breath
-    voice.note(f, e.at, fresh ? .001 : (e.first ? .022 : .035), held);
-    if (fresh) { gp.setValueAtTime(0, e.at - .005); gp.setTargetAtTime(lvl, e.at, voice.s.attack / 2.5); }
-    else if (e.first) { gp.setTargetAtTime(lvl * .7, e.at - .05, .02); gp.setTargetAtTime(lvl, e.at, .03); }   // a soft new syllable
-    else gp.setTargetAtTime(lvl, e.at, .03);
-    const end = e.at + e.dur;
-    if (!nx || nx.at > end + 0.01) gp.setTargetAtTime(0, end - 0.06, 0.07);      // a breath
+    const lvl = .3 * voice.gain * (syl && syl.stress ? 1 : .82);
+    const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
+    voice.srcs.push(playSample(voice.set, e.midi, e.at, e.dur, lvl, { legatoIn, legatoOut }));
+    if (voice.srcs.length > 12) voice.srcs.shift();
     schedAt++;
   }
   const last = events[events.length - 1];
@@ -681,7 +695,15 @@ function keepInView(cell) {
 
 function stop(quiet) {
   clearTimeout(contTimer); contTimer = null;
-  if (voice) { voice.stop(ac.currentTime); voice = null; }
+  startToken++;
+  document.body.classList.remove("loading");
+  if (voice) {
+    const t = ac.currentTime;
+    bus.dry.gain.cancelScheduledValues(t); bus.dry.gain.setValueAtTime(1, t); bus.dry.gain.linearRampToValueAtTime(0, t + .05);
+    bus.dry.gain.setValueAtTime(1, t + .09);                                   // a quick fade, so nothing clicks
+    voice.srcs.forEach(src => { try { src.stop(t + .06); } catch (e) {} });   // cut the queued notes
+    voice = null;
+  }
   clearInterval(timer); cancelAnimationFrame(raf);
   if (lastNote) lastNote.classList.remove("on");
   lastNote = null;

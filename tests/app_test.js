@@ -85,7 +85,8 @@ async function browser() {
     for (let i = 0; i < 50 && !(await b.eval("playing")); i++) await sleep(100);   // the recorded voice loads on first play
     await sleep(700);
     check("tapping verse 3 sings from verse 3, lighting syllable and note", await b.eval(`playing && document.querySelector(".syl.on")?.dataset.v === "2" && !!document.querySelector(".n.on")`));
-    const a = await b.eval(`cursor.s`); await sleep(700); const c = await b.eval(`cursor.s`);
+    const pos = "cursor.v * 1e4 + cursor.h * 1e3 + cursor.s";   // whole position: the syllable count restarts after the colon
+    const a = await b.eval(pos); await sleep(1500); const c = await b.eval(pos);
     check("the highlight moves on as it sings", c > a);
     await b.eval(`$("playBtn").click()`);
     check("pause stops and clears the highlight", await b.eval(`!playing && !document.querySelector(".n.on")`));

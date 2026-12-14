@@ -516,7 +516,7 @@ function step(d) {
 // stays smooth, and a little church acoustic sits around them.
 const SOUNDS = {
   oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 22,   wet: .36 },
-  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .36 },
+  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 17, wet: .36 },
   organ:    { name: "Organ",       file: "church_organ", gain: 15,   wet: .42 },
   recorder: { name: "Recorder",    file: "recorder",     gain: 17, wet: .32 },
 };
@@ -533,7 +533,7 @@ function session(type) { try { if (navigator.audioSession) navigator.audioSessio
 function makeBus(c) {
   const out = c.createDynamicsCompressor(), dry = c.createGain(), verb = c.createConvolver(), wet = c.createGain();
   out.threshold.value = -16; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
-  verb.buffer = churchImpulse(c, 3.4);
+  verb.buffer = churchImpulse(c, 4.2);
   dry.connect(out); verb.connect(wet); wet.connect(out); out.connect(c.destination);
   return { dry, verb, wet };
 }
@@ -564,15 +564,30 @@ function samplesFor(key) {
     await Promise.all(Object.entries(SAMPLES[s.file]).map(async ([m, b64]) => {
       const bin = atob(b64), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      out[m] = await new Promise((ok, fail) => c.decodeAudioData(bytes.buffer, ok, fail));
+      out[m] = seamless(await new Promise((ok, fail) => c.decodeAudioData(bytes.buffer, ok, fail)));
     }));
     return out;
   })().catch(e => { delete decoded[s.file]; throw e; });
 }
+// The recordings are three seconds of steady tone. To let a note sustain and ring away for as long as it needs, each
+// gets a loop: its last stretch is cross-faded into the sound just before the loop's start, so the jump back is seamless.
+const XF = .3;
+function seamless(buf) {
+  const r = buf.sampleRate, s = Math.round((OFFSET + XF) * r), e = Math.round((buf.duration - .15) * r), x = Math.round(XF * r);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let j = 0; j < x; j++) {
+      const w = j / x;                                             // equal-power cross-fade
+      d[e - x + j] = d[e - x + j] * Math.cos(w * Math.PI / 2) + d[s - x + j] * Math.sin(w * Math.PI / 2);
+    }
+  }
+  buf.loopFrom = s / r; buf.loopTo = e / r;
+  return buf;
+}
 const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
 // One sounding recording: the nearest sample, nudged to pitch, with a soft swell. While the pitch stays the same
 // it keeps sounding and each new syllable is a slight dip, as a singer articulates on one note; when the pitch moves,
-// the next note cross-fades in over it. tail: "breath" (a short rest follows) or "end" (end of a verse: ring away).
+// the next note cross-fades in over it. tail: "breath" (the colon), "end" (end of a verse) or "final" (end of the psalm).
 const OFFSET = .3;                                 // start past the recording's uneven first moments
 function beginNote(set, m, at, lvl, legatoIn, avoid) {
   const c = ac, keys = Object.keys(set).map(Number).filter(k => k !== avoid);   // avoid: re-striking the same pitch from
@@ -580,34 +595,34 @@ function beginNote(set, m, at, lvl, legatoIn, avoid) {
   const k = keys.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
   const src = c.createBufferSource(), g = c.createGain(), rate = Math.pow(2, (m - k) / 12);
   src.buffer = set[k]; src.playbackRate.value = rate;
+  src.loop = true; src.loopStart = set[k].loopFrom; src.loopEnd = set[k].loopTo;
   const t0 = at - (legatoIn ? .07 : .02);                        // joined notes start a little early and cross-fade
   g.gain.setValueAtTime(0, t0);
   g.gain.setTargetAtTime(lvl, t0, (legatoIn ? .11 : .16) / 3);   // swell in
   src.connect(g); g.connect(bus.dry); g.connect(bus.verb);
   src.start(Math.max(c.currentTime, t0), OFFSET);
-  return { src, g, m, k, at, t0, lvl, room: t0 + (set[k].duration - OFFSET) / rate };
+  return { src, g, m, k, at, t0, lvl };
 }
 function articulate(n, at, lvl) {                                // a new syllable on the same note
   n.g.gain.setTargetAtTime(lvl * .74, at - .045, .018);
   n.g.gain.setTargetAtTime(lvl, at + .005, .035);
 }
 function endNote(n, end, { legatoOut = false, tail = null } = {}) {
-  const release = legatoOut ? .1 : tail === "end" ? .42 : tail === "breath" ? .17 : .12;   // time constant of the fade
+  // time constant of the fade: joins are quick; the colon is a breath; a verse's last note rings away; the psalm's last longer
+  let release = legatoOut ? .1 : { breath: .2, end: .6, final: 1.1 }[tail] || .12;
   let fadeAt = end - (legatoOut ? 0 : .04);
-  const limit = n.room - 5 * release - .02;                      // never run past the end of the recording
-  if (fadeAt > limit) fadeAt = Math.max(n.t0 + .1, limit);
   n.g.gain.setTargetAtTime(0, fadeAt, release);                  // fade away (exponential, like a voice or a pipe dying)
-  n.src.stop(fadeAt + 5 * release + .02);
+  n.src.stop(fadeAt + 6 * release + .02);
 }
-// can this sounding note carry on through another syllable (same pitch, and recording long enough)?
-const canHold = (n, m, end) => n && n.m === m && end + 1.0 < n.room;
+// can this sounding note carry on through another syllable? (yes, if it's the same pitch)
+const canHold = (n, m) => n && n.m === m;
 // one note on its own: the pitch pipe, and the preview when the pitch changes
 async function soundNote(m, len = .9) {
   try {
     const set = await samplesFor(cfg.sound), c = audio();
     bus.wet.gain.value = snd().wet;
     const t = c.currentTime + .03, n = beginNote(set, m, t, .3 * snd().gain, false);
-    endNote(n, t + len, { tail: "end" });
+    endNote(n, t + len, { tail: "final" });
   } catch (e) { toast("Couldn't load the sound"); }
 }
 
@@ -665,7 +680,7 @@ function schedule() {
     const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
     const lvl = .3 * voice.gain * (syl && syl.stress ? 1 : .82);
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
-    const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : gap > beat() ? "end" : "breath";
+    const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : e.h === 1 ? "end" : "breath";
     if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, e.at, lvl);   // same note: keep it sounding
     else {
       const same = legatoIn && voice.cur && voice.cur.m === e.midi;

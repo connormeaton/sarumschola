@@ -189,7 +189,7 @@ function timeline(pointed, from = 0) {
           t += d;
         });
       });
-      t += hi === 0 ? 0.7 : 1.4;               // breath at the colon; a longer one after the verse
+      t += hi === 0 ? 1.8 : 2.2;               // a full pause at the colon (about two syllables); a breath after the verse
     });
   }
   return { ev, length: t };

@@ -254,6 +254,7 @@
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
   <div class="setting"><div class="lbl">Glory be to the Father<small>sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
   <div class="setting"><div class="lbl">Intonation<small>the rising opening, on the first verse</small></div><button class="switch" id="intonSw"></button></div>
+  <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
 </div>
 <div class="sheet" id="secSheet"><div class="grab"></div><h3>Psalm 119</h3><div class="sections" id="secList"></div></div>
@@ -266,7 +267,7 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "oohs", prate: 1, ploop: true },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "oohs", prate: 1, ploop: true, commas: true },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if (!["oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "oohs";   // the old synthesised sounds are gone
@@ -636,7 +637,7 @@ const before = (a, b) => a.v !== b.v ? a.v < b.v : a.h !== b.h ? a.h < b.h : a.s
 function noteList(from, to) {
   showVerses((to || from).v + 3); pointUpTo(pointed.length);
   const [tone] = toneOf(unit), clef = TONES[tone].clef, sh = shift();
-  let tl = timeline(pointed, from.v).ev.filter(e => before(from, e) && (!to || before(e, to)));
+  let tl = timeline(pointed, from.v, { commas: cfg.commas }).ev.filter(e => before(from, e) && (!to || before(e, to)));
   if (!tl.length) return [];
   const t0 = tl[0].t;
   return tl.map(e => Object.assign({}, e, { t: e.t - t0, midi: midiOf(e.p, clef, e.flat) + sh }));
@@ -897,6 +898,7 @@ function renderSettings() {
   $("gloriaSw").classList.toggle("on", cfg.gloria);
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
+  $("commaSw").classList.toggle("on", cfg.commas);
   renderPipe();
 }
 function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
@@ -915,6 +917,7 @@ $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); 
 $("sUp").onclick = () => { cfg.speed = Math.min(SPEEDS.length - 1, cfg.speed + 1); changed(); };
 $("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
 $("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
+$("commaSw").onclick = () => { cfg.commas = !cfg.commas; changed(); };
 $("followSw").onclick = () => { cfg.follow = !cfg.follow; save(); renderSettings(); };
 $("pipeBtn").onclick = () => { if (!playing) soundNote(toneRange().start, 1.4); };
 

@@ -174,8 +174,8 @@ function pointPsalm(verses, tone, ending, opts = {}) {
 
 // The order of sounds: one event per note, with start time and length in beats.
 // A syllable is one beat; notes of a neume share out a little more; a dotted note is held double;
-// a breath at the asterisk and between verses.
-function timeline(pointed, from = 0) {
+// a breath at the asterisk and between verses; optionally a short one at punctuation.
+function timeline(pointed, from = 0, { commas = false } = {}) {
   const ev = [];
   let t = 0;
   for (let v = from; v < pointed.length; v++) {
@@ -188,6 +188,8 @@ function timeline(pointed, from = 0) {
           ev.push({ v, h: hi, s: si, n: ni, p: x.p, flat: !!x.flat, t, d, first: ni === 0 });
           t += d;
         });
+        // a small lift at punctuation inside the half-verse (a comma; a little more at ; . ! ?)
+        if (commas && s.end && si < pointed[v][h].length - 1) { const m = /([,;.!?])\W*$/.exec(s.t); if (m) t += m[1] === "," ? 0.6 : 0.9; }
       });
       t += hi === 0 ? 1.8 : 2.2;               // a full pause at the colon (about two syllables); a breath after the verse
     });

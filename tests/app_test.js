@@ -64,6 +64,11 @@ const syl = P.reduce((a, v) => a + v.med.length + v.term.length, 0);
 check("one event per note, in time order", tl.ev.length >= syl && tl.ev.every((e, i) => i === 0 || e.t > tl.ev[i - 1].t));
 const lastOfV1 = tl.ev.filter(e => e.v === 0).pop();
 check("final note of a verse is held (dotted) and followed by a breath", lastOfV1.d > 1.5 && tl.ev.find(e => e.v === 1).t > lastOfV1.t + lastOfV1.d + 1);
+{ const tc = C.timeline(P, 0, { commas: true }), gapAfter = (T, v, h, si) => {
+    const i = T.ev.findIndex(e => e.v === v && e.h === h && e.s === si + 1); const p = T.ev[i - 1]; return T.ev[i].t - p.t - p.d; };
+  const v = P.findIndex(x => x.med.slice(0, -1).some(s => s.end && /,$/.test(s.t)));
+  const si = P[v].med.findIndex((s, i) => i < P[v].med.length - 1 && s.end && /,$/.test(s.t));
+  check("comma pause: a short breath after a comma, only when asked", v >= 0 && gapAfter(tc, v, 0, si) > .5 && gapAfter(tl, v, 0, si) < .01); }
 check("starting from verse 4 begins at verse 4", C.timeline(P, 3).ev[0].v === 3);
 
 async function browser() {

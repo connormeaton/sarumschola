@@ -597,7 +597,7 @@ function seamless(buf) {
 const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
 // One sounding recording: the nearest sample, nudged to pitch, with a soft swell. While the pitch stays the same
 // it keeps sounding and each new syllable is a slight dip, as a singer articulates on one note; when the pitch moves,
-// the next note cross-fades in over it. tail: "breath" (the colon), "end" (end of a verse) or "final" (end of the psalm).
+// the next note cross-fades in over it. tail: "comma" (a pause at punctuation), "breath" (the colon), "end" (end of a verse) or "final" (end of the psalm).
 const OFFSET = .3;                                 // start past the recording's uneven first moments
 function beginNote(set, m, at, lvl, legatoIn, avoid, fromM) {
   const c = ac, keys = Object.keys(set).map(Number).filter(k => k !== avoid);   // avoid: re-striking the same pitch from
@@ -624,7 +624,7 @@ function articulate(n, at, lvl) {                                // a new syllab
 function endNote(n, end, { legatoOut = false, tail = null } = {}) {
   // time constant of the fade: joins are quick; the colon is a breath; a verse's last note rings away; the psalm's last longer
   // a join: the old note gives way as the new one swells in, so together they stay level
-  const release = legatoOut ? .07 : { breath: .2, end: .6, final: 1.1 }[tail] || .12;
+  const release = legatoOut ? .07 : { comma: .32, breath: .2, end: .6, final: 1.1 }[tail] || .12;
   const fadeAt = end - (legatoOut ? .08 : .04);
   n.g.gain.setTargetAtTime(0, fadeAt, release);                  // fade away (exponential, like a voice or a pipe dying)
   n.src.stop(fadeAt + 6 * release + .02);
@@ -695,7 +695,7 @@ function schedule() {
     const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
     const lvl = .3 * voice.gain * (syl && syl.stress ? 1 : .82);
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
-    const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : e.h === 1 ? "end" : "breath";
+    const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : nx.v !== e.v ? "end" : nx.h !== e.h ? "breath" : "comma";
     if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, e.at, lvl);   // same note: keep it sounding
     else {
       const same = legatoIn && voice.cur && voice.cur.m === e.midi;

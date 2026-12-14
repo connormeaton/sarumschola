@@ -516,10 +516,10 @@ function step(d) {
 // shifted by at most a semitone to reach the notes in between. Notes cross-fade into each other so the line
 // stays smooth, and a little church acoustic sits around them.
 const SOUNDS = {
-  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 25,   wet: .36 },
-  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 23, wet: .36 },
-  organ:    { name: "Organ",       file: "church_organ", gain: 19,   wet: .42 },
-  recorder: { name: "Recorder",    file: "recorder",     gain: 27, wet: .32 },
+  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 18,   wet: .36 },
+  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 14, wet: .36 },
+  organ:    { name: "Organ",       file: "church_organ", gain: 11,   wet: .42 },
+  recorder: { name: "Recorder",    file: "recorder",     gain: 21, wet: .32 },
 };
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.oohs;
 let ac = null, bus = null;
@@ -599,12 +599,13 @@ const midiF = m => 440 * Math.pow(2, (m - 69) / 12);
 // it keeps sounding and each new syllable is a slight dip, as a singer articulates on one note; when the pitch moves,
 // the next note cross-fades in over it. tail: "comma" (a pause at punctuation), "breath" (the colon), "end" (end of a verse) or "final" (end of the psalm).
 const OFFSET = .3;                                 // start past the recording's uneven first moments
-function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons) {
+function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons, vowel) {
   const c = ac, keys = Object.keys(set).map(Number).filter(k => k !== avoid);   // avoid: re-striking the same pitch from
                                                                                   // the same recording would phase-cancel
   const k = keys.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
   const src = c.createBufferSource(), g = c.createGain(), rate = Math.pow(2, (m - k) / 12);
   src.buffer = set[k]; src.playbackRate.value = rate;
+  src.detune.value = wobble();                                    // no voice is ever dead on pitch
   src.loop = true; src.loopStart = set[k].loopFrom; src.loopEnd = set[k].loopTo;
   const t0 = at - (legatoIn ? .05 : .02);                        // joined notes cross-fade, arriving on the beat
   if (legatoIn && fromM != null && fromM !== m) {                 // and slide up (or down) from the last pitch, as a voice does
@@ -613,13 +614,17 @@ function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons) {
   }
   g.gain.setValueAtTime(0, t0);
   g.gain.setTargetAtTime(lvl, t0, legatoIn ? .06 : .053);          // swell in
-  const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .4; f.frequency.value = OPEN;   // the singer's mouth
+  const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = .4;   // the singer's mouth: how open, how bright
+  const f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();  // the vowel: two resonances of the mouth
+  [f1, f2].forEach(x => { x.type = "peaking"; x.Q.value = 2.2; x.gain.value = 6; });
+  const n = { src, f, f1, f2, g, m, k, at, t0, lvl };
+  shapeVowel(n, vowel || "oo", t0, true);
   if (legatoIn && cons) {                                           // a new syllable on a new note opens from its consonant
-    f.frequency.setValueAtTime(MOUTH[cons].hz, t0); f.frequency.setTargetAtTime(OPEN, at, .045);
-  }
-  src.connect(f); f.connect(g); g.connect(bus.dry); g.connect(bus.verb);
+    f.frequency.setValueAtTime(MOUTH[cons].hz, t0); f.frequency.setTargetAtTime(n.open, at, .045);
+  } else f.frequency.value = n.open;
+  src.connect(f); f.connect(f1); f1.connect(f2); f2.connect(g); g.connect(bus.dry); g.connect(bus.verb);
   src.start(Math.max(c.currentTime, t0), OFFSET);
-  return { src, f, g, m, k, at, t0, lvl };
+  return n;
 }
 // A new syllable on the same note. A singer's consonant briefly closes the mouth, so the sound grows softer *and* darker,
 // then opens and leans into the vowel: a t or k nearly stops it, an m or l muffles it, a syllable starting with a vowel
@@ -628,12 +633,37 @@ const OPEN = 9000;
 const MOUTH = { stop: { gain: .22, hz: 600 }, cont: { gain: .38, hz: 1100 }, vowel: { gain: .62, hz: 2600 }, tie: { gain: .78, hz: OPEN } };
 const consonant = t => { const c = (t || "").toLowerCase().replace(/[^a-z]/g, "")[0] || "";
   return "bcdgkpqt".includes(c) ? "stop" : "aeiou".includes(c) ? "vowel" : "cont"; };
-function articulate(n, at, lvl, cons) {
+// The vowel's colour: each vowel has two characteristic resonances (formants) and its own brightness; the recording
+// is pushed gently towards them, gliding from one syllable's vowel to the next as a mouth would.
+const VOWELS = { ee: [300, 2300, 9000], eh: [550, 1800, 8000], ah: [750, 1250, 8000], oh: [500, 900, 5000], oo: [330, 850, 3800] };
+function vowelOf(t) {
+  const all = (t || "").toLowerCase().replace(/[^a-z]/g, ""), w = all.replace(/^[^aeiouy]+/, "");
+  if (/^(who|whom|whose|to|do|two|lose|move|prove)$/.test(all)) return "oo";
+  if (/^(be|he|me|we|ye|she)$/.test(all)) return "ee";
+  if (/^(eart|ear[th])/.test(w)) return "ah";                     // heart, hearken
+  if (/^(ai|ay|ei)/.test(w) && /[^aeiouy]/.test(w.slice(2))) return "eh";   // saith, their
+  if (/^(ee|ea|ie|ei|i|y)/.test(w)) return "ee";
+  if (/^(oo|ou|ew|u)/.test(w)) return "oo";
+  if (/^(o|aw|au)/.test(w)) return "oh";
+  if (/^(a)/.test(w)) return "ah";
+  return w ? "eh" : "oo";
+}
+function shapeVowel(n, v, at, now) {
+  const [a, b, open] = VOWELS[v] || VOWELS.oo;
+  if (now) { n.f1.frequency.value = a; n.f2.frequency.value = b; n.open = open; return; }
+  n.f1.frequency.setTargetAtTime(a, at - .03, .04); n.f2.frequency.setTargetAtTime(b, at - .03, .04); n.open = open;
+}
+// Natural variation: a voice is never metronomic or dead on pitch. Small random nudges, below what reads as a mistake.
+const wobble = () => (Math.random() - .5) * 12;                  // ±6 cents
+const jitter = () => (Math.random() - .5) * .03;                 // ±15 ms
+function articulate(n, at, lvl, cons, vowel) {
   const m = MOUTH[cons || "tie"], close = cons === "stop" ? .085 : .07;
   n.g.gain.setTargetAtTime(lvl * m.gain, at - close, .022);
   n.g.gain.setTargetAtTime(lvl * 1.08, at - .005, .03);          // lean in…
   n.g.gain.setTargetAtTime(lvl, at + .1, .08);                    // …and settle
-  if (m.hz < OPEN) { n.f.frequency.setTargetAtTime(m.hz, at - close, .02); n.f.frequency.setTargetAtTime(OPEN, at, .045); }
+  if (m.hz < OPEN) { n.f.frequency.setTargetAtTime(m.hz, at - close, .02); }
+  if (vowel) { shapeVowel(n, vowel, at); n.src.detune.setTargetAtTime(wobble(), at, .08); }  // the pitch settles a hair differently
+  n.f.frequency.setTargetAtTime(n.open || OPEN, at, .045);
 }
 function endNote(n, end, { legatoOut = false, tail = null } = {}) {
   // time constant of the fade: joins are quick; the colon is a breath; a verse's last note rings away; the psalm's last longer
@@ -711,11 +741,12 @@ function schedule() {
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
     const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : nx.v !== e.v ? "end" : nx.h !== e.h ? "breath" : "comma";
     const cons = e.first ? consonant(syl && syl.t) : null;           // how this syllable begins (null: the next note of a neume)
-    if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, e.at, lvl, cons);   // same note: keep it sounding
+    const vowel = syl ? vowelOf(syl.t) : null, at = e.at + (e.first ? jitter() : 0);
+    if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, at, lvl * (1 + (Math.random() - .5) * .16), cons, e.first ? vowel : null);
     else {
       const same = legatoIn && voice.cur && voice.cur.m === e.midi;
       const fromM = legatoIn && voice.cur ? voice.cur.m : null;
-      voice.cur = beginNote(voice.set, e.midi, e.at, lvl, legatoIn, same ? voice.cur.k : undefined, fromM, cons); voice.srcs.push(voice.cur);
+      voice.cur = beginNote(voice.set, e.midi, at, lvl * (1 + (Math.random() - .5) * .16), legatoIn, same ? voice.cur.k : undefined, fromM, cons, vowel); voice.srcs.push(voice.cur);
     }
     const held = legatoOut && canHold(voice.cur, nx.midi, nx.at + nx.dur);
     if (!held) endNote(voice.cur, e.at + e.dur, { legatoOut, tail });

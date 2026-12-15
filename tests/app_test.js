@@ -157,6 +157,7 @@ async function browser() {
     check("'ending' selects the verse's closing cadence and plays it", await b.eval(`sel.part === "end" && sel.a.h === 1 && sel.b.s === pointed[sel.a.v].term.length - 1 && playing`));
     check("½ speed doubles the length of each beat", await b.eval(`(() => { const f = beat(); cfg.prate = 0; const h = beat(); cfg.prate = 2; return Math.abs(h - 2 * f) < 1e-9; })()`));
     await b.eval(`stop(); selectVerse(1, "end")`); await sleep(500);
+    check("no next-psalm button in the player bar", await b.eval(`!document.getElementById("nextPs") && document.querySelectorAll("#player .row > *").length === 5`));
     check("practice card: the passage has two gold handles, the rest of the score faded", await b.eval(`document.querySelectorAll(".hdl").length === 2 && document.body.classList.contains("hassel") && getComputedStyle(document.querySelector('.syl[data-v="0"][data-h="0"][data-s="1"]')).opacity < .5`));
     { const h = JSON.parse(await b.eval(`(() => { const r = document.querySelector(".hdl.a").getBoundingClientRect(), t = cells[1][1][sel.a.s - 3].getBoundingClientRect();
         return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2, tx: t.x + t.width / 2, ty: t.y + t.height / 2, s: sel.a.s }); })()`));

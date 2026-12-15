@@ -368,7 +368,7 @@
   <button class="small" id="prevV"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></div><span>verse</span></button>
   <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24"><path class="tri" d="M7 4.5v15l13-7.5z"/><path class="pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
   <button class="small" id="nextV"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></div><span>verse</span></button>
-  <button class="small" id="nextPs"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg></div><span>psalm</span></button>
+  <span class="small" aria-hidden="true"></span>   <!-- empty slot, mirroring "practise", so play stays centred -->
 </div></div>
 
 <div class="scrim" id="scrim"></div>
@@ -802,7 +802,6 @@ function render() {
   const next = seq[k + 1], prev = seq[k - 1];
   $("endnav").innerHTML = (prev != null ? `<button data-go="${prev}">‹ ${unitTitle(prev)}</button>` : "") +
     (next != null ? `<button class="main" data-go="${next}">${unitTitle(next)} ›</button>` : `<button data-home="1">Back to the psalter</button>`);
-  $("nextPs").disabled = next == null;
   cursor = { v: 0, h: 0, s: 0 };
   renderPipe();
   if (practice) { sel = null; pending = false; selectVerse(0, "verse"); }
@@ -873,13 +872,6 @@ const endScrub = e => {
 $("verses").addEventListener("pointerup", endScrub);
 $("verses").addEventListener("pointercancel", endScrub);
 
-function step(d) {
-  const seq = sequence(), k = seq.indexOf(unit), n = seq[k + d];
-  if (n == null) return;
-  const was = playing;
-  openUnit(n, ctx);
-  if (was) playFrom({ v: 0, h: 0, s: 0 });
-}
 
 // ---------------------------------------------------------------- sound
 // Real recordings — a pipe organ, a simpler organ, a solo tenor and baritone — one every three semitones,
@@ -1481,7 +1473,6 @@ $("playBtn").onclick = togglePlay;
 // back a verse; while singing, back to the start of this verse unless it has only just begun
 $("prevV").onclick = () => skipVerse(playing && (cursor.h > 0 || cursor.s >= 3) ? 0 : -1);
 $("nextV").onclick = () => skipVerse(1);
-$("nextPs").onclick = () => step(1);
 $("backBtn").onclick = goHome;
 $("brand").onclick = goHome;                                      // the name, on every page, leads home
 document.querySelector(".masthead h1").onclick = () => window.scrollTo({ top: 0, behavior: "smooth" });

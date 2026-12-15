@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarum Schola — practice ideas</title>
+<style>
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond.ttf); font-weight: 400 800; }
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond-Italic.ttf); font-style: italic; }
+  @font-face { font-family: "Cinzel Decorative"; src: url(../app/assets/fonts/CinzelDecorative-Regular.ttf); }
+  :root { --paper:#1b1613; --card:#241e19; --ink:#ece1cf; --soft:#b4a48e; --faint:#7a6c5d; --deep:#130f0d; --rule:#372d26;
+          --accent:#d9868d; --gold:#e8b947; --green:#93b089; --staff:#6b5b4c; --panel:#241e19; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0a08; color: #ece1cf; font-family: "EB Garamond", Georgia, serif; }
+  header.page { max-width: 1250px; margin: auto; padding: 26px 24px 4px; }
+  header.page h1 { font-weight: 500; margin: 0; font-size: 30px; }
+  header.page p { color: #b4a48e; margin: 6px 0 0; font-size: 18px; max-width: 860px; }
+  .row { display: flex; flex-wrap: wrap; gap: 30px; justify-content: center; padding: 22px; max-width: 1250px; margin: auto; }
+  .idea { width: 360px; }
+  .idea h2 { font-weight: 500; font-size: 22px; margin: 0 0 4px; }
+  .idea h2 b { color: var(--accent); font-weight: 500; }
+  .idea p { margin: 0 0 12px; color: var(--soft); font-size: 16.5px; line-height: 1.4; min-height: 92px; }
+  .phone { width: 360px; height: 740px; border-radius: 34px; overflow: hidden; position: relative; background: linear-gradient(180deg, var(--paper), var(--deep));
+           box-shadow: 0 0 0 9px #241e19, 0 10px 40px rgba(0,0,0,.6); color: var(--ink); }
+  /* the app's psalm page, simplified */
+  .top { text-align: center; padding: 12px 0 8px; border-bottom: 1px solid var(--rule); }
+  .top .brand { font-family: "Cinzel Decorative", serif; font-size: 13px; letter-spacing: .08em; }
+  .top .t { font-size: 21px; margin-top: 2px; } .top .t i { display: block; color: var(--soft); font-size: 14.5px; }
+  .score { padding: 10px 16px; }
+  .ln { display: flex; flex-wrap: wrap; align-items: flex-end; margin: 6px 0 14px; }
+  .sy { position: relative; display: flex; flex-direction: column; align-items: stretch; padding: 0; }
+  .sy .tx { margin: 0 3px; text-align: center; }
+  .sy svg { width: 100%; min-width: 26px; height: 38px; display: block; }
+  .sy .tx { font-size: 18px; padding: 1px 2px; border-radius: 4px; white-space: nowrap; }
+  .sy .tx.acc { font-weight: 600; }
+  .vn { color: var(--faint); font-style: italic; font-size: 14px; align-self: flex-end; padding: 0 4px 3px 0; }
+  .dim .sy, .dim .vn { opacity: .28; }
+  .fade { opacity: .3; }
+  /* bottom player bar */
+  .player { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; display: flex; align-items: center; justify-content: space-around; border-top: 1px solid var(--rule); background: var(--paper); }
+  .ib { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--faint); display: grid; place-items: center; }
+  .ib svg, .ic { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ib.on { background: var(--accent); border-color: var(--accent); } .ib.on svg { stroke: var(--card); }
+  .play { width: 56px; height: 56px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; }
+  .play svg { width: 20px; height: 20px; fill: var(--card); margin-left: 3px; }
+  /* shared bits */
+  .chip { display: inline-block; border: 1px solid var(--faint); border-radius: 999px; padding: 3px 12px; font-size: 15.5px; }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  .lbl { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .seg { display: flex; border: 1px solid var(--faint); border-radius: 12px; overflow: hidden; }
+  .seg span { flex: 1; text-align: center; padding: 7px 0; font-size: 15.5px; border-left: 1px solid var(--faint); }
+  .seg span:first-child { border-left: none; } .seg span.on { background: var(--accent); color: var(--card); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 74px; background: var(--card); border-radius: 20px 20px 0 0; box-shadow: 0 -8px 24px rgba(0,0,0,.45); padding: 10px 18px 14px; }
+  .grab { width: 38px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 10px; }
+  .q { font-size: 17px; } .q b { color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Practice: five directions</h1>
+  <p>Each shows Psalm 23, verse 2, practising the <i>ending</i> (“beside the waters of comfort”) at ¾ speed, repeating. They can be mixed: pick a favourite, or parts of several.</p>
+</header>
+<div class="row" id="row"></div>
+
+<script>
+// a little score: [syllable, pitch (0 = bottom line … 6 = top line), accented?]
+const V1a = [["He",4],["shall",4],["feed",4],["me",4],["in",4],["a",4],["green",5,1],["pas",4,1],["ture",4]];
+const V2b = [["and",4],["lead",4],["me",4],["forth",4],["be",4],["side",4,0,1],["the",4,0,1],["wa",5,1,1],["ters",4,0,1],["of",4,0,1],["com",3,1,1],["fort.",2,0,1]];
+const V3a = [["He",4],["shall",4],["con",4],["vert",4],["my",4],["soul",5,1]];
+const NOTE = (p, col) => `<rect x="9" y="${30 - p * 4 - 3}" width="7" height="6" rx=".6" fill="${col}"/>`;
+const STAFF = `<g stroke="var(--staff)" stroke-width=".8">${[0, 2, 4, 6].map(p => `<line x1="0" x2="100%" y1="${30 - p * 4}" y2="${30 - p * 4}"/>`).join("")}</g>`;
+function line(syl, opt = {}) {
+  return `<div class="ln ${opt.cls || ""}">${opt.vn ? `<span class="vn">${opt.vn}</span>` : ""}${syl.map(([t, p, acc, sel], i) => {
+    const isSel = sel && opt.sel, now = opt.now === i;
+    const col = now ? "var(--accent)" : isSel && opt.noteCol ? opt.noteCol : "var(--ink)";
+    const txs = (isSel && opt.selStyle ? opt.selStyle(i, syl) : "") + (now ? "background:var(--accent);color:var(--card);" : "");
+    return `<div class="sy"><svg viewBox="0 0 25 38" preserveAspectRatio="none">${STAFF}${NOTE(p, col)}</svg><span class="tx ${acc ? "acc" : ""}" style="${txs}">${t}</span>${isSel && opt.mark ? opt.mark(i, syl) : ""}</div>`;
+  }).join("")}</div>`;
+}
+const ICON = {
+  loop: `<svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg>`,
+  prev: `<svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg>`, next: `<svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>`,
+  ff: `<svg viewBox="0 0 24 24"><path d="M5 6l6 6-6 6M13 6l6 6-6 6"/></svg>`, play: `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>`,
+  ear: `<svg viewBox="0 0 24 24"><path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-6 0"/><path d="M10 9a2 2 0 0 1 4 0"/></svg>`,
+  mic: `<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>`,
+};
+const TOPBAR = `<div class="top"><div class="brand">SARUM SCHOLA</div><div class="t">Psalm 23<i>Dominus regit me.</i></div></div>`;
+const player = (on = true) => `<div class="player"><div class="ib ${on ? "on" : ""}">${ICON.loop}</div><div class="ib">${ICON.prev}</div><div class="play">${ICON.play}</div><div class="ib">${ICON.next}</div><div class="ib">${ICON.ff}</div></div>`;
+const gold = "var(--gold)";
+
+const IDEAS = [
+  ["A", "A calm card", "The panel becomes a solid card (nothing shows through), in three clear rows: what you’re learning, which part, and how fast. Parts are one segmented control; speed is a slider from slow to full; repeat is a single icon. The passage is underlined in gold on the score.",
+    () => TOPBAR + `<div class="score">` + line(V1a, { vn: "2" }) + line(V2b, { sel: 1, noteCol: gold, selStyle: () => "box-shadow: inset 0 -2px 0 var(--gold);border-radius:0;" }) + `</div>` +
+      `<div class="sheet"><div class="grab"></div>
+        <div style="display:flex;align-items:baseline;gap:8px"><div class="q" style="flex:1"><b>Verse 2</b> · the ending<div style="font-style:italic;color:var(--soft);font-size:16px">“beside the waters of comfort”</div></div><span style="color:var(--faint);font-size:20px">✕</span></div>
+        <div class="seg" style="margin:12px 0 14px"><span>Verse</span><span>First half</span><span class="on">Ending</span></div>
+        <div style="display:flex;align-items:center;gap:12px"><span style="font-size:15px;color:var(--soft)">slow</span>
+          <div style="flex:1;position:relative;height:24px"><div style="position:absolute;top:11px;left:0;right:0;height:3px;border-radius:2px;background:var(--rule)"></div>
+            <div style="position:absolute;top:11px;left:0;width:62%;height:3px;border-radius:2px;background:var(--accent)"></div><div style="position:absolute;top:3px;left:calc(62% - 9px);width:18px;height:18px;border-radius:50%;background:var(--accent)"></div></div>
+          <span style="font-size:15px;color:var(--soft);width:44px">¾ pace</span><div class="ib on">${ICON.loop}</div></div></div>` + player()],
+  ["B", "Handles on the score", "The score is the control: the passage is boxed in gold with two round handles you drag to set where it starts and ends, like selecting text. The panel shrinks to a single slim line: what’s chosen, the pace, and repeat. Tap the line for the parts.",
+    () => TOPBAR + `<div class="score">` + line(V1a, { vn: "2" }) + line(V2b, { sel: 1, noteCol: gold,
+        selStyle: (i, s) => `background:color-mix(in srgb, var(--gold) 16%, transparent);border-radius:0;${s[i - 1] && !s[i - 1][3] ? "border-radius:6px 0 0 6px;" : ""}${!s[i + 1] ? "border-radius:0 6px 6px 0;" : ""}`,
+        mark: (i, s) => (s[i - 1] && !s[i - 1][3]) || !s[i + 1] ? `<span style="position:absolute;bottom:-9px;${s[i + 1] ? "left:-2px" : "right:-2px"};width:13px;height:13px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px var(--paper)"></span>` : "" }) + line(V3a, { vn: "3", cls: "fade" }) + `</div>` +
+      `<div style="position:absolute;left:12px;right:12px;bottom:86px;background:var(--card);border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.5);display:flex;align-items:center;gap:10px;padding:9px 12px">
+        <span style="width:9px;height:9px;border-radius:50%;background:var(--gold)"></span><span class="q" style="flex:1"><b>v. 2</b> “beside … comfort”</span><span class="chip">¾</span><div class="ib on" style="width:32px;height:32px">${ICON.loop}</div></div>` + player()],
+  ["C", "Focus", "Practising takes over the page: everything else fades away and the passage is shown large in the middle, notes and all, with a ring that fills as each repetition goes round. Big, simple controls underneath. Closest to a music-practice app.",
+    () => TOPBAR + `<div class="score dim" style="padding-top:18px">` + line(V1a, { vn: "2" }) + `</div>` +
+      `<div style="margin:6px 12px;padding:18px 10px 14px;border-radius:18px;background:var(--card);box-shadow:0 0 0 1px var(--rule)"><div class="lbl" style="text-align:center;margin-bottom:6px">Verse 2 · the ending</div>
+        <div style="transform:scale(1.1);transform-origin:50% 0;margin:6px 10px 22px;display:flex;justify-content:center">` + line(V2b.slice(5), { sel: 1, now: 2 }) + `</div>
+        <div style="display:flex;justify-content:center;align-items:center;gap:22px">
+          <div style="text-align:center"><svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--rule)" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke="var(--gold)" stroke-width="5" stroke-dasharray="170" stroke-dashoffset="60" stroke-linecap="round" transform="rotate(-90 32 32)"/><text x="32" y="38" text-anchor="middle" font-size="18" fill="var(--ink)" font-family="EB Garamond">3×</text></svg><div style="color:var(--soft);font-size:14px;font-style:italic">times through</div></div>
+          <div style="text-align:center"><div class="chip on" style="font-size:18px;padding:6px 16px">¾</div><div style="color:var(--soft);font-size:14px;font-style:italic;margin-top:8px">pace</div></div></div></div>
+      <div class="score dim">` + line(V3a, { vn: "3" }) + `</div>` + player()],
+  ["D", "The verse as a map", "A strip above the controls shows the shape of every verse: the opening, the reciting note, the first cadence, the reciting note again, the ending. Tap any part to learn just that; parts you’ve sung through several times get a gold tick. Teaches how a psalm tone works as you go.",
+    () => TOPBAR + `<div class="score">` + line(V1a, { vn: "2" }) + line(V2b, { sel: 1, noteCol: gold, selStyle: () => "box-shadow: inset 0 -2px 0 var(--gold);border-radius:0;" }) + `</div>` +
+      `<div class="sheet"><div class="grab"></div><div class="lbl" style="margin-bottom:8px">Learn verse 2, a part at a time</div>
+        <div style="display:flex;gap:4px;align-items:flex-end;height:58px">
+          ${[["opening", 40, 0, 1], ["reciting", 26, 0, 1], ["cadence", 46, 0, 1], ["reciting", 26, 0, 0], ["ending", 52, 1, 0]].map(([n, h, on, done]) =>
+            `<div style="flex:${n === "reciting" ? 1.5 : 1};text-align:center"><div style="height:${h}px;border-radius:8px 8px 3px 3px;background:${on ? "var(--accent)" : "color-mix(in srgb, var(--accent) 22%, transparent)"};position:relative">${done ? `<span style="position:absolute;top:-8px;right:-4px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:var(--deep);font-size:11px;line-height:16px">✓</span>` : ""}</div></div>`).join("")}
+        </div>
+        <div style="display:flex;gap:4px;margin-top:4px">${["opening", "reciting", "cadence", "reciting", "ending"].map(n => `<div style="flex:${n === "reciting" ? 1.5 : 1};text-align:center;font-size:13px;color:${n === "ending" ? "var(--accent)" : "var(--soft)"}">${n}</div>`).join("")}</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px"><span class="q">“beside the waters of comfort”</span><span class="chip on">¾</span></div></div>` + player()],
+  ["E", "Listen, then you", "A different way to practise: call and response. The app sings the passage, then leaves the same space in silence for you to sing it back, with the notes still lighting to guide you. A small banner shows whose turn it is. Repeats as many times as you like.",
+    () => TOPBAR + `<div class="score">` + line(V1a, { vn: "2" }) + line(V2b, { sel: 1, now: 7, noteCol: gold, selStyle: () => "box-shadow: inset 0 -2px 0 var(--gold);border-radius:0;" }) + `</div>` +
+      `<div class="sheet"><div class="grab"></div>
+        <div style="display:flex;gap:10px">
+          <div style="flex:1;border-radius:14px;padding:10px 12px;background:color-mix(in srgb, var(--accent) 14%, transparent);opacity:.55;display:flex;align-items:center;gap:8px"><span class="ic">${ICON.ear}</span><span>Listen</span></div>
+          <div style="flex:1;border-radius:14px;padding:10px 12px;background:var(--accent);color:var(--card);display:flex;align-items:center;gap:8px"><span class="ic" style="stroke:var(--card)">${ICON.mic}</span><span>Your turn</span></div></div>
+        <div style="height:4px;border-radius:2px;background:var(--rule);margin:12px 0 10px"><div style="width:58%;height:4px;border-radius:2px;background:var(--gold)"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between"><span class="q"><b>Verse 2</b> · the ending</span><span style="color:var(--soft);font-style:italic">3rd time · ¾ pace</span></div></div>` + player()],
+];
+document.getElementById("row").innerHTML = IDEAS.map(([id, name, about, draw]) =>
+  `<div class="idea"><h2><b>${id}</b> · ${name}</h2><p>${about}</p><div class="phone">${draw()}</div></div>`).join("");
+</script>
+</body>
+</html>

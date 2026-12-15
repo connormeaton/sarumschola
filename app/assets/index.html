@@ -121,6 +121,9 @@
   .flat { stroke: var(--ink); stroke-width: 1.2; fill: none; }
   .barl { stroke: var(--soft); stroke-width: 1.4; }
   .syl.on .tx { background: var(--accent); color: var(--card); }
+  .syl.on { touch-action: none; cursor: grab; }                 /* the marker can be dragged: no page scroll from it */
+  body.scrubbing, body.scrubbing * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+  body.scrubbing .syl.on .tx { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); transform: scale(1.08); }
   .syl.on .hy { color: var(--card); }
   .n.on rect, .n.on path.h { fill: var(--accent); }
   .syl.done .tx { color: var(--soft); }
@@ -566,6 +569,7 @@ $("endnav").addEventListener("click", e => {
   if (b.dataset.home) goHome(); else openUnit(+b.dataset.go, ctx);
 });
 $("verses").addEventListener("click", e => {
+  if (performance.now() - scrubEnd < 400) return;               // the end of a drag, not a tap
   const v = e.target.closest(".verse"); if (!v) return;
   if (practice) {
     const c = e.target.closest(".syl[data-v]");
@@ -575,6 +579,51 @@ $("verses").addEventListener("click", e => {
   }
   playFrom({ v: +v.dataset.verse, h: 0, s: 0 });
 });
+// Scrubbing: put a finger on the lit syllable while it sings and slide it along the words. The marker follows,
+// sounding each syllable's note as it passes; let go and the singing carries on from there. In practice the
+// passage then starts from that syllable.
+let scrub = null, scrubEnd = 0;
+$("verses").addEventListener("pointerdown", e => {
+  const c = e.target.closest(".syl.on[data-v]");
+  if (!c || !playing) return;
+  scrub = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos: null };
+});
+$("verses").addEventListener("pointermove", e => {
+  if (!scrub || e.pointerId !== scrub.id) return;
+  if (!scrub.moved) {
+    if (Math.hypot(e.clientX - scrub.x, e.clientY - scrub.y) < 8) return;   // a tap, so far
+    scrub.moved = true; scrub.wasLoop = looping;
+    try { $("verses").setPointerCapture(e.pointerId); } catch (_) {}
+    stop(); document.body.classList.add("scrubbing");
+  }
+  e.preventDefault(); userScrollAt = performance.now();
+  const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest(".syl[data-v]");
+  if (!c) return;
+  const pos = { v: +c.dataset.v, h: +c.dataset.h, s: +c.dataset.s };
+  if (scrub.pos && scrub.pos.v === pos.v && scrub.pos.h === pos.h && scrub.pos.s === pos.s) return;
+  scrub.pos = pos;
+  if (lastCell) lastCell.classList.remove("on");
+  c.classList.add("on"); lastCell = c; cursor = { ...pos };
+  const n = noteList(pos, pos)[0];
+  if (n) soundNote(n.midi - vshift(), .32);                      // hear where you are
+  const r = c.getBoundingClientRect();                           // nearing the edge of the screen: bring more into view
+  if (r.top < 120) window.scrollBy(0, -40); else if (r.bottom > innerHeight - (practice ? 240 : 120)) window.scrollBy(0, 40);
+});
+const endScrub = e => {
+  if (!scrub || e.pointerId !== scrub.id) return;
+  const s0 = scrub; scrub = null;
+  if (!s0.moved) return;                                         // it was a tap: leave it to the click
+  scrubEnd = performance.now(); document.body.classList.remove("scrubbing");
+  if (lastCell) { lastCell.classList.remove("on"); lastCell = null; }
+  if (!s0.pos || e.type === "pointercancel") return;
+  if (practice && sel) {                                         // the passage now starts here
+    sel = before(s0.pos, sel.b) ? { a: s0.pos, b: sel.b, part: "pick" } : { a: s0.pos, b: s0.pos, part: "pick" };
+    paintSel(); playPart();
+  } else playFrom(s0.pos);
+};
+$("verses").addEventListener("pointerup", endScrub);
+$("verses").addEventListener("pointercancel", endScrub);
+
 function step(d) {
   const seq = sequence(), k = seq.indexOf(unit), n = seq[k + d];
   if (n == null) return;

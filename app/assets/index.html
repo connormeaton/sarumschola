@@ -18,7 +18,13 @@
   @font-face { font-family: "Cinzel Decorative"; src: url(fonts/CinzelDecorative-Regular.ttf); font-weight: 400; }
   :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b; --deep:#efe1c8;
           --rule:#e8dac3; --accent:#7b2f3a; --green:#6f8a68; --staff:#a8927a; --shadow:rgba(120,85,40,.10);
-          --rowh: 82px; --nz: 52px; }
+          --rowh: 82px; --nz: 52px; --bar: rgba(245,236,220,.96); --panel: rgba(253,247,236,.97);
+          --glass-r: #9b2335; --glass-b: #2c4a86; --glass-g: #c99a2e; --glass-v: #5b3a7a; --lead: #2b221c; }
+  /* dark: a church by candlelight; the windows glow */
+  html[data-theme="dark"] { --paper:#1b1613; --card:#241e19; --ink:#ece1cf; --soft:#b4a48e; --faint:#7a6c5d; --deep:#130f0d;
+          --rule:#372d26; --accent:#d9868d; --green:#93b089; --staff:#6b5b4c; --shadow:rgba(0,0,0,.35);
+          --bar: rgba(27,22,19,.95); --panel: rgba(36,30,25,.97);
+          --glass-r: #d0384d; --glass-b: #4a72c4; --glass-g: #e8b947; --glass-v: #8a5fb3; --lead: #0d0a08; color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-padding-top: 120px; }
   body { margin: 0; color: var(--ink); line-height: 1.4; min-height: 100vh;
@@ -33,6 +39,16 @@
   .masthead h1 { font-family: "Cinzel Decorative", "EB Garamond", serif; font-weight: 400; font-size: 44px; letter-spacing: .06em; margin: 0; line-height: 1.1; }
   .masthead p { margin: 4px 0 0; color: var(--soft); font-style: italic; }
   .masthead .cross { color: var(--accent); font-size: 20px; }
+  .masthead h1 .word { white-space: nowrap; }
+  .rose { display: inline-block; width: .74em; height: .74em; vertical-align: -.02em; margin: 0 .015em; }
+  .rose svg, .lancets svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  .lancets { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px auto 0; height: 46px; }
+  .lancets::before, .lancets::after { content: ""; flex: 1; max-width: 110px; height: 1px; background: linear-gradient(90deg, transparent, var(--faint)); }
+  .lancets::after { background: linear-gradient(270deg, transparent, var(--faint)); }
+  .lancets svg { width: 44px; flex: none; }
+  .glass-r { fill: var(--glass-r); } .glass-b { fill: var(--glass-b); } .glass-g { fill: var(--glass-g); } .glass-v { fill: var(--glass-v); }
+  .lead { fill: none; stroke: var(--lead); stroke-linejoin: round; }
+  html[data-theme="dark"] .rose svg, html[data-theme="dark"] .lancets svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--glass-g) 45%, transparent)); }
   h2 { font-weight: 500; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 26px 4px 10px; text-align: center; }
   .card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 2px 12px var(--shadow); }
   .today { padding: 14px 16px 6px; }
@@ -56,7 +72,7 @@
   .dayrow button { flex: 1; border: none; background: none; text-align: left; padding: 9px 8px; font-size: 16.5px; border-left: 1px solid var(--rule); }
   .dayrow button small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; line-height: 1.1; }
   .dayrow button:active { background: var(--deep); }
-  .dayrow.now { background: rgba(123,47,58,.06); }
+  .dayrow.now { background: color-mix(in srgb, var(--accent) 8%, transparent); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; padding: 12px; }
   .grid button { height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--paper); font-size: 17px; }
   .grid button:active { background: var(--accent); color: var(--card); }
@@ -64,7 +80,7 @@
 
   /* ---------- psalm ---------- */
   body:not(.psalm) #psalmView, body:not(.psalm) #player, body.psalm #homeView { display: none; }
-  .top { position: sticky; top: 0; z-index: 5; background: rgba(245,236,220,.96); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  .top { position: sticky; top: 0; z-index: 5; background: var(--bar); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
          border-bottom: 1px solid var(--rule); padding: env(safe-area-inset-top) 0 0; }
   .top .wrap { display: flex; align-items: center; gap: 8px; padding-top: 8px; padding-bottom: 8px; }
   .iconbtn { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--faint); background: var(--card);
@@ -111,7 +127,7 @@
   .verse.cur .vn .tx { color: var(--accent); font-weight: 600; }
 
   /* ---------- player ---------- */
-  #player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: rgba(253,247,236,.97); border-top: 1px solid var(--rule);
+  #player { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--panel); border-top: 1px solid var(--rule);
             box-shadow: 0 -3px 14px var(--shadow); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
   #player .row { max-width: 520px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   #player .play { width: 62px; height: 62px; border-radius: 50%; border: none; background: var(--accent); display: grid; place-items: center;
@@ -136,7 +152,7 @@
 
   /* ---------- practice ---------- */
   #practice { position: fixed; left: 0; right: 0; bottom: calc(78px + env(safe-area-inset-bottom)); z-index: 6; display: none;
-              background: rgba(253,247,236,.98); border-top: 1px solid var(--rule); box-shadow: 0 -3px 12px var(--shadow); padding: 10px 14px 6px; }
+              background: var(--panel); border-top: 1px solid var(--rule); box-shadow: 0 -3px 12px var(--shadow); padding: 10px 14px 6px; }
   body.practice.psalm #practice { display: block; }
   body.practice { padding-bottom: calc(240px + env(safe-area-inset-bottom)); }
   #practice > * { max-width: 520px; margin-left: auto; margin-right: auto; }
@@ -196,8 +212,9 @@
 
 <div id="homeView">
   <div class="masthead">
-    <h1>Sarum Schola</h1>
+    <h1 aria-label="Sarum Schola">Sarum <span class="word">Sch<span class="rose" id="rose"></span>la</span></h1>
     <p><span class="cross">✠</span> The Psalter of 1662, sung to the Gregorian tones <span class="cross">✠</span></p>
+    <div class="lancets" id="lancets" aria-hidden="true"></div>
   </div>
   <div class="wrap">
     <h2>Today</h2>
@@ -250,6 +267,7 @@
   <div class="setting"><div class="lbl">Starting note<small id="rangeOut"></small></div>
     <div class="stepper"><button id="pDown" aria-label="lower">−</button><output id="pitchOut"></output><button id="pUp" aria-label="higher">+</button></div></div>
   <div class="setting col"><div class="lbl">Sound</div><div class="chips" id="soundChips"></div></div>
+  <div class="setting col"><div class="lbl">Appearance</div><div class="chips" id="themeChips"></div></div>
   <div class="setting"><div class="lbl">Pace<small>how quickly the syllables go by</small></div>
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
   <div class="setting"><div class="lbl">Glory be to the Father<small>sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
@@ -267,10 +285,23 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "oohs", prate: 1, ploop: true, commas: true },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto" },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
-if (!["oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "oohs";   // the old synthesised sounds are gone
+if (!["pipe", "oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
+if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
+
+// light, dark, or follow the device
+var staffReady = false;                            // the staff pictures are drawn once their code below has loaded
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const dark = cfg.theme === "dark" || (cfg.theme === "auto" && darkQuery.matches);
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#1b1613" : "#f5ecdc";
+  if (staffReady) drawStaff();
+}
+applyTheme();
+darkQuery.addEventListener?.("change", () => { if (cfg.theme === "auto") applyTheme(); });
 
 const U = PSALTER.units;
 // where each unit sits: the office (day, morning/evening) it is read at
@@ -344,23 +375,56 @@ function openUnit(u, context) {
   render();
   window.scrollTo(0, 0);
 }
+// A rose window: twelve foiled lights round a six-petalled centre, leaded and set in a stone ring.
+function roseWindow() {
+  const P = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(2));
+  let glass = `<circle r="47" class="glass-b"/>`, lead = "";
+  for (let i = 0; i < 12; i++) {
+    const a = i * 30 - 90, [x, y] = P(35, a), [x1, y1] = P(16, a + 15), [x2, y2] = P(47, a + 15);
+    glass += `<circle cx="${x}" cy="${y}" r="10.5" class="${i % 2 ? "glass-g" : "glass-r"}"/>`;
+    lead += `<circle cx="${x}" cy="${y}" r="10.5"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+  }
+  for (let i = 0; i < 6; i++) {
+    const a = i * 60 - 90, [x, y] = P(15, a);
+    glass += `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="9.5" transform="rotate(${a + 90} ${x} ${y})" class="${i % 2 ? "glass-v" : "glass-r"}"/>`;
+    lead += `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="9.5" transform="rotate(${a + 90} ${x} ${y})"/>`;
+  }
+  glass += `<circle r="5.5" class="glass-g"/>`;
+  lead += `<circle r="5.5"/><circle r="24.5"/><circle r="47" stroke-width="5"/>`;
+  return `<svg viewBox="-50 -50 100 100">${glass}<g class="lead" stroke-width="2.2">${lead}</g></svg>`;
+}
+// Three lancets, the middle one tallest: pointed (equilateral) arches with leaded panes.
+function lancets() {
+  const one = (x, w, top, bot, cls) => {
+    const spring = top + w * .87, d = `M${x},${bot} V${spring} A${w},${w} 0 0 1 ${x + w / 2},${top} A${w},${w} 0 0 1 ${x + w},${spring} V${bot} Z`;
+    const bars = [.45, .7].map(f => `<line x1="${x}" x2="${x + w}" y1="${spring + (bot - spring) * f}" y2="${spring + (bot - spring) * f}"/>`).join("");
+    return { glass: `<path d="${d}" class="${cls}"/><circle cx="${x + w / 2}" cy="${spring + 1}" r="${w * .22}" class="glass-g"/>`,
+             lead: `<path d="${d}"/>${bars}<circle cx="${x + w / 2}" cy="${spring + 1}" r="${w * .22}"/>` };
+  };
+  const ws = [one(2, 11, 14, 46, "glass-b"), one(16.5, 11, 2, 46, "glass-r"), one(31, 11, 14, 46, "glass-b")];
+  return `<svg viewBox="0 0 44 48">${ws.map(w => w.glass).join("")}<g class="lead" stroke-width="1.6">${ws.map(w => w.lead).join("")}</g></svg>`;
+}
+$("rose").innerHTML = roseWindow();
+$("lancets").innerHTML = lancets();
+
 function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; window.scrollTo(0, 0); }
 
 const svgUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
 const S = 5;                                  // half the gap between staff lines, in px
 const yOf = p => (11 - p) * S + 3;            // staff position → y (lines at d f h j = 3 5 7 9)
-const STAFF_BG = (() => {
+const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function drawStaff() {
   const lines = [3, 5, 7, 9].map(p => `<rect y='${yOf(p) - .5}' width='4' height='1'/>`).join("");
-  return svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='4' height='52'><g fill='#a8927a'>${lines}</g></svg>`);
-})();
-document.documentElement.style.setProperty("--staffbg", STAFF_BG);
+  document.documentElement.style.setProperty("--staffbg", svgUrl(`<svg xmlns='http://www.w3.org/2000/svg' width='4' height='52'><g fill='${cssVar("--staff")}'>${lines}</g></svg>`));
+  Object.entries(clefStyles).forEach(([clef, st]) => st.textContent = `.clef-${clef} { background-image: ${clefBg(clef)}; }`);
+}
 function clefBg(clef) {
   const lines = [3, 5, 7, 9].map(p => `<rect y='${yOf(p) - .5}' width='24' height='1'/>`).join("");
   const line = 1 + 2 * +clef[1], y = yOf(line);
   // C clef: two squares hugging the C line; F clef adds a stemmed note before it
   let g = `<rect x='9' y='${y - 8}' width='6' height='6.5' rx='.8'/><rect x='9' y='${y + 1.5}' width='6' height='6.5' rx='.8'/><rect x='8' y='${y - 8}' width='1.6' height='16'/>`;
   if (clef[0] === "f") g = `<rect x='2' y='${y - 3.3}' width='5.5' height='6.5' rx='.8'/><rect x='6.4' y='${y - 3.3}' width='1.3' height='13'/>` + g.replace(/x='9'/g, "x='12'").replace("x='8'", "x='11'");
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='82'><g fill='#a8927a'>${lines}</g><g fill='#2b221c'>${g}</g></svg>`;
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='24' height='82'><g fill='${cssVar("--staff")}'>${lines}</g><g fill='${cssVar("--ink")}'>${g}</g></svg>`;
   return svgUrl(svg);
 }
 
@@ -422,13 +486,13 @@ let shown = 0, renderGen = 0, clefClass = "", rawVerses = [];
 const clefStyles = {};
 function useClef(clef) {                           // one CSS rule per clef (a data-URL picture), shared by every verse
   if (!clefStyles[clef]) {
-    clefStyles[clef] = "clef-" + clef;
-    const st = document.createElement("style");
+    const st = clefStyles[clef] = document.createElement("style");
     st.textContent = `.clef-${clef} { background-image: ${clefBg(clef)}; }`;
     document.head.appendChild(st);
   }
-  return clefStyles[clef];
+  return "clef-" + clef;
 }
+staffReady = true; drawStaff();
 // fit verses to the tone as they're needed (opening a long psalm stays quick)
 function pointUpTo(k) {
   const [tone, ending] = toneOf(unit);
@@ -524,7 +588,7 @@ const SOUNDS = {
   organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
   recorder: { name: "Recorder",    file: "recorder",     gain: 27, wet: .32, second: 0 },
 };
-const snd = () => SOUNDS[cfg.sound] || SOUNDS.oohs;
+const snd = () => SOUNDS[cfg.sound] || SOUNDS.pipe;
 let ac = null, bus = null;
 function audio() {
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
@@ -942,6 +1006,8 @@ function renderSettings() {
   $("pitchOut").innerHTML = r ? noteName(r.start) : noteName(cfg.recite);
   $("rangeOut").innerHTML = r ? `reciting on ${noteName(cfg.recite)} · this tone spans ${noteName(r.lo)}–${noteName(r.hi)}` : "";
   $("voiceChips").innerHTML = VOICES.map(([n, m]) => `<button class="chip ${cfg.recite === m ? "on" : ""}" data-recite="${m}">${n}</button>`).join("");
+  $("themeChips").innerHTML = [["auto", "Match device"], ["light", "Light"], ["dark", "Dark"]]
+    .map(([k, n]) => `<button class="chip ${cfg.theme === k ? "on" : ""}" data-theme="${k}">${n}</button>`).join("");
   $("soundChips").innerHTML = Object.entries(SOUNDS).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
   $("speedOut").textContent = SPEEDS[cfg.speed][0];
   $("gloriaSw").classList.toggle("on", cfg.gloria);
@@ -961,6 +1027,7 @@ const setRecite = m => { cfg.recite = Math.max(45, Math.min(72, m)); changed(); 
 $("pDown").onclick = () => setRecite(cfg.recite - 1);
 $("pUp").onclick = () => setRecite(cfg.recite + 1);
 $("voiceChips").onclick = e => { const b = e.target.closest("[data-recite]"); if (b) setRecite(+b.dataset.recite); };
+$("themeChips").onclick = e => { const b = e.target.closest("[data-theme]"); if (!b) return; cfg.theme = b.dataset.theme; save(); applyTheme(); renderSettings(); };
 $("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(toneRange().start, .7); };
 $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); };
 $("sUp").onclick = () => { cfg.speed = Math.min(SPEEDS.length - 1, cfg.speed + 1); changed(); };

@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarum Schola — logo and header ideas</title>
+<style>
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond.ttf); font-weight: 400 800; }
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond-Italic.ttf); font-style: italic; }
+  @font-face { font-family: "Cinzel Decorative"; src: url(../app/assets/fonts/CinzelDecorative-Regular.ttf); }
+  :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b; --deep:#efe1c8; --accent:#7b2f3a;
+          --r:#9b2335; --b:#2c4a86; --g:#c99a2e; --v:#5b3a7a; --lead:#2b221c; --staff:#a8927a; }
+  .dark { --paper:#1b1613; --card:#241e19; --ink:#ece1cf; --soft:#b4a48e; --faint:#7a6c5d; --deep:#130f0d; --accent:#d9868d;
+          --r:#d0384d; --b:#4a72c4; --g:#e8b947; --v:#8a5fb3; --lead:#0d0a08; --staff:#6b5b4c; }
+  body { margin: 0; background: #ddd3c2; font-family: "EB Garamond", Georgia, serif; color: #2b221c; }
+  header.page { padding: 28px 24px 6px; max-width: 1200px; margin: auto; }
+  header.page h1 { font-weight: 500; margin: 0; } header.page p { margin: 6px 0 0; color: #5a4c40; }
+  section { max-width: 1200px; margin: 0 auto; padding: 8px 24px 28px; }
+  h2 { font-weight: 500; font-size: 22px; margin: 24px 0 4px; } h2 + p { margin: 0 0 14px; color: #5a4c40; }
+  .row { display: flex; flex-wrap: wrap; gap: 18px; }
+  .tile { background: var(--paper); color: var(--ink); border-radius: 18px; padding: 16px; width: 230px; box-shadow: 0 2px 10px rgba(0,0,0,.12); }
+  .tile svg { display: block; width: 100%; height: auto; }
+  .tile .lbl { margin-top: 10px; font-size: 16px; } .tile .lbl small { display: block; color: var(--soft); font-style: italic; font-size: 14px; }
+  .icons { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .icons div { width: 48px; height: 48px; border-radius: 12px; overflow: hidden; } .icons div.c { border-radius: 50%; }
+  .icons div svg { width: 100%; height: 100%; }
+  .phone { width: 360px; border-radius: 26px; overflow: hidden; background: linear-gradient(180deg, var(--paper), var(--deep)); color: var(--ink);
+           box-shadow: 0 3px 14px rgba(0,0,0,.18); }
+  .phone .hd { position: relative; height: 300px; display: grid; place-items: center; text-align: center; overflow: hidden; }
+  .phone .hd .art { position: absolute; inset: 0; }
+  .phone .hd .art svg { width: 100%; height: 100%; }
+  .phone .title { position: relative; font-family: "Cinzel Decorative", serif; font-size: 40px; line-height: 1.05; letter-spacing: .05em; }
+  .phone .title .o { display: inline-block; width: .74em; height: .74em; vertical-align: -.02em; }
+  .phone .sub { position: relative; font-style: italic; color: var(--soft); font-size: 16px; margin-top: 8px; }
+  .phone .sub b { color: var(--accent); font-weight: 400; font-style: normal; }
+  .phone .below { padding: 4px 18px 18px; }
+  .phone .below .h { text-align: center; color: var(--accent); letter-spacing: .14em; font-size: 13px; margin: 4px 0 8px; }
+  .phone .below .card { background: var(--card); border-radius: 12px; height: 70px; border: 1px solid color-mix(in srgb, var(--faint) 40%, transparent); }
+  .pair { display: flex; gap: 14px; } .cap { margin: 8px 0 0; font-size: 16px; } .cap small { color: #5a4c40; font-style: italic; }
+  .glow { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--g) 50%, transparent)); }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Sarum Schola: logo and header ideas</h1>
+  <p>Mock-ups to review; none of these are in the app yet. Each is shown on parchment and in dark mode. Pick favourites by letter.</p>
+</header>
+
+<section>
+  <h2>Rose window with chant notes: logo / app icon ideas</h2>
+  <p>The icon row under each shows it small, as it would look on a phone home screen (rounded square and circle).</p>
+  <div class="row" id="logos"></div>
+</section>
+
+<section>
+  <h2>Home page header: lancets behind the title</h2>
+  <p>The lancets at full height behind “Sarum Schola”, title centred over them.</p>
+  <div id="headers"></div>
+</section>
+
+<script>
+const P = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)];
+const f = n => n.toFixed(2);
+const fill = c => `fill="var(--${c})"`;
+const LEAD = w => `fill="none" stroke="var(--lead)" stroke-width="${w}" stroke-linejoin="round"`;
+
+// ---------- pieces ----------
+function roseParts({ foils = true, petals = true, centre = true, spokes = true, ground = true } = {}) {
+  let glass = ground ? `<circle r="47" ${fill("b")}/>` : "", lead = "";
+  if (foils) for (let i = 0; i < 12; i++) {
+    const a = i * 30 - 90, [x, y] = P(35, a), [x1, y1] = P(16, a + 15), [x2, y2] = P(47, a + 15);
+    glass += `<circle cx="${f(x)}" cy="${f(y)}" r="10.5" ${fill(i % 2 ? "g" : "r")}/>`;
+    lead += `<circle cx="${f(x)}" cy="${f(y)}" r="10.5"/>` + (spokes ? `<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}"/>` : "");
+  }
+  if (petals) for (let i = 0; i < 6; i++) {
+    const a = i * 60 - 90, [x, y] = P(15, a), t = `transform="rotate(${a + 90} ${f(x)} ${f(y)})"`;
+    glass += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="5.2" ry="9.5" ${t} ${fill(i % 2 ? "v" : "r")}/>`;
+    lead += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="5.2" ry="9.5" ${t}/>`;
+  }
+  if (centre) { glass += `<circle r="5.5" ${fill("g")}/>`; lead += `<circle r="5.5"/>`; }
+  lead += `<circle r="24.5"/>`;
+  return { glass, lead };
+}
+const frame = inner => `<svg viewBox="-52 -52 104 104">${inner}<circle r="47" ${LEAD(5)}/></svg>`;
+const sq = (x, y, s, c) => `<rect x="${f(x - s / 2)}" y="${f(y - s / 2)}" width="${s}" height="${s}" rx=".6" ${fill(c)} stroke="var(--lead)" stroke-width="1.4"/>`;
+// C clef: two squares hugging a line, with a bar
+const clef = (x, y, s, c = "lead") => `<g ${fill(c)}><rect x="${x}" y="${y - s * 1.15}" width="${s}" height="${s}" rx=".4"/><rect x="${x}" y="${y + s * .15}" width="${s}" height="${s}" rx=".4"/><rect x="${x - s * .25}" y="${y - s * 1.15}" width="${s * .22}" height="${s * 2.3}"/></g>`;
+
+// ---------- logo ideas ----------
+const LOGOS = [
+  ["A", "The rose as it is now", "the app's current rose, for comparison", () => { const { glass, lead } = roseParts(); return frame(glass + `<g ${LEAD(2.2)}>${lead}</g>`); }],
+  ["B", "A staff across the rose", "four leaded staff lines run through the glass; a little phrase of square notes sits on them", () => {
+    const { glass, lead } = roseParts({ spokes: false });
+    const lines = [-15, -5, 5, 15].map(y => { const w = Math.sqrt(47 * 47 - y * y); return `<line x1="${f(-w)}" x2="${f(w)}" y1="${y}" y2="${y}"/>`; }).join("");
+    const notes = [[-30, 10], [-18, 5], [-6, 0], [6, -5], [18, 0], [30, 5]].map(([x, y], i) => sq(x, y, 8, i % 2 ? "r" : "g")).join("");
+    return frame(glass + `<g ${LEAD(2.2)}>${lead}</g><g fill="none" stroke="var(--lead)" stroke-width="4.6">${lines}</g><g fill="none" stroke="#f5ecdc" stroke-width="1.8">${lines}</g>` + notes);
+  }],
+  ["C", "Square notes for lights", "the twelve round lights become square chant notes, each tilted to the centre; a C clef at the heart", () => {
+    let glass = `<circle r="47" ${fill("b")}/>`, lead = "";
+    for (let i = 0; i < 12; i++) { const a = i * 30 - 90, [x, y] = P(34, a);
+      glass += `<rect x="-8.5" y="-8.5" width="17" height="17" rx="1.2" transform="translate(${f(x)} ${f(y)}) rotate(${a + 45})" ${fill(i % 2 ? "g" : "r")}/>`;
+      lead += `<rect x="-8.5" y="-8.5" width="17" height="17" rx="1.2" transform="translate(${f(x)} ${f(y)}) rotate(${a + 45})"/>`; }
+    const { glass: g2, lead: l2 } = roseParts({ foils: false, centre: false, ground: false });
+    return frame(glass + g2 + `<circle r="7.5" ${fill("g")}/>` + `<g ${LEAD(2.2)}>${lead}${l2}<circle r="7.5"/></g>` + clef(-2.6, 0, 4.2));
+  }],
+  ["D", "A circular staff", "the four staff lines bend into rings; notes climb and fall round them like a melody", () => {
+    let s = `<circle r="47" ${fill("b")}/><circle r="22" ${fill("r")}/>`;
+    const rings = [27, 32, 37, 42].map(r => `<circle r="${r}"/>`).join("");
+    const steps = [0, 1, 2, 2, 3, 2, 1, 2, 3, 4, 3, 2, 1, 0, 1, 2];
+    const notes = steps.map((st, i) => { const a = i * 22.5 - 90, [x, y] = P(27 + st * 2.5, a);
+      return `<rect x="-3.4" y="-3.4" width="6.8" height="6.8" rx=".5" transform="translate(${f(x)} ${f(y)}) rotate(${a + 90})" ${fill(i % 3 ? "g" : "r")} stroke="var(--lead)" stroke-width="1.2"/>`; }).join("");
+    let petals = ""; for (let i = 0; i < 6; i++) { const a = i * 60 - 90, [x, y] = P(11, a), t = `transform="rotate(${a + 90} ${f(x)} ${f(y)})"`;
+      petals += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="4" ry="7.5" ${t} ${fill(i % 2 ? "v" : "g")} stroke="var(--lead)" stroke-width="1.8"/>`; }
+    return frame(s + `<g ${LEAD(1.8)}>${rings}<circle r="22"/></g>` + petals + `<circle r="3.5" ${fill("g")} stroke="var(--lead)" stroke-width="1.6"/>` + notes);
+  }],
+  ["E", "Clef at the heart", "the rose kept whole, its golden centre enlarged to carry a C clef and one note", () => {
+    const { glass, lead } = roseParts({ centre: false, petals: false });
+    let petals = "", pl = ""; for (let i = 0; i < 6; i++) { const a = i * 60 - 90, [x, y] = P(17, a), t = `transform="rotate(${a + 90} ${f(x)} ${f(y)})"`;
+      petals += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="4.4" ry="6.5" ${t} ${fill(i % 2 ? "v" : "r")}/>`; pl += `<ellipse cx="${f(x)}" cy="${f(y)}" rx="4.4" ry="6.5" ${t}/>`; }
+    return frame(glass + petals + `<circle r="11" fill="var(--g)"/>` + `<g ${LEAD(2.2)}>${lead}${pl}<circle r="11"/></g>` +
+      `<g stroke="var(--lead)" stroke-width=".7">${[-4.5, -1.5, 1.5, 4.5].map(y => `<line x1="-8.5" x2="8.5" y1="${y}" y2="${y}"/>`).join("")}</g>` + clef(-6.5, -1.5, 2.6) + `<rect x="2" y="-0.6" width="3.6" height="3" rx=".3" fill="var(--lead)"/>`);
+  }],
+  ["F", "Rose and neume, a seal", "the rose with a single dark neume (a rising pair of notes) set over it like a monogram", () => {
+    const { glass, lead } = roseParts();
+    return frame(glass + `<g ${LEAD(2.2)}>${lead}</g>` +
+      `<g fill="var(--paper)" stroke="var(--lead)" stroke-width="2.4"><rect x="-17" y="2" width="15" height="13" rx="1"/><rect x="-17" y="-16" width="15" height="13" rx="1"/><rect x="-4.5" y="-16" width="3.2" height="31"/></g>` +
+      `<g fill="var(--paper)" stroke="var(--lead)" stroke-width="2.4"><rect x="5" y="-6" width="15" height="13" rx="1"/></g>`);
+  }],
+  ["G", "Tracery staff", "the window's stonework itself forms the staff: four bars across, with notes glazed between them", () => {
+    let s = `<circle r="47" ${fill("b")}/>`;
+    const bars = [-21, -7, 7, 21];
+    const panes = [[-32, 14, "r"], [-19, 0, "g"], [-6, -14, "r"], [7, 0, "g"], [20, 14, "r"], [33, 0, "g"]];
+    let notes = panes.map(([x, y, c]) => `<rect x="${x - 5.5}" y="${y - 5.5}" width="11" height="11" rx="1" ${fill(c)}/>`).join("");
+    let leadN = panes.map(([x, y]) => `<rect x="${x - 5.5}" y="${y - 5.5}" width="11" height="11" rx="1"/>`).join("");
+    const lines = bars.map(y => { const w = Math.sqrt(47 * 47 - y * y); return `<line x1="${f(-w)}" x2="${f(w)}" y1="${y}" y2="${y}"/>`; }).join("");
+    return frame(s + `<circle r="47" fill="url(#none)"/>` + notes + `<g ${LEAD(4.2)}>${lines}</g><g ${LEAD(2)}>${leadN}</g>`);
+  }],
+  ["H", "Rose over the lancets", "an Early English east end in miniature: the rose above three lancets, one note in each", () => {
+    const lan = (x, w, top, bot, c) => { const sp = top + w * .87; return `<path d="M${x},${bot}V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V${bot}Z" ${fill(c)} stroke="var(--lead)" stroke-width="2.2"/>`; };
+    const { glass, lead } = roseParts();
+    return `<svg viewBox="-52 -56 104 116"><g transform="translate(0 -26) scale(.52)">${glass}<g ${LEAD(4)}>${lead}</g><circle r="47" ${LEAD(7)}/></g>` +
+      lan(-37, 20, 14, 58, "b") + lan(-10, 20, 6, 58, "r") + lan(17, 20, 14, 58, "b") +
+      sq(-27, 40, 7, "g") + sq(0, 32, 7, "g") + sq(27, 40, 7, "g") + `</svg>`;
+  }],
+];
+
+const logos = document.getElementById("logos");
+for (const [id, name, about, draw] of LOGOS) for (const mode of ["", "dark"]) {
+  const svg = draw();
+  logos.insertAdjacentHTML("beforeend", `<div class="tile ${mode}">${svg}<div class="lbl"><b>${id}${mode ? " · dark" : ""}</b> ${name}<small>${about}</small></div>
+    <div class="icons"><div style="background:var(--paper);padding:3px">${svg}</div><div class="c" style="background:var(--paper);padding:2px">${svg}</div><div style="background:var(--b);padding:3px">${svg}</div></div></div>`);
+}
+
+// ---------- header ideas ----------
+const lancet = (x, w, top, bot, c, opts = {}) => {
+  const sp = top + w * .87, d = `M${x},${bot}V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V${bot}Z`;
+  const bars = (opts.bars || [.33, .55, .77]).map(t => { const y = sp + (bot - sp) * t; return `<line x1="${x}" x2="${x + w}" y1="${y}" y2="${y}"/>`; }).join("");
+  const roundel = `<circle cx="${x + w / 2}" cy="${sp + w * .1}" r="${w * .24}" ${fill("g")}/>`;
+  return { glass: `<path d="${d}" ${opts.glass === false ? 'fill="none"' : fill(c)}/>` + (opts.glass === false ? "" : roundel),
+           lead: `<path d="${d}"/>${bars}<circle cx="${x + w / 2}" cy="${sp + w * .1}" r="${w * .24}"/>` };
+};
+const trio = (W, H, { top = 20, bot = H, w = 70, gap = 16, mid = 26, glass = true, lw = 3, extra = "" } = {}) => {
+  const cx = W / 2, L = [lancet(cx - w * 1.5 - gap, w, top + mid, bot, "b", { glass }), lancet(cx - w / 2, w, top, bot, "r", { glass }), lancet(cx + w / 2 + gap, w, top + mid, bot, "b", { glass })];
+  return L.map(l => l.glass).join("") + `<g ${LEAD(lw)}>${L.map(l => l.lead).join("")}</g>` + extra;
+};
+const roseSVG = (s = 1) => { const { glass, lead } = roseParts(); return `<g transform="scale(${s})">${glass}<g ${LEAD(2.2)}>${lead}</g><circle r="47" ${LEAD(5)}/></g>`; };
+const TITLE = `<div class="title">Sarum<br>Sch<span class="o"><svg viewBox="-52 -52 104 104">${roseSVG()}</svg></span>la</div><div class="sub"><b>✠</b> The Psalter of 1662, sung to the Gregorian tones <b>✠</b></div>`;
+
+const HEADERS = [
+  ["1", "Ghostly lancets", "three tall lancets fill the header, faded back on parchment and glowing in the dark; the title sits over the middle one",
+    () => `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g opacity="var(--op)">${trio(360, 300, { top: 18, w: 82, gap: 14, mid: 34, lw: 3.5 })}</g></svg>`, ".hd{--op:.22} .dark .hd{--op:.5}"],
+  ["2", "Stone tracery only", "just the stonework in fine lines (no colour), so the title reads clearly; a small rose crowns the middle arch",
+    () => `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g stroke="var(--faint)" stroke-width="1.6" fill="none">${[[-132, 92, 46], [-48, 96, 14], [40, 92, 46]].map(([dx, w, top]) => { const x = 180 + dx, sp = top + w * .87; return `<path d="M${x},300V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V300"/><path d="M${x + 7},300V${sp + 6}A${w - 14},${w - 14} 0 0 1 ${x + w / 2},${top + 9}A${w - 14},${w - 14} 0 0 1 ${x + w - 7},${sp + 6}V300"/>`; }).join("")}</g><g transform="translate(180 64)">${roseSVG(.2)}</g></svg>`, ""],
+  ["3", "The east end", "an Early English chancel wall: a rose window in the gable above three lancets, the title across the lancets",
+    () => `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><path d="M30,300V110L180,8L330,110V300" fill="color-mix(in srgb, var(--faint) 14%, transparent)" stroke="var(--faint)" stroke-width="1.5"/><g transform="translate(180 62)">${roseSVG(.36)}</g><g opacity="var(--op)">${trio(360, 300, { top: 130, w: 56, gap: 14, mid: 16, lw: 3 })}</g></svg>`, ".hd{--op:.28} .dark .hd{--op:.55}"],
+  ["4", "Light through the glass", "small lancets at the top, their coloured light falling in soft beams down behind the title",
+    () => `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMin slice"><defs>${["r", "b", "g"].map(c => `<linearGradient id="beam-${c}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--${c})" stop-opacity=".35"/><stop offset="1" stop-color="var(--${c})" stop-opacity="0"/></linearGradient>`).join("")}</defs>` +
+      `<path d="M118,62 L160,62 L210,300 L120,300Z" fill="url(#beam-b)"/><path d="M164,50 L196,50 L262,300 L170,300Z" fill="url(#beam-r)"/><path d="M200,62 L242,62 L320,300 L232,300Z" fill="url(#beam-b)"/>` +
+      `<g transform="translate(0 -6)">${trio(360, 70, { top: 8, w: 26, gap: 8, mid: 10, lw: 2.2 })}</g></svg>`, ""],
+  ["5", "A wall of lancets", "five lancets across the full width, fading out at the edges like a long clerestory, the title in front",
+    () => { const W = 360; let s = ""; [-2, -1, 0, 1, 2].forEach(i => { const w = 58, x = W / 2 - w / 2 + i * 70, top = 24 + Math.abs(i) * 22, op = [1, .75, .4][Math.abs(i)];
+        const l = lancet(x, w, top, 300, i % 2 ? "b" : "r"); s += `<g opacity="${op}">${l.glass}<g ${LEAD(3)}>${l.lead}</g></g>`; });
+      return `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g opacity="var(--op)">${s}</g></svg>`; }, ".hd{--op:.24} .dark .hd{--op:.5}"],
+  ["6", "Lancets framing the title", "the outer lancets clear and coloured either side, the middle one an empty stone arch that the title stands in",
+    () => { const L = lancet(-14, 62, 96, 300, "b"), R = lancet(312, 62, 96, 300, "b"); const sp = 30 + 150 * .87;
+      return `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g opacity="var(--op)">${L.glass}${R.glass}<g ${LEAD(3)}>${L.lead}${R.lead}</g></g>` +
+        `<path d="M105,300V${sp}A150,150 0 0 1 180,30A150,150 0 0 1 255,${sp}V300" fill="none" stroke="var(--faint)" stroke-width="2"/></svg>`; }, ".hd{--op:.6} .dark .hd{--op:.85}"],
+];
+const headers = document.getElementById("headers");
+for (const [id, name, about, art, css] of HEADERS) {
+  headers.insertAdjacentHTML("beforeend", `<h2 style="font-size:19px">${id} · ${name}</h2><p>${about}</p><style>${css.replace(/\.hd/g, `.h${id} .hd`).replace(/\.dark \.h${id}/g, `.h${id}.dark`)}</style>
+    <div class="pair">${["", "dark"].map(m => `<div class="phone h${id} ${m}"><div class="hd"><div class="art">${art()}</div><div>${TITLE}</div></div><div class="below"><div class="h">TODAY</div><div class="card"></div></div></div>`).join("")}</div>`);
+}
+</script>
+</body>
+</html>

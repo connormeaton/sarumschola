@@ -126,7 +126,7 @@
   .flat { stroke: var(--ink); stroke-width: 1.2; fill: none; }
   .barl { stroke: var(--soft); stroke-width: 1.4; }
   .syl.on .tx { background: var(--accent); color: var(--card); }
-  .syl.on { touch-action: none; cursor: grab; }                 /* the marker can be dragged: no page scroll from it */
+  .syl.on, .syl.was { touch-action: none; cursor: grab; }                 /* the marker can be dragged: no page scroll from it */
   body.scrubbing, body.scrubbing * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
   body.scrubbing .syl.on .tx { box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); transform: scale(1.08); }
   .syl.on .hy { color: var(--card); }
@@ -589,9 +589,15 @@ $("verses").addEventListener("click", e => {
 // Scrubbing: put a finger on the lit syllable while it sings and slide it along the words. The marker follows,
 // sounding each syllable's note as it passes; let go and the singing carries on from there. In practice the
 // passage then starts from that syllable.
-let scrub = null, scrubEnd = 0;
+let scrub = null, scrubEnd = 0, wasLit = null, wasLitT = 0;
+// the syllable just passed stays grabbable for a moment, in case the finger lands as the marker moves on
+function justLit(c) {
+  if (wasLit) wasLit.classList.remove("was");
+  wasLit = c; wasLitT = performance.now(); c.classList.add("was");
+  setTimeout(() => { if (wasLit === c) { c.classList.remove("was"); wasLit = null; } }, 600);
+}
 $("verses").addEventListener("pointerdown", e => {
-  const c = e.target.closest(".syl.on[data-v]");
+  const c = e.target.closest(".syl.on[data-v], .syl.was[data-v]");
   if (!c || !playing) return;
   scrub = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos: null };
 });
@@ -911,7 +917,7 @@ function mark(e) {
   if (!cell) return;
   cursor = { v: e.v, h: e.h, s: e.s };
   if (cell !== lastCell) {
-    if (lastCell) { lastCell.classList.remove("on"); }
+    if (lastCell) { lastCell.classList.remove("on"); justLit(lastCell); }
     cell.classList.add("on");
     const vEl = cell.parentNode;
     if (!lastCell || lastCell.parentNode !== vEl) {

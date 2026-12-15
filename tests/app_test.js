@@ -92,16 +92,17 @@ async function browser() {
     check("the highlight moves on as it sings", c > a);
     // scrubbing: drag the lit syllable back to the start of its verse, let go, and it sings on from there
     const lit = JSON.parse(await b.eval(`(() => { const c = document.querySelector(".syl.on"), r = c.getBoundingClientRect();
-      const t = document.querySelector('.syl[data-v="' + c.dataset.v + '"][data-h="0"][data-s="0"]'), q = t.getBoundingClientRect();
-      return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height - 10, tx: q.x + q.width / 2, ty: q.y + q.height - 10, v: +c.dataset.v }); })()`));
+      const early = c.dataset.h === "0" && +c.dataset.s < 2, th = early ? 1 : 0;   // a target well away from the marker
+      const t = document.querySelector('.syl[data-v="' + c.dataset.v + '"][data-h="' + th + '"][data-s="0"]'), q = t.getBoundingClientRect();
+      return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height - 10, tx: q.x + q.width / 2, ty: q.y + q.height - 10, v: +c.dataset.v, h: th }); })()`));
     const mouse = (type, x, y) => b.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1, pointerType: "mouse" });
     await mouse("mousePressed", lit.x, lit.y);
     for (let i = 1; i <= 6; i++) await mouse("mouseMoved", lit.x + (lit.tx - lit.x) * i / 6, lit.y + (lit.ty - lit.y) * i / 6);
-    check("dragging the marker moves it, sounding each syllable as it passes", await b.eval(`document.body.classList.contains("scrubbing") && cursor.v === ${lit.v} && cursor.h === 0 && cursor.s === 0`));
+    check("dragging the marker moves it, sounding each syllable as it passes", await b.eval(`document.body.classList.contains("scrubbing") && cursor.v === ${lit.v} && cursor.h === ${lit.h} && cursor.s === 0`));
     await mouse("mouseReleased", lit.tx, lit.ty);
     for (let i = 0; i < 30 && !(await b.eval("playing")); i++) await sleep(100);
     await sleep(300);
-    check("letting go sings on from where it was dropped", await b.eval(`playing && !document.body.classList.contains("scrubbing") && cursor.v === ${lit.v} && cursor.h === 0`));
+    check("letting go sings on from where it was dropped", await b.eval(`playing && !document.body.classList.contains("scrubbing") && cursor.v === ${lit.v} && cursor.h === ${lit.h}`));
     await b.eval(`$("playBtn").click()`);
     check("pause stops and clears the highlight", await b.eval(`!playing && !document.querySelector(".n.on")`));
     await b.eval(`$("tonePill").click(); document.querySelector('.chip[data-t="2"]').click()`);

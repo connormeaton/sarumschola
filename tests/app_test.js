@@ -109,6 +109,8 @@ async function browser() {
     check("home: everything fits on one screen, no scrolling", await b.eval(`document.scrollingElement.scrollHeight <= innerHeight + 1`));
     await b.eval(`$("aboutBtn").click()`);
     check("one psalm reads 'Psalm', several 'Psalms'", await b.eval(`[...document.querySelectorAll("#today .office small")].every(s => /^Psalms? /.test(s.textContent) && (s.textContent.includes(",") === s.textContent.startsWith("Psalms ")))`));
+    { await b.eval(`window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); fetch("https://example.com/").catch(() => {}); const s = document.createElement("script"); s.src = "https://example.com/x.js"; document.head.appendChild(s); 1`); await sleep(500);
+      check("Content Security Policy: outside scripts and requests are blocked", await b.eval(`!!document.querySelector('meta[http-equiv="Content-Security-Policy"]') && __csp.length === 2`)); }
     check("home: the ⓘ opens About", await b.eval(`$("aboutSheet").classList.contains("open") && $("aboutSheet").textContent.includes("Coverdale")`));
     check("Support this app, in About and in Settings, both going to the link, no icon", await b.eval(`[...document.querySelectorAll(".support")].map(d => d.closest(".sheet").id).join() === "setSheet,aboutSheet" && [...document.querySelectorAll(".supportbtn")].every(a => a.href === SUPPORT_URL && !a.querySelector("svg") && a.closest(".support").textContent.includes("please consider a donation")) && $("aboutSheet").querySelector(".bless").textContent === "God Bless"`));
     await b.eval(`closeSheets()`);

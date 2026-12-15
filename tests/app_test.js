@@ -107,6 +107,9 @@ async function browser() {
     await b.eval(`document.querySelector('#today [data-step="0"]').click()`);
     check("home: the today icon brings back today (and then hides)", await b.eval(`$("dayHead").textContent === "Today" && !!document.querySelector("#today .office.now") && !document.querySelector('#today [data-step="0"]')`));
     check("home: everything fits on one screen, no scrolling", await b.eval(`document.scrollingElement.scrollHeight <= innerHeight + 1`));
+    await b.eval(`$("homeSetBtn").click(); $("pUp").click(); $("pDown").click(); $("gloriaSw").click(); $("gloriaSw").click(); document.querySelector('[data-sound="organ"]').click(); document.querySelector('[data-sound="pipe"]').click(); 1`); await sleep(400);
+    check("home: the settings button opens Settings, and changing them there works with no psalm open", await b.eval(`$("setSheet").classList.contains("open") && unit < 0 && cfg.sound === "pipe" && document.querySelector("#homeView") && getComputedStyle($("homeSetBtn")).right === "12px"`));
+    await b.eval(`closeSheets(); 1`);
     await b.eval(`$("aboutBtn").click()`);
     check("one psalm reads 'Psalm', several 'Psalms'", await b.eval(`[...document.querySelectorAll("#today .office small")].every(s => /^Psalms? /.test(s.textContent) && (s.textContent.includes(",") === s.textContent.startsWith("Psalms ")))`));
     { await b.eval(`window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); fetch("https://example.com/").catch(() => {}); const s = document.createElement("script"); s.src = "https://example.com/x.js"; document.head.appendChild(s); 1`); await sleep(500);
@@ -166,7 +169,7 @@ async function browser() {
     check("'ending' selects the verse's closing cadence and plays it", await b.eval(`sel.part === "end" && sel.a.h === 1 && sel.b.s === pointed[sel.a.v].term.length - 1 && playing`));
     check("½ speed doubles the length of each beat", await b.eval(`(() => { const f = beat(); cfg.prate = 0; const h = beat(); cfg.prate = 2; return Math.abs(h - 2 * f) < 1e-9; })()`));
     await b.eval(`stop(); selectVerse(1, "end")`); await sleep(500);
-    check("sound choices: pipe organ, organ, tenor (no baritone)", await b.eval(`(renderSettings(), [...document.querySelectorAll("#soundChips [data-sound]")].map(x => x.dataset.sound).join() === "pipe,organ,solo_t")`));
+    check("sound choices: pipe organ and organ only", await b.eval(`(renderSettings(), [...document.querySelectorAll("#soundChips [data-sound]")].map(x => x.dataset.sound).join() === "pipe,organ")`));
     check("no next-psalm button in the player bar", await b.eval(`!document.getElementById("nextPs") && document.querySelectorAll("#player .row > *").length === 5`));
     check("practice card: the passage has two gold handles, the rest of the score faded", await b.eval(`document.querySelectorAll(".hdl").length === 2 && document.body.classList.contains("hassel") && getComputedStyle(document.querySelector('.syl[data-v="0"][data-h="0"][data-s="1"]')).opacity < .5`));
     { const h = JSON.parse(await b.eval(`(() => { const r = document.querySelector(".hdl.a").getBoundingClientRect(), t = cells[1][1][sel.a.s - 3].getBoundingClientRect();

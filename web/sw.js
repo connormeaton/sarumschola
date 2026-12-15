@@ -3,7 +3,7 @@
 const CACHE = "schola-v2";
 const ASSETS = [
   "./", "index.html", "chant.js", "psalter.js", "vulgate.js", "manifest.webmanifest",
-  "samples/pipe_organ.js", "samples/church_organ.js", "samples/solo_tenor.js", "samples/solo_male.js", "samples/orchestral_harp.js",
+  "samples/pipe_organ.js", "samples/church_organ.js", "samples/orchestral_harp.js",
   "fonts/EBGaramond.ttf", "fonts/EBGaramond-Italic.ttf", "fonts/CinzelDecorative-Regular.ttf",
   "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png",
 ];

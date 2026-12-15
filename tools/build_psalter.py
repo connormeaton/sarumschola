@@ -96,7 +96,7 @@ for line in open(os.path.join(SRC, "cmudict.dict"), encoding="utf-8"):
 # short words that a chanter doesn't lean on: never the accent of a cadence
 WEAK = set("""a an the and or nor but of to in on at by for from with as if so that than is am are art be was were been
 hath have has had doth do did dost didst shall shalt will wilt should would may might can could must let i me my mine thou thee thy
-thine he him his she her it its we us our ye you your they them their who whom whose which what o not no yea
+thine he him his she her it its we us ye you your they them their who whom whose which what o not no yea
 there then when where while both all such this these those""".split())
 
 # words the CMU dictionary lacks or gets wrong for this text: syllables with the stressed one in capitals
@@ -128,6 +128,7 @@ OVERRIDE = {
     "vesture": "VES|ture", "sackcloth": "SACK|cloth", "footstool": "FOOT|stool", "noonday": "NOON|day",
     "whensoever": "when|so|EV|er", "discomfit": "dis|COM|fit", "miscarry": "mis|CAR|ry", "noisome": "NOI|some",
     "shawms": "SHAWMS", "fulness": "FUL|ness", "kinsmen": "KINS|men", "handmaid": "HAND|maid", "timbrels": "TIM|brels",
+    "our": "OUR", "devour": "de|VOUR", "flour": "FLOUR",                                    # one syllable, as St Dunstan sings it (the dictionary says two)
     "potsherd": "POT|sherd", "whelp": "WHELP", "jah": "JAH", "zeb": "ZEB", "baal": "BA|al", "plenteous": "PLEN|te|ous",
 }
 # old spellings → the dictionary's
@@ -299,12 +300,13 @@ def word_syllables(word):
     sylls[-1][0] += post
     return sylls
 
-def encode(half):
+def encode(half, mediation=False):
     words = []
-    for w in half.split(" "):
-        if not w:
-            continue
+    ws = [w for w in half.split(" ") if w]
+    for wi, w in enumerate(ws):
         ss = word_syllables(w)
+        if mediation and wi == len(ws) - 1 and re.sub(r"[^a-z]", "", w.lower()) == "not":
+            ss[0][1] = True                              # "thou hearest NOT": St Dunstan stresses it before the colon
         words.append("|".join(("'" if st else "") + t for t, st in ss))
     return " ".join(words)
 
@@ -329,7 +331,7 @@ def main():
             if len(halves) != 2:
                 problems.append(f"Ps {u['ps']}:{n} has no colon: {t}")
                 halves = [t, ""]
-            vs.append([n, encode(halves[0].strip()), encode(halves[1].strip())])
+            vs.append([n, encode(halves[0].strip(), True), encode(halves[1].strip())])
         out_units.append({"ps": u["ps"], "latin": u["latin"], "v": vs})
     gloria = [[0, encode("Glory be to the Father, and to the Son"), encode("and to the Holy Ghost;")],
               [0, encode("As it was in the beginning, is now, and ever shall be"), encode("world without end. Amen.")]]

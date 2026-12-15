@@ -90,8 +90,11 @@ const copyNotes = (tok, last) => tok.notes.map((n, i) => Object.assign({}, n, { 
 
 // Fit one half-verse to a formula. Work back from the end: each accented note looks for the nearest stressed
 // syllable; open notes take up the syllables in between; plain notes take exactly one syllable each.
-function point(half, str, withIntonation) {
-  const syl = typeof half === "string" ? syllables(half) : half;
+// soften: a stressed one-syllable last word is sung on the final note, the accent going earlier ("from the
+// •face of the earth"), as the St Dunstan Psalter (1917) points it: "ending" does so where the ending has notes before
+// its accent, "always" in any case.
+function point(half, str, withIntonation, soften) {
+  let syl = typeof half === "string" ? syllables(half) : half;
   const f = formula(str);
   const n = syl.length, notesOf = new Array(n).fill(null), role = new Array(n).fill("tenor");
   const assign = (i, tok, r) => { notesOf[i] = copyNotes(tok, true); role[i] = r; };
@@ -103,6 +106,9 @@ function point(half, str, withIntonation) {
     else if (g) g.tail.push(tok);
     else pre.push(tok);
   });
+  const last = syl[syl.length - 1];
+  if (last && last.stress && (syl.length === 1 || syl[syl.length - 2].end) && (soften === "always" || (soften === "ending" && pre.length)))
+    syl = syl.map((x, i) => i === syl.length - 1 ? Object.assign({}, x, { stress: false }) : x);
   // on the first verse, keep the cadence's accents off the intonation's syllables (if the half is long enough)
   const lo = withIntonation ? Math.min(f.inton.length, Math.max(0, n - 1 - groups.length)) : 0;
   let pos = n - 1;
@@ -175,7 +181,9 @@ const tenorMidi = tone => { const f = formula(TONES[tone].med); return midiOf(f.
 // verses: [[number, firstHalf, secondHalf], …] → [{n, med:[syl], term:[syl]}]
 function pointVerse(v, i, tone, ending, opts = {}) {
   const T = TONES[tone], end = T.ends[ending] || Object.values(T.ends)[0];
-  return { n: v[0], gloria: !!v.gloria, med: point(v[1], T.med, i === 0 && opts.intonation !== false), term: point(v[2], end, false) };
+  // St Dunstan: Tones III and VI let a stressed last word fall on the final note at the colon too; Tone V does it in its ending
+  return { n: v[0], gloria: !!v.gloria, med: point(v[1], T.med, i === 0 && opts.intonation !== false, tone === "3" || tone === "6" ? "always" : null),
+           term: point(v[2], end, false, tone === "5" ? "always" : "ending") };
 }
 function pointPsalm(verses, tone, ending, opts = {}) {
   return verses.map((v, i) => pointVerse(v, i, tone, ending, opts));

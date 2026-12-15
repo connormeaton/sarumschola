@@ -41,14 +41,10 @@
   .masthead .cross { color: var(--accent); font-size: 20px; }
   .masthead h1 .word { white-space: nowrap; }
   .rose { display: inline-block; width: .74em; height: .74em; vertical-align: -.02em; margin: 0 .015em; }
-  .rose svg, .lancets svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  .lancets { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 12px auto 0; height: 46px; }
-  .lancets::before, .lancets::after { content: ""; flex: 1; max-width: 110px; height: 1px; background: linear-gradient(90deg, transparent, var(--faint)); }
-  .lancets::after { background: linear-gradient(270deg, transparent, var(--faint)); }
-  .lancets svg { width: 44px; flex: none; }
+  .rose svg { display: block; width: 100%; height: 100%; overflow: visible; }
   .glass-r { fill: var(--glass-r); } .glass-b { fill: var(--glass-b); } .glass-g { fill: var(--glass-g); } .glass-v { fill: var(--glass-v); } .glass-lead { fill: var(--lead); }
   .lead { fill: none; stroke: var(--lead); stroke-linejoin: round; }
-  html[data-theme="dark"] .rose svg, html[data-theme="dark"] .lancets svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--glass-g) 45%, transparent)); }
+  html[data-theme="dark"] .rose svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--glass-g) 45%, transparent)); }
   h2 { font-weight: 500; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 26px 4px 10px; text-align: center; }
   .card { background: var(--card); border: 1px solid var(--rule); border-radius: 14px; box-shadow: 0 2px 12px var(--shadow); }
   .today { padding: 14px 16px 6px; }
@@ -96,25 +92,17 @@
   .brand .word { white-space: nowrap; }
   .brand:active { opacity: .6; }
   .masthead h1 { cursor: pointer; }
-  /* trying header designs: big windows behind the title (swipe to change), and the logo in the O (tap to change) */
-  .masthead { touch-action: pan-y; }
+  /* big windows behind the title */
   .hdart { position: absolute; top: 0; bottom: 0; left: 50%; width: min(100%, 540px); transform: translateX(-50%); pointer-events: none;
            -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); transition: opacity .25s; }
   .hdart svg { width: 100%; height: 100%; display: block; }
-  .hdart.swap { opacity: 0; }
-  body.bigart .masthead { min-height: calc(300px + env(safe-area-inset-top)); display: flex; flex-direction: column; justify-content: center; padding-bottom: 18px; }
-  body.bigart .lancets { display: none; }
+  .masthead { min-height: calc(300px + env(safe-area-inset-top)); display: flex; flex-direction: column; justify-content: center; padding-bottom: 18px; }
   .hdtext { position: relative; }
-  body.bigart .hdtext p { text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
+  .hdtext p { text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
   .hdart { --op: .22; } html[data-theme="dark"] .hdart { --op: .5; }
-  .hdart.h5 { --op: .24; } html[data-theme="dark"] .hdart.h5 { --op: .5; }
-  .masthead h1 .rose { cursor: pointer; }
+  .hdart.wall { --op: .24; } html[data-theme="dark"] .hdart.wall { --op: .5; }
   .langchips { position: relative; display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
   .setting .langchips { justify-content: flex-start; }
-  .tryhint { position: relative; margin-top: 10px; font-size: 14px; color: var(--soft); font-style: italic; }
-  .tryhint .dots { display: inline-flex; gap: 6px; margin: 0 8px; vertical-align: middle; }
-  .tryhint .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); opacity: .5; }
-  .tryhint .dots i.on { background: var(--accent); opacity: 1; }
   .ttl { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
   .ttl b { font-weight: 500; font-size: 21px; display: block; }
   .ttl i { color: var(--soft); font-size: 16px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -250,8 +238,6 @@
       <p><span class="cross">✠</span> The Psalms, sung to the Gregorian tones <span class="cross">✠</span></p>
       <div class="langchips" id="langHome"></div>
     </div>
-    <div class="lancets" id="lancets" aria-hidden="true"></div>
-    <div class="tryhint" id="tryhint"></div>
   </div>
   <div class="wrap">
     <h2>Today</h2>
@@ -309,7 +295,8 @@
   <div class="setting"><div class="lbl">Starting note<small id="rangeOut"></small></div>
     <div class="stepper"><button id="pDown" aria-label="lower">−</button><output id="pitchOut"></output><button id="pUp" aria-label="higher">+</button></div></div>
   <div class="setting col"><div class="lbl">Sound</div><div class="chips" id="soundChips"></div></div>
-  <div class="setting col"><div class="lbl">Appearance</div><div class="chips" id="themeChips"></div></div>
+  <div class="setting col"><div class="lbl">Appearance</div><div class="chips" id="themeChips"></div>
+    <div class="chips" id="headChips" style="margin-top:8px"></div><div class="chips" id="logoChips" style="margin-top:8px"></div></div>
   <div class="setting"><div class="lbl">Pace<small>how quickly the syllables go by</small></div>
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
   <div class="setting"><div class="lbl">Gloria Patri<small>“Glory be to the Father”, sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
@@ -329,12 +316,13 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto", accomp: "drone", lang: "en" },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "dark", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
 if (!["pipe", "organ", "solo_m", "solo_t"].includes(cfg.sound)) cfg.sound = "pipe";   // sounds that have been retired
 if (!["en", "la"].includes(cfg.lang)) cfg.lang = "en";
+if (!cfg.look2) { cfg.look2 = true; cfg.theme = "dark"; cfg.logo = "r1"; cfg.head = "stone"; save(); }   // the chosen look: dark, rose R1, stone tracery
 const LANGS = [["en", "English · 1662"], ["la", "Latin · Vulgate"]];
 if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
@@ -440,35 +428,8 @@ function roseWindow() {
   lead += `<circle r="5.5"/><circle r="24.5"/><circle r="47" stroke-width="5"/>`;
   return `<svg viewBox="-50 -50 100 100">${glass}<g class="lead" stroke-width="2.2">${lead}</g></svg>`;
 }
-// Three lancets, the middle one tallest: pointed (equilateral) arches with leaded panes.
-function lancets() {
-  const one = (x, w, top, bot, cls) => {
-    const spring = top + w * .87, d = `M${x},${bot} V${spring} A${w},${w} 0 0 1 ${x + w / 2},${top} A${w},${w} 0 0 1 ${x + w},${spring} V${bot} Z`;
-    const bars = [.45, .7].map(f => `<line x1="${x}" x2="${x + w}" y1="${spring + (bot - spring) * f}" y2="${spring + (bot - spring) * f}"/>`).join("");
-    return { glass: `<path d="${d}" class="${cls}"/><circle cx="${x + w / 2}" cy="${spring + 1}" r="${w * .22}" class="glass-g"/>`,
-             lead: `<path d="${d}"/>${bars}<circle cx="${x + w / 2}" cy="${spring + 1}" r="${w * .22}"/>` };
-  };
-  const ws = [one(2, 11, 14, 46, "glass-b"), one(16.5, 11, 2, 46, "glass-r"), one(31, 11, 14, 46, "glass-b")];
-  return `<svg viewBox="0 0 44 48">${ws.map(w => w.glass).join("")}<g class="lead" stroke-width="1.6">${ws.map(w => w.lead).join("")}</g></svg>`;
-}
-$("lancets").innerHTML = lancets();
 
-// ---- Trying designs (for choosing): logos for the O, and big windows behind the title ----
-// D: the staff bent into four rings round the window, square notes climbing it like a scale.
-function staffRose(steps) {
-  const P = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(2));
-  let s = `<circle r="47" class="glass-b"/><circle r="16.5" class="glass-r"/>`;
-  const rings = [24, 30, 36, 42].map(r => `<circle r="${r}"/>`).join("");
-  let petals = "", plead = "";
-  for (let i = 0; i < 6; i++) { const a = i * 60 - 90, [x, y] = P(9, a), e = `<ellipse cx="${x}" cy="${y}" rx="3.3" ry="6" transform="rotate(${a + 90} ${x} ${y})"`;
-    petals += `${e} class="${i % 2 ? "glass-v" : "glass-g"}"/>`; plead += `${e}/>`; }
-  const notes = steps.map((k, i) => { const a = i * 360 / steps.length - 90, [x, y] = P(24 + k * 3, a);
-    return `<rect x="-3.3" y="-3.3" width="6.6" height="6.6" rx=".5" transform="translate(${x} ${y}) rotate(${a})" class="${k === Math.max(...steps) || k === Math.min(...steps) ? "glass-r" : "glass-g"}"/>`; }).join("");
-  return `<svg viewBox="-50 -50 100 100">${s}<g class="lead" stroke-width="1.8">${rings}<circle r="16.5"/></g>` +
-    petals + `<g class="lead" stroke-width="1.6">${plead}</g>` +
-    `<circle r="3" class="glass-g"/><g class="lead" stroke-width="1.5"><circle r="3"/></g>` +
-    `<g stroke="var(--lead)" stroke-width="1.2">${notes}</g><circle r="47" class="lead" stroke-width="5"/></svg>`;
-}
+// ---- The home page's rose (in the O) and the windows behind the title; chosen in Settings ----
 // The rose itself, shrunk to sit inside a ring of staff.
 const roseInner = sc => `<g transform="scale(${sc})">${roseWindow().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`;
 const PT = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(2));
@@ -499,77 +460,31 @@ function foilScale() {
   const [g0, ...rest] = glass.split(/(?=<circle cx)/);
   return `<svg viewBox="-50 -50 100 100">${g0}<g class="lead" stroke-width="1">${staff}</g>${rest.join("")}<g class="lead" stroke-width="2">${lead}<circle r="5.5"/><circle r="24.5"/></g><circle r="47" class="lead" stroke-width="5"/></svg>`;
 }
-// R3: the rose whole, set in a wide stone ring carved as a staff, gold notes climbing all the way round
-function stoneStaff() {
-  const lines = [36.5, 40, 43.5, 47], steps = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0, 1, 2, 3];
-  const notes = steps.map((k, i) => sqNote(36.5 + k * 1.75, i * 22.5 - 90, 3.9, "glass-g", .7)).join("");
-  return `<svg viewBox="-50 -50 100 100"><circle r="49" fill="var(--lead)"/><g fill="none" stroke="var(--glass-g)" stroke-width=".6" opacity=".7">${lines.map(r => `<circle r="${r}"/>`).join("")}</g>` +
-    notes + roseInner(.7) + `</svg>`;
-}
-// R4: the rose's own colours for the earlier staff-ring idea: red and gold glass for the ground, violet heart, black notes
-function warmStaff() {
-  const rings = [24, 30, 36, 42];
-  let s = `<circle r="47" class="glass-g"/>`;
-  [[42, "glass-r"], [36, "glass-g"], [30, "glass-r"], [24, "glass-g"]].forEach(([r, c]) => s += `<circle r="${r + 3}" class="${c}"/>`);
-  s += `<circle r="18" class="glass-v"/>`;
-  let petals = "", plead = "";
-  for (let i = 0; i < 6; i++) { const a = i * 60 - 90, [x, y] = PT(9, a), e = `<ellipse cx="${x}" cy="${y}" rx="3.3" ry="6" transform="rotate(${a + 90} ${x} ${y})"`;
-    petals += `${e} class="${i % 2 ? "glass-r" : "glass-g"}"/>`; plead += `${e}/>`; }
-  const notes = UPDOWN.map((k, i) => sqNote(24 + k * 3, i * 30 - 90, 6, "glass-lead", .01)).join("");
-  return `<svg viewBox="-50 -50 100 100">${s}<g class="lead" stroke-width="1.6">${rings.map(r => `<circle r="${r}"/>`).join("")}<circle r="18"/></g>` +
-    petals + `<g class="lead" stroke-width="1.4">${plead}</g><circle r="3" class="glass-g"/>` + notes + `<circle r="47" class="lead" stroke-width="5"/></svg>`;
-}
-const LOGOS = [
-  ["A", "the rose", roseWindow],
-  ["R1", "the rose in a ring of staff, notes up and down", roseBand],
-  ["R2", "the rose's own lights climb the scale", foilScale],
-  ["R3", "the rose in a stone ring, gold notes round it", stoneStaff],
-  ["R4", "the staff rings in the rose's colours", warmStaff],
-  ["D", "the earlier scale (for comparison)", () => staffRose([-1, 0, 1, 2, 3, 4, 5, 6])],
-];
+const LOGOS = { r1: ["Rose in a ring of chant", roseBand], r2: ["Rose climbing the scale", foilScale] };
 function bigLancet(x, w, top, bot, cls, glass = true) {
   const sp = top + w * .87, d = `M${x},${bot}V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V${bot}Z`;
   const bars = [.33, .55, .77].map(t => { const y = (sp + (bot - sp) * t).toFixed(1); return `<line x1="${x}" x2="${x + w}" y1="${y}" y2="${y}"/>`; }).join("");
   const roundel = `<circle cx="${x + w / 2}" cy="${(sp + w * .1).toFixed(1)}" r="${(w * .24).toFixed(1)}"`;
   return { glass: glass ? `<path d="${d}" class="${cls}"/>${roundel} class="glass-g"/>` : "", lead: `<path d="${d}"/>${bars}${roundel}/>` };
 }
-const HEADS = [
-  ["1", "ghostly lancets", () => { const W = 360, w = 82, gap = 14, cx = W / 2, top = 18, mid = 34;
-      const L = [bigLancet(cx - w * 1.5 - gap, w, top + mid, 300, "glass-b"), bigLancet(cx - w / 2, w, top, 300, "glass-r"), bigLancet(cx + w / 2 + gap, w, top + mid, 300, "glass-b")];
-      return `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g opacity="var(--op)">${L.map(l => l.glass).join("")}<g class="lead" stroke-width="3.5">${L.map(l => l.lead).join("")}</g></g></svg>`; }],
-  ["2", "stone tracery", () => `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g stroke="var(--faint)" stroke-width="1.6" fill="none">` +
+const HEADS = {
+  stone: ["Stone tracery", () => `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g stroke="var(--faint)" stroke-width="1.6" fill="none">` +
       [[-132, 92, 46], [-48, 96, 14], [40, 92, 46]].map(([dx, w, top]) => { const x = 180 + dx, sp = top + w * .87;
         return `<path d="M${x},300V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V300"/><path d="M${x + 7},300V${sp + 6}A${w - 14},${w - 14} 0 0 1 ${x + w / 2},${top + 9}A${w - 14},${w - 14} 0 0 1 ${x + w - 7},${sp + 6}V300"/>`; }).join("") +
-      `</g><svg x="170" y="54" width="20" height="20" viewBox="-50 -50 100 100" class="minirose">${LOGOS[cfg.logo || 0][2]().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></svg>`],
-  ["5", "a wall of lancets", () => { let s = ""; [-2, -1, 0, 1, 2].forEach(i => { const w = 58, x = 180 - w / 2 + i * 70, top = 24 + Math.abs(i) * 22, op = [1, .75, .4][Math.abs(i)];
+      `</g><svg x="170" y="54" width="20" height="20" viewBox="-50 -50 100 100" class="minirose">${LOGOS[cfg.logo][1]().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></svg>`],
+  wall: ["Wall of lancets", () => { let s = ""; [-2, -1, 0, 1, 2].forEach(i => { const w = 58, x = 180 - w / 2 + i * 70, top = 24 + Math.abs(i) * 22, op = [1, .75, .4][Math.abs(i)];
         const l = bigLancet(x, w, top, 300, i % 2 ? "glass-b" : "glass-r"); s += `<g opacity="${op}">${l.glass}<g class="lead" stroke-width="3">${l.lead}</g></g>`; });
       return `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g opacity="var(--op)">${s}</g></svg>`; }],
-];
-if (!(cfg.logo >= 0 && cfg.logo < LOGOS.length)) cfg.logo = 0;
-if (!(cfg.head >= 0 && cfg.head < HEADS.length)) cfg.head = 0;
+};
+if (!LOGOS[cfg.logo]) cfg.logo = "r1";
+if (!HEADS[cfg.head]) cfg.head = "stone";
 function drawDesign() {
-  const logo = LOGOS[cfg.logo][2]();
+  const logo = LOGOS[cfg.logo][1]();
   document.querySelectorAll(".rose").forEach(r => r.innerHTML = logo);
-  const art = $("hdart"), h = HEADS[cfg.head];
-  art.className = "hdart h" + h[0]; art.innerHTML = h[2]();
-  document.body.classList.add("bigart");
-  const dots = n => `<span class="dots">${Array.from({ length: n.length }, (_, i) => `<i class="${i === n.i ? "on" : ""}"></i>`).join("")}</span>`;
-  $("tryhint").innerHTML = `Swipe for windows${dots({ length: HEADS.length, i: cfg.head })}· Tap the O for logos${dots({ length: LOGOS.length, i: cfg.logo })}<br>` +
-    `<b style="font-style:normal;font-weight:500">${h[0]}</b> ${h[1]} · <b style="font-style:normal;font-weight:500">${LOGOS[cfg.logo][0]}</b> ${LOGOS[cfg.logo][1]}`;
+  const art = $("hdart");
+  art.className = "hdart " + cfg.head; art.innerHTML = HEADS[cfg.head][1]();
 }
 drawDesign();
-function nextDesign(kind, by) {
-  const list = kind === "head" ? HEADS : LOGOS;
-  cfg[kind] = (cfg[kind] + by + list.length) % list.length; save();
-  if (kind === "head") { $("hdart").classList.add("swap"); setTimeout(drawDesign, 180); } else drawDesign();
-}
-$("homeRose").addEventListener("click", e => { e.stopPropagation(); nextDesign("logo", 1); });
-{ let sx = null, sy = 0;
-  const m = document.querySelector(".masthead");
-  m.addEventListener("pointerdown", e => { sx = e.clientX; sy = e.clientY; });
-  m.addEventListener("pointerup", e => { if (sx === null) return; const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) nextDesign("head", dx < 0 ? 1 : -1); });
-  m.addEventListener("pointercancel", () => sx = null); }
 
 function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; window.scrollTo(0, 0); }
 
@@ -1284,6 +1199,8 @@ function renderSettings() {
   $("soundChips").innerHTML = Object.entries(SOUNDS).filter(([k, v]) => !v.accomp).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
   $("speedOut").textContent = SPEEDS[cfg.speed][0];
   renderLang();
+  $("headChips").innerHTML = Object.entries(HEADS).map(([k, v]) => `<button class="chip ${cfg.head === k ? "on" : ""}" data-head="${k}">${v[0]}</button>`).join("");
+  $("logoChips").innerHTML = Object.entries(LOGOS).map(([k, v]) => `<button class="chip ${cfg.logo === k ? "on" : ""}" data-logo="${k}">${v[0]}</button>`).join("");
   $("gloriaSw").classList.toggle("on", cfg.gloria);
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
@@ -1313,6 +1230,8 @@ function renderLang() {
 }
 const setLang = e => { const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === cfg.lang) return;
   cfg.lang = b.dataset.lang; if (unit >= 0) changed(true); else { save(); renderSettings(); } };
+$("headChips").onclick = e => { const b = e.target.closest("[data-head]"); if (b) { cfg.head = b.dataset.head; save(); drawDesign(); renderSettings(); } };
+$("logoChips").onclick = e => { const b = e.target.closest("[data-logo]"); if (b) { cfg.logo = b.dataset.logo; save(); drawDesign(); renderSettings(); } };
 $("langChips").onclick = setLang; $("langHome").onclick = setLang;
 renderLang();
 $("themeChips").onclick = e => { const b = e.target.closest("[data-theme]"); if (!b) return; cfg.theme = b.dataset.theme; save(); applyTheme(); renderSettings(); };

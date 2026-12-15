@@ -115,9 +115,11 @@ async function browser() {
     check("practise starts with the current verse selected", await b.eval(`practice && sel.part === "verse" && document.querySelectorAll(".syl.sel").length > 5`));
     await b.eval(`document.querySelector('.syl[data-v="1"][data-h="1"][data-s="2"]').click(); document.querySelector('.syl[data-v="1"][data-h="1"][data-s="5"]').click()`);
     check("two taps pick a passage (4 syllables)", await b.eval(`document.querySelectorAll(".syl.sel").length === 4 && !pending`));
-    await b.eval(`document.querySelector('[data-rate="2"]').click(); $("playBtn").click()`);
+    await b.eval(`cfg.accomp = "both"; document.querySelector('[data-rate="2"]').click(); $("playBtn").click()`);
     await sleep(3200);
     check("the passage repeats, counting the times round", await b.eval(`playing && looping && reps >= 2 && cursor.v === 1 && cursor.h === 1 && cursor.s <= 5`));
+    check("practising with 'Drone + harp' chosen: the drone sounds, the harp stays silent, the setting is kept", await b.eval(`!!voice.drone && !voice.harp && cfg.accomp === "both"`));
+    await b.eval(`cfg.accomp = "drone"; save()`);
     await b.eval(`document.querySelector('[data-part="end"]').click()`);
     check("'ending' selects the verse's closing cadence and plays it", await b.eval(`sel.part === "end" && sel.a.h === 1 && sel.b.s === pointed[sel.a.v].term.length - 1 && playing`));
     check("½ speed doubles the length of each beat", await b.eval(`(() => { const f = beat(); cfg.prate = 0; const h = beat(); cfg.prate = 2; return Math.abs(h - 2 * f) < 1e-9; })()`));

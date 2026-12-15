@@ -841,7 +841,7 @@ async function start(list, loop) {
   audio(); session("playback");
   document.body.classList.add("loading");
   let set;
-  const wantHarp = cfg.accomp === "harp" || cfg.accomp === "both";
+  const wantHarp = !practice && (cfg.accomp === "harp" || cfg.accomp === "both");   // practising: no harp (the setting is kept)
   let harp = null;
   try { [set, harp] = await Promise.all([samplesFor(cfg.sound), wantHarp ? samplesFor("harp") : null]); }
   catch (e) { document.body.classList.remove("loading"); toast("Couldn't load the sound"); return; }

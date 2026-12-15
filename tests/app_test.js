@@ -91,9 +91,9 @@ async function browser() {
     await b.open("file://" + path.join(A, "index.html"));
     for (let i = 0; i < 40 && !(await b.eval(`document.querySelectorAll("#dial .dn").length === 150`)); i++) await sleep(100);
     check("home: today's two offices; the 150 psalms ready to browse", await b.eval(`document.querySelectorAll("#today .office").length === 2 && document.querySelectorAll("#dial .dn").length === 150`));
-    check("home: dark, with the stone tracery behind the title and rose R1 in the O, by default", await b.eval(`document.documentElement.dataset.theme === "dark" && $("hdart").className.includes("stone") && $("homeRose").innerHTML === LOGOS.r1[1]() && !document.querySelector(".tryhint")`));
+    check("home: dark, with the stone tracery behind the title and rose R1 in the O, by default", await b.eval(`document.documentElement.dataset.theme === "dark" && $("hdart").className.includes("stone") && $("homeRose").innerHTML === (d => (d.innerHTML = LOGOS.r1[1](), d.innerHTML))(document.createElement("span")) && !document.querySelector(".tryhint")`));
     await b.eval(`renderSettings(); document.querySelector('#headChips [data-head="wall"]').click(); document.querySelector('#logoChips [data-logo="r2"]').click()`);
-    check("Settings: windows and rose can be changed, everywhere at once", await b.eval(`cfg.head === "wall" && $("hdart").className.includes("wall") && document.querySelector("#brand .rose").innerHTML === LOGOS.r2[1]()`));
+    check("Settings: windows and rose can be changed, everywhere at once", await b.eval(`cfg.head === "wall" && $("hdart").className.includes("wall") && document.querySelector("#brand .rose").innerHTML === (d => (d.innerHTML = LOGOS.r2[1](), d.innerHTML))(document.createElement("span"))`));
     await b.eval(`cfg.head = "stone"; cfg.logo = "r1"; save(); drawDesign()`);
     await b.eval(`document.querySelector('#langHome [data-lang="la"]').click(); openUnit(U.findIndex(u => u.ps === 23), {})`); await sleep(500);
     check("Latin: choosing Latin on the home page sings the Vulgate", await b.eval(`cfg.lang === "la" && $("pLatin").textContent.startsWith("Vulgate 22") && document.querySelector(".verse").textContent.includes("Dó") && document.querySelector(".gloriahead").textContent === "Gloria Patri"`));
@@ -101,9 +101,13 @@ async function browser() {
     await b.eval(`document.querySelector('[data-calopen]').click()`); await sleep(300);
     check("home: the calendar opens on this month, today marked", await b.eval(`$("calSheet").classList.contains("open") && !!document.querySelector('#cal [data-day="0"].today.sel')`));
     await b.eval(`document.querySelector('#cal [data-day="1"]').click()`); await sleep(400);
-    check("home: choosing tomorrow shows tomorrow's psalms, with a way back to today", await b.eval(`$("dayHead").textContent === "Tomorrow" && !$("calSheet").classList.contains("open") && !!document.querySelector(".backtoday") && !document.querySelector("#today .office.now")`));
-    await b.eval(`document.querySelector('.backtoday').click()`);
-    check("home: back to today", await b.eval(`$("dayHead").textContent === "Today" && !!document.querySelector("#today .office.now")`));
+    check("home: choosing tomorrow shows tomorrow's psalms, with a way back to today", await b.eval(`$("dayHead").textContent === "Tomorrow" && !$("calSheet").classList.contains("open") && !!document.querySelector('#today [data-step="0"]') && !document.querySelector("#today .office.now")`));
+    await b.eval(`document.querySelector('#today [data-step="0"]').click()`);
+    check("home: the today icon brings back today (and then hides)", await b.eval(`$("dayHead").textContent === "Today" && !!document.querySelector("#today .office.now") && !document.querySelector('#today [data-step="0"]')`));
+    check("home: everything fits on one screen, no scrolling", await b.eval(`document.scrollingElement.scrollHeight <= innerHeight + 1`));
+    await b.eval(`$("aboutBtn").click()`);
+    check("home: the ⓘ opens About", await b.eval(`$("aboutSheet").classList.contains("open") && $("aboutSheet").textContent.includes("Coverdale")`));
+    await b.eval(`closeSheets()`);
     await b.eval(`dialTo(23)`); await sleep(200);
     check("dial: turning to 23 offers Psalm 23 with its first line", await b.eval(`dialN === 23 && document.querySelector("#dial .dn.on").dataset.n === "23" && $("findOut").textContent.includes("The Lord is my shepherd")`));
     await b.eval(`document.querySelector('[data-ps="23"]').click()`);

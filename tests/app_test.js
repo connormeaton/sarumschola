@@ -156,7 +156,17 @@ async function browser() {
     await b.eval(`document.querySelector('[data-part="end"]').click()`);
     check("'ending' selects the verse's closing cadence and plays it", await b.eval(`sel.part === "end" && sel.a.h === 1 && sel.b.s === pointed[sel.a.v].term.length - 1 && playing`));
     check("½ speed doubles the length of each beat", await b.eval(`(() => { const f = beat(); cfg.prate = 0; const h = beat(); cfg.prate = 2; return Math.abs(h - 2 * f) < 1e-9; })()`));
-    await b.eval(`stop(); $("practiceBtn").click()`);
+    await b.eval(`stop(); selectVerse(1, "end")`); await sleep(500);
+    check("practice card: the passage has two gold handles, the rest of the score faded", await b.eval(`document.querySelectorAll(".hdl").length === 2 && document.body.classList.contains("hassel") && getComputedStyle(document.querySelector('.syl[data-v="0"][data-h="0"][data-s="1"]')).opacity < .5`));
+    { const h = JSON.parse(await b.eval(`(() => { const r = document.querySelector(".hdl.a").getBoundingClientRect(), t = cells[1][1][sel.a.s - 3].getBoundingClientRect();
+        return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2, tx: t.x + t.width / 2, ty: t.y + t.height / 2, s: sel.a.s }); })()`));
+      const m = (type, x, y) => b.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+      await m("mousePressed", h.x, h.y); for (let i = 1; i <= 6; i++) await m("mouseMoved", h.x + (h.tx - h.x) * i / 6, h.y + (h.ty - 20 - h.y) * i / 6); await m("mouseReleased", h.tx, h.ty - 20); await sleep(300);
+      check("dragging the start handle back three syllables widens the passage", await b.eval(`sel.a.s === ${h.s - 3} && sel.part === "pick" && sel.b.s === pointed[1].term.length - 1`)); }
+    await b.eval(`sel = { a: { v: 1, h: 1, s: 9 }, b: { v: 1, h: 1, s: 11 }, part: "pick" }; paintSel(); $("prEcho").click(); playPart()`);
+    for (let i = 0; i < 60 && !(await b.eval(`document.body.classList.contains("yourturn")`)); i++) await sleep(100);
+    check("listen, then you: after the passage is sung, the same notes light in silence for the singer", await b.eval(`cfg.pecho && document.body.classList.contains("yourturn") && events[evAt].silent && document.querySelector(".prturn .you") && getComputedStyle($("prTurn")).display !== "none"`));
+    await b.eval(`$("prEcho").click(); stop(); $("practiceBtn").click()`);
     check("leaving practice clears the selection", await b.eval(`!practice && !document.querySelector(".syl.sel")`));
     // voice range
     const tenorStart = await b.eval(`toneRange().start`);

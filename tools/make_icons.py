@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Draws the app icon, the rose window, for Android (vector drawables) and the web (an SVG, rendered to PNGs
-by tests/render_icons.js). The geometry matches roseWindow() in app/assets/index.html.
+"""Draws the app icon, the rose in a ring of chant (R1), for Android (vector drawables) and the web (an SVG,
+rendered to PNGs by tests/render_icons.js). The geometry matches roseWindow() and roseBand() in app/assets/index.html.
 
     python3 tools/make_icons.py && node tests/render_icons.js
 """
@@ -45,6 +45,32 @@ def rose():
     layers.append((None, LEAD, 5, circle(0, 0, 47)))
     return layers
 
+UPDOWN = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]
+
+def rose_band():
+    """R1: the rose, shrunk, in a band of red and gold panes ruled as a staff, black notes going up and down it."""
+    r0, band, lines, step, sc = 31, 47, [33.5, 36.5, 39.5, 42.5], 1.5, .62
+    panes = {RUBY: [], GOLD: []}
+    for i in range(12):
+        a0 = i * 30 - 105; a1 = a0 + 30
+        (x0, y0), (x1, y1), (x2, y2), (x3, y3) = P(r0, a0), P(band, a0), P(band, a1), P(r0, a1)
+        panes[GOLD if i % 2 else RUBY].append(f"M{x0:.2f},{y0:.2f}L{x1:.2f},{y1:.2f}A{band},{band} 0 0,1 {x2:.2f},{y2:.2f}"
+                                              f"L{x3:.2f},{y3:.2f}A{r0},{r0} 0 0,0 {x0:.2f},{y0:.2f}z")
+    bars = " ".join(f"M{P(r0, i * 30 - 105)[0]:.2f},{P(r0, i * 30 - 105)[1]:.2f}L{P(band, i * 30 - 105)[0]:.2f},{P(band, i * 30 - 105)[1]:.2f}" for i in range(12))
+    notes = []
+    for i, k in enumerate(UPDOWN):
+        a = i * 30 - 90; cx, cy = P(33.5 + k * step, a); h = 3.3 / 2
+        pts = [(cx + u * math.cos(math.radians(a)) - v * math.sin(math.radians(a)), cy + u * math.sin(math.radians(a)) + v * math.cos(math.radians(a)))
+               for u, v in ((-h, -h), (h, -h), (h, h), (-h, h))]
+        notes.append("M" + "L".join(f"{x:.2f},{y:.2f}" for x, y in pts) + "z")
+    layers = [(RUBY, None, 0, " ".join(panes[RUBY])), (GOLD, None, 0, " ".join(panes[GOLD])),
+              (None, LEAD, .7, " ".join(circle(0, 0, r) for r in lines)),
+              (None, LEAD, 1.6, circle(0, 0, r0) + " " + bars),
+              (LEAD, None, 0, " ".join(notes))]
+    layers += [(f, st, w * sc, transform(d, sc, 0)) for f, st, w, d in rose()]
+    layers.append((None, LEAD, 5, circle(0, 0, 47)))
+    return layers
+
 def transform(path, s, t):
     """Scale and translate absolute path data (numbers in pairs; arc radii/flags handled)."""
     out, i, toks = [], 0, path.replace(",", " ").replace("M", " M ").replace("L", " L ").replace("A", " A ").replace("a", " a ").replace("z", " z ").split()
@@ -78,7 +104,7 @@ def svg(layers, size=512, bg=PAPER, scale=.84):
             f'<rect x="-50" y="-50" width="100" height="100" fill="{bg}"/><g transform="scale({scale})">{body}</g></svg>')
 
 def main():
-    layers = rose()
+    layers = rose_band()
     res = os.path.join(ROOT, "app", "res")
     # adaptive icon: the rose inside the 66 dp safe circle; legacy icon: on a paper disc
     open(os.path.join(res, "drawable", "ic_launcher_fg.xml"), "w").write(vector(layers, .6))

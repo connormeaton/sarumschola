@@ -438,11 +438,11 @@ const sqNote = (r, a, sz, cls, sw = 1) => { const [x, y] = PT(r, a);
   return `<rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="${sz * .08}" transform="translate(${x} ${y}) rotate(${a})" class="${cls}" stroke="var(--lead)" stroke-width="${sw}"/>`; };
 // R1: the rose in the middle; round it a band of red and gold panes ruled as a staff, black square notes going up and down it
 function roseBand() {
-  const r0 = 31, lines = [34, 37.5, 41, 44.5], step = 1.75, band = 47;
+  const r0 = 31, lines = [33.5, 36.5, 39.5, 42.5], step = 1.5, band = 47;
   let panes = "";
   for (let i = 0; i < 12; i++) { const a0 = i * 30 - 90 - 15, a1 = a0 + 30, [x0, y0] = PT(r0, a0), [x1, y1] = PT(band, a0), [x2, y2] = PT(band, a1), [x3, y3] = PT(r0, a1);
     panes += `<path d="M${x0},${y0}L${x1},${y1}A${band},${band} 0 0 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 0 0 ${x0},${y0}Z" class="${i % 2 ? "glass-g" : "glass-r"}"/>`; }
-  const notes = UPDOWN.map((k, i) => sqNote(34 + k * step, i * 30 - 90, 3.9, "glass-lead", .01)).join("");
+  const notes = UPDOWN.map((k, i) => sqNote(33.5 + k * step, i * 30 - 90, 3.3, "glass-lead", .01)).join("");
   return `<svg viewBox="-50 -50 100 100">${panes}<g class="lead" stroke-width=".7">${lines.map(r => `<circle r="${r}"/>`).join("")}</g>` +
     `<g class="lead" stroke-width="1.6"><circle r="${r0}"/>${Array.from({ length: 12 }, (_, i) => { const a = i * 30 - 105, [x0, y0] = PT(r0, a), [x1, y1] = PT(band, a); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`; }).join("")}</g>` +
     notes + roseInner(.62) + `<circle r="47" class="lead" stroke-width="5"/></svg>`;

@@ -525,7 +525,7 @@ function refreshToday() {
   renderToday();
 }
 const DIAL_W = 56;
-let dialN = cfg.last && U[cfg.last.unit] ? U[cfg.last.unit].ps : 1;
+let dialN = cfg.last && U[cfg.last.unit] ? U[cfg.last.unit].ps : 23;   // the last psalm sung, else the 23rd
 function renderFind() {
   const u = U.findIndex(x => x.ps === dialN), last = cfg.last && U[cfg.last.unit] && U[cfg.last.unit].ps === dialN;
   $("findOut").innerHTML = psRow(cfg.last && last ? cfg.last.unit : u, last ? `Psalm ${dialN} · last sung` : null);

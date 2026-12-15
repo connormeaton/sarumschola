@@ -278,7 +278,7 @@
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
   <div class="setting"><div class="lbl">Glory be to the Father<small>sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
   <div class="setting"><div class="lbl">Intonation<small>the rising opening, on the first verse</small></div><button class="switch" id="intonSw"></button></div>
-  <div class="setting"><div class="lbl">Drone<small>a quiet held note beneath the chant, on the tone's home note</small></div><button class="switch" id="droneSw"></button></div>
+  <div class="setting col"><div class="lbl">Beneath the chant<small>a held drone on the tone's home note, a harp touching it at each half-verse, or both</small></div><div class="chips" id="accompChips"></div></div>
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
 </div>
@@ -292,9 +292,10 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto", drone: true },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto", accomp: "drone" },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
 if (!["pipe", "choir", "oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
 if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
@@ -590,11 +591,12 @@ const SOUNDS = {
   // organ: played as an organist would: a pipe speaks at one level, holds through repeated syllables on its note,
 //   and has no consonants. hold: likewise one unbroken tone through repeated syllables (the choirs: without words,
 //   a pulse that sounds like a syllable but never says it is uncanny). second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
-  choir:    { name: "Choir",       file: "choir",        gain: 21, wet: .34, second: 0, hold: true },    // a real recorded choir (SSO)
+  choir:    { name: "Choir",       file: "choir",        gain: 17, wet: .34, second: 0, hold: true },    // a real recorded choir (SSO)
   oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 24, wet: .32, second: 0, hold: true },
   aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .32, second: 0, hold: true },
   pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 25, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
   organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
+  harp:     { name: "Harp",        file: "orchestral_harp", gain: 9, pluck: true, accomp: true },   // accompaniment only
   recorder: { name: "Recorder",    file: "recorder",     gain: 22, wet: .32, second: 0 },
 };
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.pipe;
@@ -642,7 +644,8 @@ function samplesFor(key) {
     await Promise.all(Object.entries(SAMPLES[s.file]).map(async ([m, b64]) => {
       const bin = atob(b64), bytes = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      out[m] = seamless(await new Promise((ok, fail) => c.decodeAudioData(bytes.buffer, ok, fail)));
+      const buf = await new Promise((ok, fail) => c.decodeAudioData(bytes.buffer, ok, fail));
+      out[m] = s.pluck ? buf : seamless(buf);                    // a plucked string rings and dies away: no loop
     }));
     return out;
   })().catch(e => { delete decoded[s.file]; throw e; });
@@ -683,7 +686,7 @@ function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons) {
   const src = c.createBufferSource(), g = c.createGain(), rate = Math.pow(2, (m - k) / 12);
   src.buffer = set[k]; src.playbackRate.value = rate;
   src.loop = true; src.loopStart = set[k].loopFrom; src.loopEnd = set[k].loopTo;
-  const t0 = at - (legatoIn ? .05 : .02);                        // joined notes cross-fade, arriving on the beat
+  const t0 = Math.max(c.currentTime, at - (legatoIn ? .05 : .02));   // joined notes cross-fade, arriving on the beat
   if (legatoIn && fromM != null && fromM !== m) {                 // and slide up (or down) from the last pitch, as a voice does
     src.playbackRate.setValueAtTime(rate * Math.pow(2, (fromM - m) / 12), t0);
     src.playbackRate.setTargetAtTime(rate, t0, .025);
@@ -778,7 +781,9 @@ async function start(list, loop) {
   audio(); session("playback");
   document.body.classList.add("loading");
   let set;
-  try { set = await samplesFor(cfg.sound); }
+  const wantHarp = cfg.accomp === "harp" || cfg.accomp === "both";
+  let harp = null;
+  try { [set, harp] = await Promise.all([samplesFor(cfg.sound), wantHarp ? samplesFor("harp") : null]); }
   catch (e) { document.body.classList.remove("loading"); toast("Couldn't load the sound"); return; }
   document.body.classList.remove("loading");
   if (token !== startToken) return;                          // stopped (or restarted) while loading
@@ -790,7 +795,8 @@ async function start(list, loop) {
   evAt = 0; schedAt = 0; playing = true; lastRow = -1;
   document.body.classList.add("playing");
   keepAwake(true);
-  if (cfg.drone) startDrone(t0 - .3);
+  if (cfg.accomp === "drone" || cfg.accomp === "both") startDrone(Math.max(c0.currentTime + .02, t0 - .3));
+  voice.harp = harp;
   schedule();
   timer = setInterval(schedule, 80);
   raf = requestAnimationFrame(follow);
@@ -812,6 +818,7 @@ function schedule() {
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
     const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : nx.v !== e.v ? "end" : nx.h !== e.h ? "breath" : "comma";
     const hold = organ || !!snd().hold;
+    if (voice.harp && e.first && e.s === 0 && e.n === 0) harpRoll(e.at, e.h === 1);   // each half-verse begins on the harp
     const cons = e.first && !hold ? consonant(syl && syl.t) : null;           // how this syllable begins (null: the next note of a neume)
     if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) { if (!hold) articulate(voice.cur, e.at, lvl, cons); }   // same note: keep it sounding
     else {
@@ -876,6 +883,21 @@ async function startDrone(at) {
   const d = beginNote(set, m, at, lvl, false);
   d.g.gain.cancelScheduledValues(0); d.g.gain.setValueAtTime(0, at); d.g.gain.setTargetAtTime(lvl, at, .8);   // fades in slowly
   voice.drone = d;
+}
+// The harp: at the start of each half-verse, a soft rolled chord on the home note (final, fifth, octave),
+// left to ring, as a harpist accompanies chant.
+function pluck(set, m, at, lvl) {
+  const c = ac, keys = Object.keys(set).map(Number), k = keys.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
+  const src = c.createBufferSource(), g = c.createGain();
+  src.buffer = set[k]; src.playbackRate.value = Math.pow(2, (m - k) / 12);
+  g.gain.value = lvl; src.connect(g); g.connect(bus.dry); g.connect(bus.verb);
+  src.start(Math.max(c.currentTime, at)); src.stop(Math.max(c.currentTime, at) + set[k].duration);
+  voice.srcs.push({ all: [src], g, at });
+}
+function harpRoll(at, soft) {
+  const tone = toneOf(unit)[0], fin = cfg.recite - (FINAL_BELOW[tone] ?? 7);
+  const root = fin - 12 >= 40 ? fin - 12 : fin, lvl = .3 * SOUNDS.harp.gain * (soft ? .7 : 1);
+  [root, root + 7, root + 12].forEach((m, i) => pluck(voice.harp, m, at - .05 + i * .13, lvl * (1 - i * .15)));
 }
 function endDrone(at) { if (voice && voice.drone) { endNote(voice.drone, at, { tail: "final" }); voice.drone = null; } }
 
@@ -1044,13 +1066,14 @@ function renderSettings() {
   $("voiceChips").innerHTML = VOICES.map(([n, m]) => `<button class="chip ${cfg.recite === m ? "on" : ""}" data-recite="${m}">${n}</button>`).join("");
   $("themeChips").innerHTML = [["auto", "Match device"], ["light", "Light"], ["dark", "Dark"]]
     .map(([k, n]) => `<button class="chip ${cfg.theme === k ? "on" : ""}" data-theme="${k}">${n}</button>`).join("");
-  $("soundChips").innerHTML = Object.entries(SOUNDS).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
+  $("soundChips").innerHTML = Object.entries(SOUNDS).filter(([k, v]) => !v.accomp).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
   $("speedOut").textContent = SPEEDS[cfg.speed][0];
   $("gloriaSw").classList.toggle("on", cfg.gloria);
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
   $("commaSw").classList.toggle("on", cfg.commas);
-  $("droneSw").classList.toggle("on", cfg.drone);
+  $("accompChips").innerHTML = [["none", "Nothing"], ["drone", "Drone"], ["harp", "Harp"], ["both", "Drone + harp"]]
+    .map(([k, n]) => `<button class="chip ${cfg.accomp === k ? "on" : ""}" data-accomp="${k}">${n}</button>`).join("");
   renderPipe();
 }
 function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
@@ -1074,7 +1097,7 @@ $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); 
 $("sUp").onclick = () => { cfg.speed = Math.min(SPEEDS.length - 1, cfg.speed + 1); changed(); };
 $("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
 $("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
-$("droneSw").onclick = () => { cfg.drone = !cfg.drone; changed(); };
+$("accompChips").onclick = e => { const b = e.target.closest("[data-accomp]"); if (!b) return; cfg.accomp = b.dataset.accomp; changed(); };
 $("commaSw").onclick = () => { cfg.commas = !cfg.commas; changed(); };
 $("followSw").onclick = () => { cfg.follow = !cfg.follow; save(); renderSettings(); };
 $("pipeBtn").onclick = () => { if (!playing) soundNote(toneRange().start, 1.4); };

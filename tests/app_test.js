@@ -85,6 +85,7 @@ async function browser() {
     for (let i = 0; i < 50 && !(await b.eval("playing")); i++) await sleep(100);   // the recorded voice loads on first play
     await sleep(700);
     check("tapping verse 3 sings from verse 3, lighting syllable and note", await b.eval(`playing && document.querySelector(".syl.on")?.dataset.v === "2" && !!document.querySelector(".n.on")`));
+    check("the drone sounds from the very first play (default: drone beneath)", await b.eval(`cfg.accomp === "drone" && !!voice && !!voice.drone`));
     const pos = "cursor.v * 1e4 + cursor.h * 1e3 + cursor.s";   // whole position: the syllable count restarts after the colon
     const a = await b.eval(pos); await sleep(1500); const c = await b.eval(pos);
     check("the highlight moves on as it sings", c > a);
@@ -117,6 +118,9 @@ async function browser() {
     check("the stepper fine-tunes by a semitone", await b.eval(`cfg.recite === 66`));
     await b.eval(`document.querySelector('[data-recite="57"]').click(); document.querySelector('[data-sound="organ"]').click()`);
     check("sound choice is remembered", await b.eval(`JSON.parse(localStorage.sarumschola).sound === "organ"`));
+    await b.eval(`document.querySelector('[data-accomp="both"]').click()`);
+    check("accompaniment choice is remembered; the harp isn't offered as a melody sound", await b.eval(`JSON.parse(localStorage.sarumschola).accomp === "both" && !document.querySelector('[data-sound="harp"]')`));
+    await b.eval(`document.querySelector('[data-accomp="drone"]').click()`);
     await b.eval(`document.querySelector('[data-sound="oohs"]').click(); closeSheets()`);
     check("Android back: closes nothing open → leaves the psalm", await b.eval(`handleBack() && !document.body.classList.contains("psalm")`));
     await b.eval(`document.querySelector('[data-office]').click()`); await sleep(300);

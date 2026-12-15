@@ -7,10 +7,11 @@ Keeps one recording every three semitones from C2 (MIDI 36) to A5 (81); the app 
 a semitone to fill the gaps. Saved as JavaScript (base64) so they load from file:// inside the Android app.
 
     python3 tools/build_samples.py            # downloads into a temporary folder first
+    python3 tools/build_samples.py orchestral_harp   # just one
 """
 import base64, json, os, re, sys, tempfile, urllib.request
 
-INSTRUMENTS = ["voice_oohs", "choir_aahs", "church_organ", "recorder"]
+INSTRUMENTS = ["voice_oohs", "choir_aahs", "church_organ", "recorder", "orchestral_harp"]
 NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 KEEP = range(36, 82, 3)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "assets", "samples")
@@ -19,7 +20,7 @@ URL = "https://gleitz.github.io/midi-js-soundfonts/FluidR3_GM/{}-mp3.js"
 def main():
     os.makedirs(OUT, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix="fluid-")
-    for inst in INSTRUMENTS:
+    for inst in sys.argv[1:] or INSTRUMENTS:
         src = os.path.join(tmp, inst + ".js")
         urllib.request.urlretrieve(URL.format(inst), src)
         text = open(src, encoding="utf-8").read()

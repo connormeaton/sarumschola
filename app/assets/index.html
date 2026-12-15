@@ -113,11 +113,11 @@
   #aboutSheet .about .bless::before, #aboutSheet .about .bless::after, #aboutSheet h3::before, #aboutSheet h3::after { content: ""; display: inline-block; width: 34px; height: 1px; background: var(--glass-g);
            vertical-align: middle; margin: 0 12px; opacity: .8; }
   #aboutSheet h3::before, #aboutSheet h3::after { width: 22px; margin: 0 10px; }
-  #aboutSheet .support { text-align: center; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--faint); }
-  #aboutSheet .support p { color: var(--soft); font-size: 16.5px; text-wrap: balance; margin: 0 8px 12px; }
+  .support { text-align: center; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--faint); }
+  #setSheet .support { border-top: none; margin: 10px 0 4px; padding-top: 8px; }
+  .support p { color: var(--soft); font-size: 16.5px; text-wrap: balance; margin: 0 8px 12px; }
   .supportbtn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px; background: var(--accent);
            color: var(--card); text-decoration: none; font-size: 18px; letter-spacing: .02em; }
-  .supportbtn svg { width: 19px; height: 19px; fill: var(--card); stroke: none; }
   #aboutSheet .about .lead { text-wrap: balance; font-size: 19px; text-align: center; margin: 0 6px 14px; color: var(--ink); }
   #aboutSheet h4 { font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; }
   #aboutSheet ul { list-style: none; margin: 0; padding: 0; }
@@ -400,6 +400,10 @@
   <div class="setting col"><div class="lbl">Beneath the chant<small>a held drone on the tone's home note, a harp touching it at each half-verse, or both</small></div><div class="chips" id="accompChips"></div></div>
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
+  <div class="support" id="support2">
+    <p>Sarum Schola is free. If it’s helped you, please consider a donation.</p>
+    <a class="supportbtn" target="_blank" rel="noopener">Support this app</a>
+  </div>
 </div>
 <div class="sheet" id="aboutSheet"><div class="grab"></div><h3>About Sarum Schola</h3>
   <div class="about">
@@ -420,8 +424,8 @@
     <p class="credits">To the people who shared the texts and sounds this is built on. Latin text and accents: Divinum Officium (MIT). Tone formulas: jgabc (public domain). Stresses: CMU Pronouncing Dictionary.
       Pipe organ: Lars Palo (CC BY-SA 2.5). Voices: VocalSet (CC BY 4.0). Organ and harp: Fluid R3, Frank Wen (CC BY 3.0).</p>
     <div class="support" id="support">
-      <p>Sarum Schola is free, with no ads. If it’s helped you, a gift helps keep it going.</p>
-      <a class="supportbtn" id="supportBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Support this app</a>
+      <p>Sarum Schola is free. If it’s helped you, please consider a donation.</p>
+      <a class="supportbtn" target="_blank" rel="noopener">Support this app</a>
     </div>
     <p class="bless">God Bless</p>
   </div>
@@ -908,7 +912,7 @@ const SOUNDS = {
   solo_t:   { name: "Solo · tenor",    file: "solo_tenor",     gain: 22, wet: .34, second: 0, hold: true, range: [50, 62], ison: "solo_m" },
   harp:     { name: "Harp",        file: "orchestral_harp", gain: 9, pluck: true, accomp: true },   // accompaniment only
 };
-if (SUPPORT_URL) $("supportBtn").href = SUPPORT_URL; else $("support").hidden = true;
+document.querySelectorAll(".support").forEach(d => { if (SUPPORT_URL) d.querySelector("a").href = SUPPORT_URL; else d.hidden = true; });
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.pipe;
 let ac = null, bus = null;
 function audio() {

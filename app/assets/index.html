@@ -278,6 +278,7 @@
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
   <div class="setting"><div class="lbl">Glory be to the Father<small>sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
   <div class="setting"><div class="lbl">Intonation<small>the rising opening, on the first verse</small></div><button class="switch" id="intonSw"></button></div>
+  <div class="setting"><div class="lbl">Drone<small>a quiet held note beneath the chant, on the tone's home note</small></div><button class="switch" id="droneSw"></button></div>
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
 </div>
@@ -291,7 +292,7 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto" },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto", drone: true },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if (!["pipe", "oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
@@ -779,6 +780,7 @@ async function start(list, loop) {
   evAt = 0; schedAt = 0; playing = true; lastRow = -1;
   document.body.classList.add("playing");
   keepAwake(true);
+  if (cfg.drone) startDrone(t0 - .3);
   schedule();
   timer = setInterval(schedule, 80);
   raf = requestAnimationFrame(follow);
@@ -808,6 +810,7 @@ function schedule() {
     }
     const held = legatoOut && canHold(voice.cur, nx.midi, nx.at + nx.dur);
     if (!held) endNote(voice.cur, e.at + e.dur, { legatoOut, tail });
+    if (!nx && !looping) endDrone(e.at + e.dur + .3);              // the drone dies away with the last note
     if (voice.srcs.length > 12) voice.srcs.shift();
     schedAt++;
   }
@@ -850,6 +853,20 @@ function keepInView(cell) {
 }
 ["touchmove", "wheel"].forEach(t => window.addEventListener(t, () => userScrollAt = performance.now(), { passive: true }));
 
+// The drone (ison): the mode's home note (its final), held softly beneath the whole psalm, as chant is often
+// accompanied. Semitones from each tone's reciting note down to its final.
+const FINAL_BELOW = { "1": 7, "2": 3, "3": 8, "4": 5, "4a": 5, "5": 7, "6": 4, "7": 7, "8": 5, "per": 7 };
+async function startDrone(at) {
+  const tone = toneOf(unit)[0], m = cfg.recite - (FINAL_BELOW[tone] ?? 7), token = startToken;
+  const s = snd(), set = s.organ ? voice.set : await samplesFor("oohs");   // voices drone on a soft ooh
+  if (token !== startToken || !voice || !playing) return;                 // stopped or restarted meanwhile
+  const lvl = .3 * (s.organ ? s.gain : SOUNDS.oohs.gain) * .32;
+  const d = beginNote(set, m, at, lvl, false);
+  d.g.gain.cancelScheduledValues(0); d.g.gain.setValueAtTime(0, at); d.g.gain.setTargetAtTime(lvl, at, .8);   // fades in slowly
+  voice.drone = d;
+}
+function endDrone(at) { if (voice && voice.drone) { endNote(voice.drone, at, { tail: "final" }); voice.drone = null; } }
+
 function stop(quiet) {
   clearTimeout(contTimer); contTimer = null;
   startToken++;
@@ -865,6 +882,7 @@ function stop(quiet) {
         fade.gain.setValueAtTime(1, t); fade.gain.setTargetAtTime(0, t, .12); src.stop(t + .7); src2?.stop(t + .7);
       } catch (e) {}
     });
+    if (voice.drone) { const d = voice.drone; d.g.gain.cancelScheduledValues(t); d.g.gain.setTargetAtTime(0, t, .5); d.src.stop(t + 3); d.src2?.stop(t + 3); }
     voice = null;
   }
   clearInterval(timer); cancelAnimationFrame(raf);
@@ -1020,6 +1038,7 @@ function renderSettings() {
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
   $("commaSw").classList.toggle("on", cfg.commas);
+  $("droneSw").classList.toggle("on", cfg.drone);
   renderPipe();
 }
 function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
@@ -1043,6 +1062,7 @@ $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); 
 $("sUp").onclick = () => { cfg.speed = Math.min(SPEEDS.length - 1, cfg.speed + 1); changed(); };
 $("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
 $("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
+$("droneSw").onclick = () => { cfg.drone = !cfg.drone; changed(); };
 $("commaSw").onclick = () => { cfg.commas = !cfg.commas; changed(); };
 $("followSw").onclick = () => { cfg.follow = !cfg.follow; save(); renderSettings(); };
 $("pipeBtn").onclick = () => { if (!playing) soundNote(toneRange().start, 1.4); };

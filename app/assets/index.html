@@ -296,7 +296,7 @@ let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follo
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
-if (!["pipe", "choir", "oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
+if (!["pipe", "choir", "oohs", "aahs", "organ", "recorder", "solo_m", "solo_t", "solo_f", "solo_fo"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
 if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
 // light, dark, or follow the device
@@ -596,6 +596,12 @@ const SOUNDS = {
   aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .32, second: 0, hold: true },
   pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 25, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
   organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
+  // solo singers (VocalSet, straight tone): range = where their real notes lie for the reciting tone; they sing in
+  // whichever octave fits it (as men and women sing chant an octave apart). ison: who holds the drone beneath them.
+  solo_m:   { name: "Solo · baritone", file: "solo_male",      gain: 23, wet: .34, second: 0, hold: true, range: [50, 62] },
+  solo_t:   { name: "Solo · tenor",    file: "solo_tenor",     gain: 22, wet: .34, second: 0, hold: true, range: [50, 62], ison: "solo_m" },
+  solo_f:   { name: "Solo · soprano",  file: "solo_female",    gain: 21, wet: .34, second: 0, hold: true, range: [61, 74], ison: "solo_m" },
+  solo_fo:  { name: "Solo · mezzo",    file: "solo_female_oh", gain: 24, wet: .34, second: 0, hold: true, range: [61, 74], ison: "solo_m" },
   harp:     { name: "Harp",        file: "orchestral_harp", gain: 9, pluck: true, accomp: true },   // accompaniment only
   recorder: { name: "Recorder",    file: "recorder",     gain: 22, wet: .32, second: 0 },
 };
@@ -752,7 +758,7 @@ async function soundNote(m, len = .9) {
   try {
     const set = await samplesFor(cfg.sound), c = audio();
     bus.wet.gain.value = snd().wet;
-    const t = c.currentTime + .03, n = beginNote(set, m, t, .3 * snd().gain, false);
+    const t = c.currentTime + .03, n = beginNote(set, m + vshift(), t, .3 * snd().gain, false);
     endNote(n, t + len, { tail: "final" });
   } catch (e) { toast("Couldn't load the sound"); }
 }
@@ -761,6 +767,9 @@ let playing = false, voice = null, events = [], base = [], evAt = 0, schedAt = 0
 let lastRow = -1, userScrollAt = 0, contTimer = null, looping = false, reps = 0;
 const beat = () => 0.36 / SPEEDS[cfg.speed][1] / (practice ? PRACTICE_RATES[cfg.prate][1] : 1);
 const shift = () => cfg.recite - tenorMidi(toneOf(unit)[0]);
+// a solo singer sings in the octave that suits their voice
+const fit = (m, r) => { if (!r) return m; while (m < r[0]) m += 12; while (m > r[1]) m -= 12; return m; };
+const vshift = () => fit(cfg.recite, snd().range) - cfg.recite;
 const before = (a, b) => a.v !== b.v ? a.v < b.v : a.h !== b.h ? a.h < b.h : a.s <= b.s;   // a comes no later than b
 
 // the notes from one syllable (to another, if given), as events with times in beats
@@ -770,7 +779,8 @@ function noteList(from, to) {
   let tl = timeline(pointed, from.v, { commas: cfg.commas }).ev.filter(e => before(from, e) && (!to || before(e, to)));
   if (!tl.length) return [];
   const t0 = tl[0].t;
-  return tl.map(e => Object.assign({}, e, { t: e.t - t0, midi: midiOf(e.p, clef, e.flat) + sh }));
+  const vs = vshift();
+  return tl.map(e => Object.assign({}, e, { t: e.t - t0, midi: midiOf(e.p, clef, e.flat) + sh + vs }));
 }
 function playFrom(c) { start(noteList(c), false); }
 let startToken = 0;
@@ -875,11 +885,13 @@ function keepInView(cell) {
 // accompanied. Semitones from each tone's reciting note down to its final.
 const FINAL_BELOW = { "1": 7, "2": 3, "3": 8, "4": 5, "4a": 5, "5": 7, "6": 4, "7": 7, "8": 5, "per": 7 };
 async function startDrone(at) {
-  const tone = toneOf(unit)[0], m = cfg.recite - (FINAL_BELOW[tone] ?? 7), token = startToken;
-  const s = snd(), own = s.organ || cfg.sound === "choir";
-  const set = own ? voice.set : await samplesFor("oohs");                 // the others drone on a soft ooh
+  const tone = toneOf(unit)[0], token = startToken, s = snd();
+  // organs and real singers hold their own drone; under a soloist it's the baritone; the others drone on a soft ooh
+  const who = s.ison || (s.organ || cfg.sound === "choir" || s.range ? cfg.sound : "oohs"), ds = SOUNDS[who];
+  const set = who === cfg.sound ? voice.set : await samplesFor(who);
   if (token !== startToken || !voice || !playing) return;                 // stopped or restarted meanwhile
-  const lvl = .3 * (own ? s.gain : SOUNDS.oohs.gain) * .32;
+  const m = fit(cfg.recite - (FINAL_BELOW[tone] ?? 7), ds.range && [ds.range[0] - 7, ds.range[1] - 5]);
+  const lvl = .3 * ds.gain * .32;
   const d = beginNote(set, m, at, lvl, false);
   d.g.gain.cancelScheduledValues(0); d.g.gain.setValueAtTime(0, at); d.g.gain.setTargetAtTime(lvl, at, .8);   // fades in slowly
   voice.drone = d;

@@ -60,19 +60,29 @@
   .office.now .go { background: var(--accent); border-color: var(--accent); color: var(--card); }
   .office .go svg { width: 16px; height: 16px; fill: currentColor; margin-left: 2px; }
   .office:active { background: var(--deep); }
-  .days { padding: 4px 0; }
-  .dayrow { display: flex; align-items: stretch; border-top: 1px solid var(--rule); }
-  .dayrow:first-child { border-top: none; }
-  .dayrow .dn { width: 64px; flex: none; display: grid; place-items: center; color: var(--accent); font-size: 17px; }
-  .dayrow .dn b { font-weight: 500; }
-  .dayrow button { flex: 1; border: none; background: none; text-align: left; padding: 9px 8px; font-size: 16.5px; border-left: 1px solid var(--rule); }
-  .dayrow button small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; line-height: 1.1; }
-  .dayrow button:active { background: var(--deep); }
-  .dayrow.now { background: color-mix(in srgb, var(--accent) 8%, transparent); }
+  .today .date { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .today .date > div { flex: 1; line-height: 1.2; }
+  .today .date small { display: block; color: var(--soft); font-style: italic; font-size: 15.5px; margin-top: 2px; }
+  .daynav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--accent); font-size: 22px; line-height: 1; padding: 0 0 3px; flex: none; }
+  .daynav:active { background: var(--deep); }
+  .backtoday { display: block; margin: 2px auto 0; border: none; background: none; color: var(--accent); font-style: italic; font-size: 15px; padding: 2px 8px; }
+  .find { padding: 12px 16px 6px; }
+  .findrow { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; }
+  .findrow label { font-size: 19px; }
+  .findrow input { width: 86px; font: inherit; font-size: 19px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--faint);
+                   background: var(--paper); color: var(--ink); text-align: center; }
+  .findrow input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); }
+  .findrow .browse { margin-left: auto; border: 1px solid var(--faint); background: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: 16px; color: var(--accent); }
+  #findOut .office { border-top: 1px solid var(--rule); }
+  #findOut .hint { color: var(--soft); font-style: italic; font-size: 16px; padding: 4px 4px 10px; border-top: 1px solid var(--rule); padding-top: 10px; }
+  .about summary { cursor: pointer; list-style: none; color: var(--accent); font-style: normal; letter-spacing: .1em; font-size: 13px; text-transform: uppercase; }
+  .about summary::-webkit-details-marker { display: none; }
+  .about[open] summary { margin-bottom: 8px; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; padding: 12px; }
   .grid button { height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--paper); font-size: 17px; }
   .grid button:active { background: var(--accent); color: var(--card); }
-  .about { color: var(--soft); font-size: 15px; font-style: italic; text-align: center; padding: 18px 10px 8px; line-height: 1.5; }
+  .about { color: var(--soft); font-size: 15px; font-style: italic; text-align: center; padding: 26px 10px 8px; line-height: 1.5; }
+  #allSheet .grid { padding: 4px 0 8px; }
 
   /* ---------- psalm ---------- */
   body:not(.psalm) #psalmView, body:not(.psalm) #player, body.psalm #homeView { display: none; }
@@ -241,17 +251,19 @@
     </div>
   </div>
   <div class="wrap">
-    <h2>Today</h2>
+    <h2 id="dayHead">Today</h2>
     <div class="card today" id="today"></div>
-    <h2>The Psalter by days</h2>
-    <div class="card days" id="days"></div>
-    <h2>Every psalm</h2>
-    <div class="card grid" id="grid"></div>
-    <div class="about">The psalms in English are Coverdale’s, as in the Book of Common Prayer (1662); in Latin, the Vulgate
+    <h2>Find a psalm</h2>
+    <div class="card find">
+      <div class="findrow"><label for="psNum">Psalm</label><input id="psNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="1–150" autocomplete="off">
+        <button class="browse" id="browseBtn">Browse all</button></div>
+      <div id="findOut"></div>
+    </div>
+    <details class="about"><summary>About Sarum Schola</summary><div>The psalms in English are Coverdale’s, as in the Book of Common Prayer (1662); in Latin, the Vulgate
       (the Gallican psalter of the Roman Breviary), accented as in Divinum Officium (MIT licence). Either way the psalter is read through once a month.
       Tap a verse to begin singing there; the note being sung lights up as it goes.<br>
       Tone formulas from jgabc (public domain); syllable stresses from the CMU Pronouncing Dictionary;
-      pipe organ sampled by Lars Palo (CC BY-SA 2.5); voices from VocalSet (CC BY 4.0); organ and harp from the Fluid R3 soundfont by Frank Wen (CC BY 3.0).</div>
+      pipe organ sampled by Lars Palo (CC BY-SA 2.5); voices from VocalSet (CC BY 4.0); organ and harp from the Fluid R3 soundfont by Frank Wen (CC BY 3.0).</div></details>
   </div>
 </div>
 
@@ -306,6 +318,7 @@
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
 </div>
+<div class="sheet" id="allSheet"><div class="grab"></div><h3>The Psalms</h3><div class="grid" id="grid"></div></div>
 <div class="sheet" id="secSheet"><div class="grab"></div><h3>Psalm 119</h3><div class="sections" id="secList"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -361,33 +374,50 @@ const psList = us => {
   return ps.map(p => p === 119 && parts.length < 22 ? `119:${firstVerse(parts[0])}–${lastVerse(parts[parts.length - 1])}` : p).join(", ");
 };
 const PLAY_SVG = `<svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>`;
+let homeDay = 0;                                   // days from today shown in the first card (‹ › step through the month)
+const firstLine = u => { const t = (cfg.lang === "la" ? VULGATE.units[u].v[0][1] : U[u].v[0][1]).replace(/['|]/g, "").replace(/[,;:.!?]+$/, "");
+  return t.length > 44 ? t.slice(0, 42).replace(/\s+\S*$/, "") + "…" : t; };
+const psRow = (u, label) => `<button class="office" data-ps="${U[u].ps}"${U[u].ps === 119 && label ? ` data-unit="${u}"` : ""}><div class="nm">${label || "Psalm " + U[u].ps}<small>${firstLine(u)}</small></div><div class="go">${PLAY_SVG}</div></button>`;
+function renderToday() {
+  const now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + homeDay);
+  const t = todayOffice(homeDay ? d : now);
+  const date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
+  $("dayHead").textContent = ["Yesterday", "Today", "Tomorrow"][homeDay + 1] || d.toLocaleDateString(undefined, { weekday: "long" });
+  $("today").innerHTML = `<div class="date"><button class="daynav" data-step="-1" aria-label="Day before">‹</button><div>${date}<small>Day ${t.day} of the month’s psalter</small></div><button class="daynav" data-step="1" aria-label="Day after">›</button></div>` +
+    (homeDay ? `<button class="backtoday" data-step="0">back to today</button>` : "") +
+    ["M", "E"].map(o => {
+      const k = officeIndex(t.day, o);
+      return `<button class="office ${!homeDay && o === t.office ? "now" : ""}" data-office="${k}"><div class="nm">${OFFICE[o]}<small>Psalms ${psList(PSALTER.days[k][2])}</small></div><div class="go">${PLAY_SVG}</div></button>`;
+    }).join("");
+}
+function renderFind() {
+  const v = $("psNum").value.trim(), n = +v;
+  if (v && n >= 1 && n <= 150) { $("findOut").innerHTML = psRow(U.findIndex(u => u.ps === n)); return; }
+  const last = cfg.last && U[cfg.last.unit] ? cfg.last.unit : null;
+  $("findOut").innerHTML = v ? `<div class="hint">There are 150 psalms: type 1 to 150.</div>`
+    : last != null ? psRow(last, `Last sung · ${unitTitle(last)}`) : `<div class="hint">Type a psalm’s number, or browse them all.</div>`;
+}
 function renderHome() {
-  const now = new Date(), t = todayOffice(now);
-  const date = now.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
-  $("today").innerHTML = `<div class="date">${date} · <i>Day ${t.day}</i></div>` + ["M", "E"].map(o => {
-    const k = officeIndex(t.day, o);
-    return `<button class="office ${o === t.office ? "now" : ""}" data-office="${k}"><div class="nm">${OFFICE[o]}<small>Psalms ${psList(PSALTER.days[k][2])}</small></div><div class="go">${PLAY_SVG}</div></button>`;
-  }).join("");
-  let h = "";
-  for (let d = 1; d <= 30; d++) {
-    h += `<div class="dayrow ${d === t.day ? "now" : ""}"><div class="dn"><b>${d}</b></div>` + ["M", "E"].map(o => {
-      const k = officeIndex(d, o);
-      return `<button data-office="${k}"><small>${o === "M" ? "Morning" : "Evening"}</small>${psList(PSALTER.days[k][2])}</button>`;
-    }).join("") + `</div>`;
-  }
-  $("days").innerHTML = h;
+  renderToday(); renderFind();
   let g = "";
   for (let p = 1; p <= 150; p++) g += `<button data-ps="${p}">${p}</button>`;
   $("grid").innerHTML = g;
 }
+$("psNum").addEventListener("input", () => { $("psNum").value = $("psNum").value.replace(/\D/g, ""); renderFind(); });
+$("psNum").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("findOut").querySelector("[data-ps]"); if (b) { $("psNum").blur(); b.click(); } } });
+$("browseBtn").onclick = () => openSheet("allSheet");
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-office]");
   if (o) { const k = +o.dataset.office; openUnit(PSALTER.days[k][2][0], { office: k }); return; }
+  const st = e.target.closest("[data-step]");
+  if (st) { homeDay = +st.dataset.step && homeDay + +st.dataset.step; renderToday(); return; }
+  const lu = e.target.closest("[data-unit][data-ps]");
+  if (lu) { closeSheets(); openUnit(+lu.dataset.unit, {}); return; }
   const p = e.target.closest("[data-ps]");
   if (p) {
     const ps = +p.dataset.ps;
     if (ps === 119) { showSections(); return; }
-    openUnit(U.findIndex(u => u.ps === ps), {});
+    closeSheets(); openUnit(U.findIndex(u => u.ps === ps), {});
   }
   const s = e.target.closest("[data-unit]");
   if (s) { closeSheets(); openUnit(+s.dataset.unit, {}); }
@@ -487,7 +517,7 @@ function drawDesign() {
 }
 drawDesign();
 
-function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; window.scrollTo(0, 0); }
+function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; renderFind(); window.scrollTo(0, 0); }
 
 const svgUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
 const S = 5;                                  // half the gap between staff lines, in px
@@ -1230,7 +1260,7 @@ function renderLang() {
   $("langChips").innerHTML = h; $("langHome").innerHTML = h;
 }
 const setLang = e => { const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === cfg.lang) return;
-  cfg.lang = b.dataset.lang; if (unit >= 0) changed(true); else { save(); renderSettings(); } };
+  cfg.lang = b.dataset.lang; if (unit >= 0) changed(true); else { save(); renderSettings(); } renderFind(); };
 $("headChips").onclick = e => { const b = e.target.closest("[data-head]"); if (b) { cfg.head = b.dataset.head; save(); drawDesign(); renderSettings(); } };
 $("logoChips").onclick = e => { const b = e.target.closest("[data-logo]"); if (b) { cfg.logo = b.dataset.logo; save(); drawDesign(); renderSettings(); } };
 $("langChips").onclick = setLang; $("langHome").onclick = setLang;

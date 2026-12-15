@@ -111,12 +111,21 @@ function point(half, str, withIntonation) {
     let A = pos;
     while (A >= lo && !syl[A].stress) A--;
     const fixed = tail.filter(t => !t.open).length;
-    if (A < lo) A = Math.min(pos, Math.max(lo, pos - fixed));
-    if (!tail.some(t => t.open)) A = Math.max(A, pos - fixed);   // nothing after the accent can stretch: it sits a fixed distance from the end
+    if (A < lo) {
+      // no stress clear of the intonation: rather than accent a weak word, take a stressed syllable from the
+      // intonation (it is shortened); only with none at all does the accent sit a fixed distance from the end
+      let B = A; while (B >= 0 && !syl[B].stress) B--;
+      A = B >= 0 && B >= pos - fixed - 3 ? B : Math.min(pos, Math.max(lo, pos - fixed));
+    }
+    // nothing after the accent can stretch: it sits a fixed distance from the end, except for a word stressed
+    // one syllable further back (WA-ter-side, RIGHT-eous-ness), whose extra syllable takes an added note
+    const dactyl = A === pos - fixed - 1 && fixed > 0;
+    if (!tail.some(t => t.open) && !dactyl) A = Math.max(A, pos - fixed);
     assign(A, acc, "accent");
     const avail = pos - A;                      // syllables after the accent
     if (avail >= fixed) {
       let k = A + 1, extra = avail - fixed;
+      if (extra && !tail.some(t => t.open)) { for (; extra > 0; extra--, k++) assign(k, { ...tail[0], mora: 0 }, "after"); }   // the added note
       tail.forEach(tok => {
         if (tok.open) { for (; extra > 0; extra--, k++) assign(k, tok, "after"); extra = 0; }
         else assign(k++, tok, "after");

@@ -66,23 +66,42 @@
   .daynav { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--rule); background: none; color: var(--accent); font-size: 22px; line-height: 1; padding: 0 0 3px; flex: none; }
   .daynav:active { background: var(--deep); }
   .backtoday { display: block; margin: 2px auto 0; border: none; background: none; color: var(--accent); font-style: italic; font-size: 15px; padding: 2px 8px; }
-  .find { padding: 12px 16px 6px; }
-  .findrow { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; }
-  .findrow label { font-size: 19px; }
-  .findrow input { width: 86px; font: inherit; font-size: 19px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--faint);
-                   background: var(--paper); color: var(--ink); text-align: center; }
-  .findrow input:focus { outline: 2px solid color-mix(in srgb, var(--accent) 50%, transparent); }
-  .findrow .browse { margin-left: auto; border: 1px solid var(--faint); background: var(--paper); border-radius: 999px; padding: 6px 14px; font-size: 16px; color: var(--accent); }
+  .find { padding: 10px 0 6px; overflow: hidden; }
+  .find #findOut { padding: 0 16px; }
+  /* the psalm dial: a ribbon of numbers over a ruler; the one under the marker is chosen */
+  .dialwrap { position: relative; padding: 6px 0 4px; }
+  .dialwrap::before { content: ""; position: absolute; left: 50%; top: 0; width: 0; height: 0; transform: translateX(-50%);
+                      border: 7px solid transparent; border-top-color: var(--glass-g); z-index: 1; }
+  .dial { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px calc(50% - 28px) 4px;
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  .dial::-webkit-scrollbar { display: none; }
+  .dial .dn { flex: none; width: 56px; height: 70px; scroll-snap-align: center; border: none; padding: 8px 0 0; display: flex; justify-content: center; align-items: flex-start;
+              font-family: "Cinzel Decorative", "EB Garamond", serif; font-size: 22px; color: var(--ink);
+              background: linear-gradient(var(--faint), var(--faint)) 50% 100% / 1px 11px no-repeat,
+                          linear-gradient(var(--rule), var(--rule)) 0 100% / 1px 5px no-repeat, linear-gradient(var(--rule), var(--rule)) 50% 100% / 100% 1px no-repeat; }
+  .dial .dn span { display: inline-block; transform-origin: 50% 60%; transition: color .15s; will-change: transform, opacity; }
+  .dial .dn.on span { color: var(--glass-g); }
+  /* the calendar */
+  .datebtn { flex: 1; border: none; background: none; text-align: center; font-size: 20px; padding: 2px 0; line-height: 1.2; }
+  .datebtn small { display: block; color: var(--soft); font-style: italic; font-size: 15.5px; margin-top: 2px; }
+  .calbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--faint); background: none; display: grid; place-items: center; flex: none; padding: 0; }
+  .calbtn svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .calhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 4px 6px; }
+  .calhead h3 { margin: 0; flex: 1; }
+  .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+  .cal .wd { font-size: 13px; letter-spacing: .1em; color: var(--accent); text-transform: uppercase; padding: 4px 0; }
+  .cal button { aspect-ratio: 1; max-height: 50px; justify-self: center; width: 100%; max-width: 50px; border-radius: 50%; border: 1px solid transparent;
+                background: none; font-size: 18px; color: var(--ink); padding: 0; }
+  .cal button.today { border-color: var(--accent); }
+  .cal button.sel { background: var(--accent); color: var(--card); }
+  .cal button:active { background: var(--deep); }
+  .calnote { color: var(--soft); font-style: italic; font-size: 14.5px; text-align: center; margin: 12px 10px 4px; }
   #findOut .office { border-top: 1px solid var(--rule); }
   #findOut .hint { color: var(--soft); font-style: italic; font-size: 16px; padding: 4px 4px 10px; border-top: 1px solid var(--rule); padding-top: 10px; }
   .about summary { cursor: pointer; list-style: none; color: var(--accent); font-style: normal; letter-spacing: .1em; font-size: 13px; text-transform: uppercase; }
   .about summary::-webkit-details-marker { display: none; }
   .about[open] summary { margin-bottom: 8px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 6px; padding: 12px; }
-  .grid button { height: 44px; border-radius: 10px; border: 1px solid var(--rule); background: var(--paper); font-size: 17px; }
-  .grid button:active { background: var(--accent); color: var(--card); }
   .about { color: var(--soft); font-size: 15px; font-style: italic; text-align: center; padding: 26px 10px 8px; line-height: 1.5; }
-  #allSheet .grid { padding: 4px 0 8px; }
 
   /* ---------- psalm ---------- */
   body:not(.psalm) #psalmView, body:not(.psalm) #player, body.psalm #homeView { display: none; }
@@ -255,8 +274,7 @@
     <div class="card today" id="today"></div>
     <h2>Find a psalm</h2>
     <div class="card find">
-      <div class="findrow"><label for="psNum">Psalm</label><input id="psNum" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="1–150" autocomplete="off">
-        <button class="browse" id="browseBtn">Browse all</button></div>
+      <div class="dialwrap"><div class="dial" id="dial" aria-label="Psalm number: swipe to choose"></div></div>
       <div id="findOut"></div>
     </div>
     <details class="about"><summary>About Sarum Schola</summary><div>The psalms in English are Coverdale’s, as in the Book of Common Prayer (1662); in Latin, the Vulgate
@@ -318,7 +336,11 @@
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
 </div>
-<div class="sheet" id="allSheet"><div class="grab"></div><h3>The Psalms</h3><div class="grid" id="grid"></div></div>
+<div class="sheet" id="calSheet"><div class="grab"></div>
+  <div class="calhead"><button class="daynav" data-cal="-1" aria-label="Previous month">‹</button><h3 id="calTitle"></h3><button class="daynav" data-cal="1" aria-label="Next month">›</button></div>
+  <div class="cal" id="cal"></div>
+  <p class="calnote">The psalter is read through once a month: each date has its own day’s psalms (the 31st repeats the 30th).</p>
+</div>
 <div class="sheet" id="secSheet"><div class="grab"></div><h3>Psalm 119</h3><div class="sections" id="secList"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -383,32 +405,63 @@ function renderToday() {
   const t = todayOffice(homeDay ? d : now);
   const date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   $("dayHead").textContent = ["Yesterday", "Today", "Tomorrow"][homeDay + 1] || d.toLocaleDateString(undefined, { weekday: "long" });
-  $("today").innerHTML = `<div class="date"><button class="daynav" data-step="-1" aria-label="Day before">‹</button><div>${date}<small>Day ${t.day} of the month’s psalter</small></div><button class="daynav" data-step="1" aria-label="Day after">›</button></div>` +
+  $("today").innerHTML = `<div class="date"><span class="calbtn" style="visibility:hidden"></span><button class="datebtn" data-calopen>${date}<small>Day ${t.day} of the month’s psalter</small></button>` +
+    `<button class="calbtn" data-calopen aria-label="Choose a day"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none" style="fill:var(--accent)"/></svg></button></div>` +
     (homeDay ? `<button class="backtoday" data-step="0">back to today</button>` : "") +
     ["M", "E"].map(o => {
       const k = officeIndex(t.day, o);
       return `<button class="office ${!homeDay && o === t.office ? "now" : ""}" data-office="${k}"><div class="nm">${OFFICE[o]}<small>Psalms ${psList(PSALTER.days[k][2])}</small></div><div class="go">${PLAY_SVG}</div></button>`;
     }).join("");
 }
+const DIAL_W = 56;
+let dialN = cfg.last && U[cfg.last.unit] ? U[cfg.last.unit].ps : 1;
 function renderFind() {
-  const v = $("psNum").value.trim(), n = +v;
-  if (v && n >= 1 && n <= 150) { $("findOut").innerHTML = psRow(U.findIndex(u => u.ps === n)); return; }
-  const last = cfg.last && U[cfg.last.unit] ? cfg.last.unit : null;
-  $("findOut").innerHTML = v ? `<div class="hint">There are 150 psalms: type 1 to 150.</div>`
-    : last != null ? psRow(last, `Last sung · ${unitTitle(last)}`) : `<div class="hint">Type a psalm’s number, or browse them all.</div>`;
+  const u = U.findIndex(x => x.ps === dialN), last = cfg.last && U[cfg.last.unit] && U[cfg.last.unit].ps === dialN;
+  $("findOut").innerHTML = psRow(cfg.last && last ? cfg.last.unit : u, last ? `Psalm ${dialN} · last sung` : null);
 }
+function dialStyle() {
+  const d = $("dial"), x = d.scrollLeft / DIAL_W;
+  [...d.children].forEach((b, i) => { const k = Math.min(Math.abs(i - x), 4);
+    const sp = b.firstChild; sp.style.transform = `scale(${(1.55 - k * .2).toFixed(3)})`; sp.style.opacity = (1 - k * .21).toFixed(2); b.classList.toggle("on", k < .5); });
+  const n = Math.max(1, Math.min(150, Math.round(x) + 1));
+  if (n !== dialN) { dialN = n; renderFind(); }
+}
+function dialTo(n, smooth) { const d = $("dial"); d.scrollTo({ left: (n - 1) * DIAL_W, behavior: smooth ? "smooth" : "auto" }); if (!smooth) dialStyle(); }
+{ const d = $("dial");
+  d.innerHTML = Array.from({ length: 150 }, (_, i) => `<button class="dn" data-n="${i + 1}" aria-label="Psalm ${i + 1}"><span>${i + 1}</span></button>`).join("");
+  let raf = 0; d.addEventListener("scroll", () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; dialStyle(); }); });
+  d.addEventListener("click", e => { const b = e.target.closest("[data-n]"); if (b) dialTo(+b.dataset.n, true); });
+  d.addEventListener("wheel", e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { d.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+}
+// the calendar: a month at a time; choosing a date shows that day's psalms on the home page
+let calMonth = null;
+function renderCal() {
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const sel = new Date(today.getFullYear(), today.getMonth(), today.getDate() + homeDay);
+  const y = calMonth.getFullYear(), m = calMonth.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  $("calTitle").textContent = calMonth.toLocaleDateString(undefined, { month: "long", year: "numeric" });
+  const wd = Array.from({ length: 7 }, (_, i) => new Date(2023, 0, 1 + i).toLocaleDateString(undefined, { weekday: "narrow" }));
+  let h = wd.map(w => `<div class="wd">${w}</div>`).join("") + "<div></div>".repeat(first);
+  for (let d = 1; d <= days; d++) {
+    const dt = new Date(y, m, d), off = Math.round((dt - today) / 864e5);
+    h += `<button data-day="${off}" class="${off === 0 ? "today" : ""} ${dt.getTime() === sel.getTime() ? "sel" : ""}">${d}</button>`;
+  }
+  $("cal").innerHTML = h;
+}
+function openCal() { const now = new Date();
+  const sel = new Date(now.getFullYear(), now.getMonth(), now.getDate() + homeDay); calMonth = new Date(sel.getFullYear(), sel.getMonth(), 1);
+  renderCal(); openSheet("calSheet"); }
+$("calSheet").addEventListener("click", e => {
+  const c = e.target.closest("[data-cal]"); if (c) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +c.dataset.cal, 1); renderCal(); return; }
+  const d = e.target.closest("[data-day]"); if (d) { homeDay = +d.dataset.day; renderToday(); renderCal(); setTimeout(closeSheets, 160); }
+});
 function renderHome() {
-  renderToday(); renderFind();
-  let g = "";
-  for (let p = 1; p <= 150; p++) g += `<button data-ps="${p}">${p}</button>`;
-  $("grid").innerHTML = g;
+  renderToday(); renderFind(); requestAnimationFrame(() => dialTo(dialN));
 }
-$("psNum").addEventListener("input", () => { $("psNum").value = $("psNum").value.replace(/\D/g, ""); renderFind(); });
-$("psNum").addEventListener("keydown", e => { if (e.key === "Enter") { const b = $("findOut").querySelector("[data-ps]"); if (b) { $("psNum").blur(); b.click(); } } });
-$("browseBtn").onclick = () => openSheet("allSheet");
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-office]");
   if (o) { const k = +o.dataset.office; openUnit(PSALTER.days[k][2][0], { office: k }); return; }
+  if (e.target.closest("[data-calopen]")) { openCal(); return; }
   const st = e.target.closest("[data-step]");
   if (st) { homeDay = +st.dataset.step && homeDay + +st.dataset.step; renderToday(); return; }
   const lu = e.target.closest("[data-unit][data-ps]");
@@ -517,7 +570,8 @@ function drawDesign() {
 }
 drawDesign();
 
-function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; renderFind(); window.scrollTo(0, 0); }
+function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; if (cfg.last && U[cfg.last.unit]) dialN = U[cfg.last.unit].ps;
+  renderFind(); requestAnimationFrame(() => dialTo(dialN)); window.scrollTo(0, 0); }
 
 const svgUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
 const S = 5;                                  // half the gap between staff lines, in px

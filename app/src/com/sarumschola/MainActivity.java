@@ -72,6 +72,13 @@ public class MainActivity extends Activity {
         web.loadUrl("file:///android_asset/index.html");
     }
 
+    // Back in the app (perhaps the next morning): bring the home page up to today
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.refreshToday && refreshToday()", null);
+    }
+
     // Stop singing when the app goes to the background
     @Override
     protected void onPause() {

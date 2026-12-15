@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en" class="home">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -26,7 +26,8 @@
           --bar: rgba(27,22,19,.95); --panel: rgba(36,30,25,.97);
           --glass-r: #d0384d; --glass-b: #4a72c4; --glass-g: #e8b947; --glass-v: #8a5fb3; --lead: #0d0a08; color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  html { scroll-padding-top: 146px; }
+  html { scroll-padding-top: 146px; touch-action: manipulation; }   /* no double-tap zoom on the buttons */
+  html.home { overscroll-behavior: none; }                        /* the home page fits the screen: no bounce */
   body { margin: 0; color: var(--ink); line-height: 1.4;
          background: linear-gradient(180deg, var(--paper) 0%, var(--deep) 100%) fixed;
          font-family: "EB Garamond", "Noto Serif", Georgia, serif; font-size: 18px;
@@ -152,10 +153,10 @@
   .hdart svg { width: 100%; height: 100%; display: block; }
   .masthead { display: flex; flex-direction: column; justify-content: center; padding-bottom: 10px; }
   /* steps of compactness, added one at a time by fitHome() until the home page fits the screen */
-  body.fit1 .masthead h1 { font-size: 38px; } body.fit1 .masthead .langchips { margin-top: 6px; }
-  body.fit2 .masthead h1 { font-size: 33px; } body.fit2 .masthead p { font-size: 16px; } body.fit2 #homeView h2 { margin: 10px 4px 6px; } body.fit2 .office { padding: 9px 4px; }
+  body.fit1 .masthead h1 { font-size: min(38px, calc((100vw - 116px) / 8.7)); } body.fit1 .masthead .langchips { margin-top: 6px; }
+  body.fit2 .masthead h1 { font-size: min(33px, calc((100vw - 116px) / 8.7)); } body.fit2 .masthead p { font-size: 16px; } body.fit2 #homeView h2 { margin: 10px 4px 6px; } body.fit2 .office { padding: 9px 4px; }
   body.fit2 #homeView .masthead { min-height: calc(140px + env(safe-area-inset-top)); }
-  body.fit3 .masthead p { display: none; } body.fit3 .masthead h1 { font-size: 30px; } body.fit3 #homeView h2 { margin: 8px 4px 5px; }
+  body.fit3 .masthead p { display: none; } body.fit3 .masthead h1 { font-size: min(30px, calc((100vw - 116px) / 8.7)); } body.fit3 #homeView h2 { margin: 8px 4px 5px; }
   body.fit3 #homeView .masthead { min-height: calc(110px + env(safe-area-inset-top)); } body.fit3 .today { padding-top: 8px; } body.fit3 .dial .dn { height: 54px; }
   body.fit4 #homeView .masthead { min-height: 0; padding-top: calc(10px + env(safe-area-inset-top)); } body.fit4 .hdart { display: none; } body.fit4 .office { padding: 7px 4px; }
   .hdtext { position: relative; }
@@ -291,7 +292,7 @@
   /* ---------- sheets ---------- */
   .scrim { position: fixed; inset: 0; background: rgba(43,34,28,.32); z-index: 9; display: none; }
   .sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; background: var(--card); border-radius: 18px 18px 0 0;
-           max-height: 82vh; overflow-y: auto; padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 30px rgba(0,0,0,.15);
+           max-height: 82vh; max-height: 82dvh; overflow-y: auto; padding: 8px 18px calc(18px + env(safe-area-inset-bottom)); box-shadow: 0 -6px 30px rgba(0,0,0,.15);
            transform: translateY(105%); transition: transform .22s ease; max-width: 640px; margin: 0 auto; }
   body.sheet-open .scrim { display: block; }
   .sheet.open { transform: none; }
@@ -449,7 +450,7 @@ const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.
 // Where "Support this app" goes. Leave empty to hide the button.
 const SUPPORT_URL = "https://paypal.me/connormeaton";
 let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, pecho: false, commas: true, theme: "dark", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
-                        JSON.parse(localStorage.getItem(KEY) || "{}"));
+                        (() => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })());
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
 if (cfg.sound === "solo_m") cfg.sound = "solo_t";                                        // the baritone is no longer offered
@@ -457,7 +458,7 @@ if (!["pipe", "organ", "solo_t"].includes(cfg.sound)) cfg.sound = "pipe";   // s
 if (!["en", "la"].includes(cfg.lang)) cfg.lang = "en";
 if (!cfg.look2) { cfg.look2 = true; cfg.theme = "dark"; cfg.logo = "r1"; cfg.head = "stone"; save(); }   // the chosen look: dark, rose R1, stone tracery
 const LANGS = [["en", "English · 1662"], ["la", "Latin · Vulgate"]];
-if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
+if (!cfg.organDefault) { cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
 // light, dark, or follow the device
 var staffReady = false;                            // the staff pictures are drawn once their code below has loaded
@@ -510,8 +511,17 @@ function renderToday() {
     `<button class="calbtn" data-calopen aria-label="Choose a day"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none" style="fill:var(--accent)"/></svg></button></div>` +
     ["M", "E"].map(o => {
       const k = officeIndex(t.day, o);
-      return `<button class="office ${!homeDay && o === t.office ? "now" : ""}" data-office="${k}"><div class="nm">${OFFICE[o]}<small>Psalms ${psList(PSALTER.days[k][2])}</small></div><div class="go">${PLAY_SVG}</div></button>`;
+      return `<button class="office ${!homeDay && o === t.office ? "now" : ""}" data-office="${k}"><div class="nm">${OFFICE[o]}<small>${new Set(PSALTER.days[k][2].map(u => U[u].ps)).size > 1 ? "Psalms" : "Psalm"} ${psList(PSALTER.days[k][2])}</small></div><div class="go">${PLAY_SVG}</div></button>`;
     }).join("");
+  homeDate = now.toDateString();
+  requestAnimationFrame(fitHome);                       // a longer list of psalms may need the page tightened
+}
+// back on the home page (or back in the app) on a new day, or after 15:00: show the right day and office
+let homeDate = "";
+function refreshToday() {
+  if (unit >= 0) return;
+  if (new Date().toDateString() !== homeDate) homeDay = 0;
+  renderToday();
 }
 const DIAL_W = 56;
 let dialN = cfg.last && U[cfg.last.unit] ? U[cfg.last.unit].ps : 1;
@@ -602,7 +612,7 @@ function openUnit(u, context) {
   stop();
   unit = u; ctx = context;
   cfg.last = { unit: u, office: context.office }; save();
-  document.body.classList.add("psalm");
+  document.body.classList.add("psalm"); document.documentElement.classList.remove("home");
   render();
   window.scrollTo(0, 0);
 }
@@ -682,8 +692,8 @@ function drawDesign() {
 }
 drawDesign();
 
-function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; if (cfg.last && U[cfg.last.unit]) dialN = U[cfg.last.unit].ps;
-  renderFind(); requestAnimationFrame(() => { dialTo(dialN); fitHome(); }); window.scrollTo(0, 0); }
+function goHome() { if (practice) setPractice(false); stop(); document.body.classList.remove("psalm"); document.documentElement.classList.add("home"); unit = -1; if (cfg.last && U[cfg.last.unit]) dialN = U[cfg.last.unit].ps;
+  refreshToday(); renderFind(); requestAnimationFrame(() => { dialTo(dialN); fitHome(); }); window.scrollTo(0, 0); }
 
 const svgUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
 const S = 5;                                  // half the gap between staff lines, in px
@@ -827,8 +837,16 @@ function render() {
     (next != null ? `<button class="main" data-go="${next}">${unitTitle(next)} ›</button>` : `<button data-home="1">Back to the psalter</button>`);
   cursor = { v: 0, h: 0, s: 0 };
   renderPipe();
-  if (practice) { sel = null; pending = false; selectVerse(0, "verse"); }
+  // practising: a re-draw of the same psalm (tone, Gloria, intonation…) keeps the passage, if it still exists
+  const key = unit + cfg.lang, old = renderedAs === key ? sel : null; renderedAs = key;
+  if (practice) {
+    sel = null; pending = false;
+    const ok = p => p.v < pointed.length && (showVerses(p.v + 1), !!cells[p.v][p.h][p.s]);
+    if (old && ok(old.a) && ok(old.b)) { sel = old; cursor = { ...old.a }; paintSel(); renderPractice(); }
+    else selectVerse(0, "verse");
+  }
 }
+let renderedAs = "";
 $("endnav").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.home) goHome(); else openUnit(+b.dataset.go, ctx);
@@ -916,10 +934,26 @@ document.querySelectorAll(".support").forEach(d => { if (SUPPORT_URL) d.querySel
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.pipe;
 let ac = null, bus = null;
 function audio() {
+  session("playback");                                  // iPhone: sound even with the silent switch on (iOS 17+)
+  unmuteIOS();
   if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  if (ac.state === "suspended") ac.resume();
+  if (ac.state !== "running") ac.resume().catch(() => {});   // also "interrupted" (iPhone, after a call or the lock screen)
   if (!bus) bus = makeBus(ac);
   return ac;
+}
+// Older iPhones (before iOS 17) mute Web Audio with the silent switch unless a media element is playing too:
+// a short silent clip, looped quietly, puts the page in the "playback" category.
+let unmuteEl = null;
+function unmuteIOS() {
+  if (navigator.audioSession || !/iP(hone|ad|od)/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent))) return;
+  if (!unmuteEl) {
+    const n = 4410, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => [...t].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)));
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    unmuteEl = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+    unmuteEl.loop = true; unmuteEl.setAttribute("playsinline", "");
+  }
+  if (unmuteEl.paused) unmuteEl.play().catch(() => {});
 }
 function session(type) { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch (e) {} }
 // dry + reverb → gentle compressor → speaker
@@ -1063,6 +1097,7 @@ function endNote(n, end, { legatoOut = false, tail = null } = {}) {
 const canHold = (n, m) => n && n.m === m;
 // one note on its own: the pitch pipe, and the preview when the pitch changes
 async function soundNote(m, len = .9) {
+  audio();                                               // inside the tap, before any waiting: iPhone only starts sound from a tap
   try {
     const set = await samplesFor(cfg.sound), c = audio();
     bus.wet.gain.value = snd().wet;
@@ -1096,13 +1131,13 @@ async function start(list, loop) {
   stop(true);
   if (!list.length) return;
   const token = ++startToken;
-  audio(); session("playback");
+  audio(); keepAwake(true);                               // both inside the tap (iPhone needs that)
   document.body.classList.add("loading");
   let set;
   const wantHarp = !practice && (cfg.accomp === "harp" || cfg.accomp === "both");   // practising: no harp (the setting is kept)
   let harp = null;
   try { [set, harp] = await Promise.all([samplesFor(cfg.sound), wantHarp ? samplesFor("harp") : null]); }
-  catch (e) { document.body.classList.remove("loading"); toast("Couldn't load the sound"); return; }
+  catch (e) { document.body.classList.remove("loading"); keepAwake(false); toast("Couldn't load the sound"); return; }
   document.body.classList.remove("loading");
   if (token !== startToken) return;                          // stopped (or restarted) while loading
   const c0 = ac, t0 = c0.currentTime + 0.12;
@@ -1113,7 +1148,6 @@ async function start(list, loop) {
   voice = { set, gain: snd().gain, srcs: [], cur: null };
   evAt = 0; schedAt = 0; playing = true; lastRow = -1;
   document.body.classList.add("playing");
-  keepAwake(true);
   if (cfg.accomp === "drone" || cfg.accomp === "both") startDrone(Math.max(c0.currentTime + .02, t0 - .3));
   voice.harp = harp;
   schedule();
@@ -1261,7 +1295,7 @@ function stop(quiet) {
   if (lastCell) { lastCell.classList.remove("on"); lastCell = null; }
   playing = false; looping = false;
   document.body.classList.remove("playing", "yourturn");
-  keepAwake(false);
+  if (!quiet) { keepAwake(false); if (unmuteEl) unmuteEl.pause(); }   // nothing left "playing" on the lock screen
   showReps();
 }
 function finished() {
@@ -1307,7 +1341,7 @@ function selectVerse(v, part) {
   if (part === "med") sel = { a: { v, h: 0, s: Math.max(0, cad("med") - 2) }, b: { v, h: 0, s: P.med.length - 1 } };
   else if (part === "end") sel = { a: { v, h: 1, s: Math.max(0, cad("term") - 2) }, b: { v, h: 1, s: P.term.length - 1 } };
   else sel = { a: { v, h: 0, s: 0 }, b: { v, h: 1, s: P.term.length - 1 } };
-  sel.part = part; pending = false;
+  sel.part = part; pending = false; cursor = { ...sel.a };
   paintSel(); renderPractice();
   const el = cells[v][sel.a.h][sel.a.s], last = cells[v][sel.b.h][sel.b.s];
   if (el && last) { const r = el.getBoundingClientRect(), z = last.getBoundingClientRect();
@@ -1366,10 +1400,15 @@ function playPart() {
   pending = false; renderPractice();
   start(noteList(sel.a, sel.b), cfg.ploop);
 }
+let wantAwake = false, askingWake = false;
 function keepAwake(on) {
   try { if (window.Android && Android.keepAwake) Android.keepAwake(on); } catch (e) {}
   try {
-    if (on && navigator.wakeLock && !window._wl) navigator.wakeLock.request("screen").then(l => window._wl = l).catch(() => {});
+    wantAwake = on;
+    if (on && navigator.wakeLock && !window._wl && !askingWake) {
+      askingWake = true;
+      navigator.wakeLock.request("screen").then(l => { askingWake = false; if (wantAwake) window._wl = l; else l.release(); }).catch(() => { askingWake = false; });
+    }
     if (!on && window._wl) { window._wl.release(); window._wl = null; }
   } catch (e) {}
 }
@@ -1392,9 +1431,9 @@ function showTones() {
 $("toneList").addEventListener("click", e => {
   const b = e.target.closest(".chip"); if (!b) return;
   cfg.tones[unit] = [b.dataset.t, b.dataset.e]; save();
-  const was = playing, at = cursor;
+  const was = playing || document.body.classList.contains("loading"), at = cursor;
   stop(); render(); closeSheets();
-  if (was) playFrom({ v: at.v, h: 0, s: 0 });
+  if (was) { if (practice) playPart(); else playFrom({ v: at.v, h: 0, s: 0 }); }
 });
 // voices: where each part usually recites (most of the verse sits here)
 const VOICES = [["Bass", 50], ["Baritone", 53], ["Tenor", 57], ["Alto", 62], ["Soprano", 67]];
@@ -1430,7 +1469,7 @@ function renderSettings() {
 function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
 function changed(rerender) {
   save(); renderSettings();
-  const was = playing, at = cursor;
+  const was = playing || document.body.classList.contains("loading"), at = cursor;   // (or about to play)
   if (rerender) { stop(); render(); }
   if (was) { if (practice) playPart(); else playFrom(at.v < pointed.length ? { v: at.v, h: at.h, s: at.s } : { v: 0, h: 0, s: 0 }); }
 }
@@ -1512,13 +1551,14 @@ function handleBack() {
   if (unit >= 0) { goHome(); return true; }
   return false;
 }
-function stopAll() { if (playing) stop(); }
-document.addEventListener("visibilitychange", () => { if (document.hidden && !window.Android) stopAll(); });
+function stopAll() { clearTimeout(contTimer); contTimer = null; if (playing) stop(); }   // (and don't go on to the next psalm)
+document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!window.Android) stopAll(); } else refreshToday(); });
 
 renderHome();
 { // a link straight to a psalm: #u=22 (unit), optionally &o=7 (office)
   const m = location.hash.match(/u=(\d+)(?:&o=(\d+))?/);
-  if (m && U[+m[1]]) openUnit(+m[1], m[2] ? { office: +m[2] } : {});
+  const okOffice = m && m[2] && PSALTER.days[+m[2]] && PSALTER.days[+m[2]][2].includes(+m[1]);
+  if (m && U[+m[1]]) openUnit(+m[1], okOffice ? { office: +m[2] } : {});
 }
 document.addEventListener("touchstart", () => {}, { passive: true });
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});

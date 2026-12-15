@@ -82,6 +82,8 @@ check("Latin: Psalm 119 parts follow the 8-verse sections", VG.units[vi(119) + 1
 check("Latin: qu and diphthongs stay whole, Hebrew names stress the end", /'quó\|ni\|am/.test(JSON.stringify(VG)) && /e\|'xáu\|di/.test(JSON.stringify(VG)) && /Is\|ra\|'ël/.test(JSON.stringify(VG)));
 { const x = C.pointVerse(VG.units[vi(23)].v[0], 1, "7", "a");
   check("Latin Tone VII mediant accents 'míhi déerit'; every unit points in its tone", show(x.med).endsWith("mi(k) hi(j) dé(i) e(j) rit:(j.)") && VG.units.every((u, i) => { try { C.pointPsalm(u.v, ...C.defaultTone(PSALTER.units[i].ps)); return true; } catch (e) { return false; } })); }
+{ const x = p(148, 1, "5", Object.keys(C.TONES["5"].ends)[0]);
+  check("a very short half-verse keeps every cadence note (Ps 148:1 Tone V: 'praise' takes the lost accent)", x.term[0].notes.length === 2 && x.term.every(s => s.notes.length)); }
 check("starting from verse 4 begins at verse 4", C.timeline(P, 3).ev[0].v === 3);
 
 async function browser() {
@@ -106,6 +108,7 @@ async function browser() {
     check("home: the today icon brings back today (and then hides)", await b.eval(`$("dayHead").textContent === "Today" && !!document.querySelector("#today .office.now") && !document.querySelector('#today [data-step="0"]')`));
     check("home: everything fits on one screen, no scrolling", await b.eval(`document.scrollingElement.scrollHeight <= innerHeight + 1`));
     await b.eval(`$("aboutBtn").click()`);
+    check("one psalm reads 'Psalm', several 'Psalms'", await b.eval(`[...document.querySelectorAll("#today .office small")].every(s => /^Psalms? /.test(s.textContent) && (s.textContent.includes(",") === s.textContent.startsWith("Psalms ")))`));
     check("home: the ⓘ opens About", await b.eval(`$("aboutSheet").classList.contains("open") && $("aboutSheet").textContent.includes("Coverdale")`));
     check("Support this app, in About and in Settings, both going to the link, no icon", await b.eval(`[...document.querySelectorAll(".support")].map(d => d.closest(".sheet").id).join() === "setSheet,aboutSheet" && [...document.querySelectorAll(".supportbtn")].every(a => a.href === SUPPORT_URL && !a.querySelector("svg") && a.closest(".support").textContent.includes("please consider a donation")) && $("aboutSheet").querySelector(".bless").textContent === "God Bless"`));
     await b.eval(`closeSheets()`);
@@ -169,8 +172,17 @@ async function browser() {
     await b.eval(`sel = { a: { v: 1, h: 1, s: 9 }, b: { v: 1, h: 1, s: 11 }, part: "pick" }; paintSel(); $("prEcho").click(); playPart()`);
     for (let i = 0; i < 60 && !(await b.eval(`document.body.classList.contains("yourturn")`)); i++) await sleep(100);
     check("listen, then you: after the passage is sung, the same notes light in silence for the singer", await b.eval(`cfg.pecho && document.body.classList.contains("yourturn") && events[evAt].silent && document.querySelector(".prturn .you") && getComputedStyle($("prTurn")).display !== "none"`));
-    await b.eval(`$("prEcho").click(); stop(); $("practiceBtn").click()`);
-    check("leaving practice clears the selection", await b.eval(`!practice && !document.querySelector(".syl.sel")`));
+    await b.eval(`$("prEcho").click(); stop(); sel = { a: { v: 2, h: 0, s: 1 }, b: { v: 2, h: 0, s: 4 }, part: "pick" }; paintSel(); playPart()`); await sleep(800);
+    await b.eval(`$("tonePill").click(); document.querySelector('.chip[data-t="2"]').click()`); await sleep(1200);
+    check("changing the tone while practising keeps the passage, and loops it", await b.eval(`practice && sel.a.v === 2 && sel.a.s === 1 && sel.b.s === 4 && playing && looping && cursor.v === 2`));
+    await b.eval(`stop(); $("setBtn").click(); $("gloriaSw").click(); $("gloriaSw").click(); closeSheets()`);
+    check("a setting that re-draws the psalm keeps the practice passage", await b.eval(`sel.a.v === 2 && sel.a.s === 1 && sel.b.s === 4 && document.querySelectorAll(".syl.sel").length === 4`));
+    await b.eval(`$("tonePill").click(); document.querySelector('.chip[data-t="8"][data-e="G"]').click(); stop(); selectVerse(3, "verse"); skipVerse(1)`);
+    check("next verse in practice goes on from the verse chosen", await b.eval(`sel.a.v === 4 && sel.part === "verse"`));
+    await b.eval(`stop(); goHome()`); await sleep(300);
+    check("going home leaves practice (no extra space at the bottom of the home page)", await b.eval(`!practice && !document.body.classList.contains("practice") && document.documentElement.classList.contains("home")`));
+    await b.eval(`openUnit(cfg.last.unit, {})`); await sleep(500);
+    check("leaving practice clears the selection", await b.eval(`!practice && !document.querySelector(".syl.sel") && !document.documentElement.classList.contains("home")`));
     // voice range
     const tenorStart = await b.eval(`toneRange().start`);
     await b.eval(`$("setBtn").click(); document.querySelector('[data-recite="67"]').click()`);

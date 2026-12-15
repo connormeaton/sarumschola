@@ -111,8 +111,8 @@ function point(half, str, withIntonation, soften) {
     syl = syl.map((x, i) => i === syl.length - 1 ? Object.assign({}, x, { stress: false }) : x);
   // on the first verse, keep the cadence's accents off the intonation's syllables (if the half is long enough)
   const lo = withIntonation ? Math.min(f.inton.length, Math.max(0, n - 1 - groups.length)) : 0;
-  let pos = n - 1;
-  for (let gi = groups.length - 1; gi >= 0 && pos >= 0; gi--) {
+  let pos = n - 1, gi = groups.length - 1;
+  for (; gi >= 0 && pos >= 0; gi--) {
     const { acc, tail } = groups[gi];
     let A = pos;
     while (A >= lo && !syl[A].stress) A--;
@@ -149,6 +149,15 @@ function point(half, str, withIntonation, soften) {
       placed.forEach((tok, i) => assign(A + 1 + i, tok, "after"));
     }
     pos = A - 1;
+  }
+  // a very short half-verse ("praise him in the height"): accents left over when the syllables ran out are
+  // sung on the first syllable, so no notes of the cadence are lost
+  if (gi >= 0 && n && notesOf[0]) {
+    let add = [];
+    groups.slice(0, gi + 1).forEach(({ acc, tail }) => [acc, ...tail.filter(t => !t.open)].forEach(tok => add = add.concat(copyNotes(tok, false))));
+    const cur = notesOf[0];
+    if (add.length && cur.length && add[add.length - 1].p === cur[0].p && !cur[0].sign) add.pop();
+    notesOf[0] = add.concat(cur);
   }
   for (let i = pre.length - 1; i >= 0 && pos >= 0; i--) {
     if (pre[i].open) continue;

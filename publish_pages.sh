@@ -14,7 +14,7 @@ cp app/assets/fonts/*.ttf app/assets/fonts/OFL*.txt "$OUT/fonts/"
 cp web/manifest.webmanifest "$OUT/"
 cp web/icons/*.png "$OUT/icons/"
 # New cache name each publish so phones drop old cached files
-sed "s/const CACHE = \"schola-v1\";/const CACHE = \"schola-$(date +%Y%m%d%H%M%S)\";/" web/sw.js > "$OUT/sw.js"
+sed "s/const CACHE = \"schola-[^\"]*\";/const CACHE = \"schola-$(date +%Y%m%d%H%M%S)\";/" web/sw.js > "$OUT/sw.js"
 touch "$OUT/.nojekyll"
 SRC=$(git rev-parse --short HEAD 2>/dev/null || echo "uncommitted")
 (cd "$OUT" && git init -q -b gh-pages && git add -A && git commit -q -m "Publish site from $SRC" && git push -q -f "$REMOTE" gh-pages)

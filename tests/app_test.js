@@ -77,7 +77,16 @@ async function browser() {
   const b = await launch();
   try {
     await b.open("file://" + path.join(A, "index.html"));
+    for (let i = 0; i < 40 && !(await b.eval(`document.querySelectorAll("#grid button").length === 150`)); i++) await sleep(100);
     check("home: today's two offices and 150 psalm buttons", await b.eval(`document.querySelectorAll("#today .office").length === 2 && document.querySelectorAll("#grid button").length === 150`));
+    const pt = (type, x) => b.send("Input.dispatchMouseEvent", { type, x, y: 120, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+    const h0 = await b.eval("cfg.head");
+    await pt("mousePressed", 300); for (const x of [250, 200, 150]) await pt("mouseMoved", x); await pt("mouseReleased", 150); await sleep(400);
+    check("header: a swipe changes the windows behind the title", await b.eval(`cfg.head === ${(h0 + 1) % 3} && $("hdart").className.includes("h" + HEADS[cfg.head][0]) && !!$("hdart").querySelector("svg")`));
+    const l0 = await b.eval("cfg.logo");
+    await b.eval(`$("homeRose").click()`);
+    check("header: tapping the O changes the logo everywhere", await b.eval(`cfg.logo === ${(l0 + 1) % 3} && document.querySelector("#brand .rose").innerHTML === $("homeRose").innerHTML`));
+    await b.eval(`cfg.head = 0; cfg.logo = 0; save(); drawDesign()`);
     await b.eval(`document.querySelector('[data-ps="23"]').click()`);
     await sleep(400);
     check("tapping 23 opens Psalm 23", await b.eval(`document.body.classList.contains("psalm") && $("pTitle").textContent === "Psalm 23"`));

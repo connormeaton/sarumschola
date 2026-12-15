@@ -107,11 +107,13 @@
   .iconbtn.corner.left { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 1; }
   #aboutSheet .about { padding: 0 6px 10px; text-align: left; font-style: normal; color: var(--ink); font-size: 17.5px; line-height: 1.45; }
   #aboutSheet .about p { margin: 0 0 6px; }
-  #aboutSheet .about .bless { font-family: "Cinzel Decorative", "EB Garamond", serif; font-size: 26px; letter-spacing: .06em; color: var(--accent);
+  #aboutSheet .about .bless, #aboutSheet h3 { font-family: "Cinzel Decorative", "EB Garamond", serif; font-weight: 400; font-size: 26px; letter-spacing: .06em; color: var(--accent);
            text-align: center; margin: 22px 0 4px; }
-  #aboutSheet .about .bless::before, #aboutSheet .about .bless::after { content: ""; display: inline-block; width: 34px; height: 1px; background: var(--glass-g);
+  #aboutSheet h3 { font-size: min(22px, 5.4vw); margin: 4px 0 14px; white-space: nowrap; }
+  #aboutSheet .about .bless::before, #aboutSheet .about .bless::after, #aboutSheet h3::before, #aboutSheet h3::after { content: ""; display: inline-block; width: 34px; height: 1px; background: var(--glass-g);
            vertical-align: middle; margin: 0 12px; opacity: .8; }
-  #aboutSheet .about .lead { font-size: 19px; text-align: center; margin: 0 6px 14px; color: var(--ink); }
+  #aboutSheet h3::before, #aboutSheet h3::after { width: 22px; margin: 0 10px; }
+  #aboutSheet .about .lead { text-wrap: balance; font-size: 19px; text-align: center; margin: 0 6px 14px; color: var(--ink); }
   #aboutSheet h4 { font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; }
   #aboutSheet ul { list-style: none; margin: 0; padding: 0; }
   #aboutSheet li { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--rule); }

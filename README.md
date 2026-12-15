@@ -23,4 +23,5 @@ thirty-day cycle, with today's Morning and Evening Prayer psalms on the front pa
 - Syllable stresses: the CMU Pronouncing Dictionary (BSD licence).
 - Voices and instruments: the Fluid R3 GM soundfont by Frank Wen (CC BY 3.0), via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts); packed by `tools/build_samples.py`.
 - Pipe organ: the Gedackt 8' of the Bureå Funeral Chapel organ (Sweden), from the sample set by Lars Palo ([familjenpalo.se/vpo](https://familjenpalo.se/vpo/)), licensed [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/se/). Samples trimmed, looped, retuned and re-encoded by `tools/build_organ.py`; the derived `samples/pipe_organ.js` is under the same licence.
+- Choir: the chorus of the [Sonatina Symphonic Orchestra](https://github.com/peastman/sso) by Mattias Westlund, licensed [CC Sampling Plus 1.0](https://creativecommons.org/licenses/sampling+/1.0/) (non-commercial distribution only). Trimmed, looped and retuned by `tools/build_choir.py`.
 - Fonts: EB Garamond and Cinzel Decorative (SIL Open Font Licence).

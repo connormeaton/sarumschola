@@ -295,7 +295,7 @@ const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.
 let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto", drone: true },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
-if (!["pipe", "oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
+if (!["pipe", "choir", "oohs", "aahs", "organ", "recorder"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
 if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
 // light, dark, or follow the device
@@ -589,6 +589,7 @@ function step(d) {
 const SOUNDS = {
   // organ: played as an organist would: a pipe speaks at one level, holds through repeated syllables on its note,
 //   and has no consonants. second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
+  choir:    { name: "Choir",       file: "choir",        gain: 16, wet: .42, second: .4 },    // a real recorded choir (SSO)
   oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 14, wet: .36, second: .55 },
   aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 15, wet: .36, second: .55 },
   pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 25, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
@@ -866,9 +867,10 @@ function keepInView(cell) {
 const FINAL_BELOW = { "1": 7, "2": 3, "3": 8, "4": 5, "4a": 5, "5": 7, "6": 4, "7": 7, "8": 5, "per": 7 };
 async function startDrone(at) {
   const tone = toneOf(unit)[0], m = cfg.recite - (FINAL_BELOW[tone] ?? 7), token = startToken;
-  const s = snd(), set = s.organ ? voice.set : await samplesFor("oohs");   // voices drone on a soft ooh
+  const s = snd(), own = s.organ || cfg.sound === "choir";
+  const set = own ? voice.set : await samplesFor("oohs");                 // the others drone on a soft ooh
   if (token !== startToken || !voice || !playing) return;                 // stopped or restarted meanwhile
-  const lvl = .3 * (s.organ ? s.gain : SOUNDS.oohs.gain) * .32;
+  const lvl = .3 * (own ? s.gain : SOUNDS.oohs.gain) * .32;
   const d = beginNote(set, m, at, lvl, false);
   d.g.gain.cancelScheduledValues(0); d.g.gain.setValueAtTime(0, at); d.g.gain.setTargetAtTime(lvl, at, .8);   // fades in slowly
   voice.drone = d;

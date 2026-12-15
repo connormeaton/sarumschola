@@ -87,6 +87,10 @@
              display: grid; place-items: center; box-shadow: 0 1px 5px var(--shadow); padding: 0; }
   .iconbtn svg { width: 20px; height: 20px; stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .iconbtn:active { transform: scale(.94); }
+  .themebtn .sun, html[data-theme="dark"] .themebtn .moon { display: none; }
+  html[data-theme="dark"] .themebtn .sun { display: block; }
+  .masthead { position: relative; }
+  .themebtn.corner { position: absolute; top: calc(12px + env(safe-area-inset-top)); right: 12px; }
   .ttl { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
   .ttl b { font-weight: 500; font-size: 21px; display: block; }
   .ttl i { color: var(--soft); font-size: 16px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -212,6 +216,7 @@
 
 <div id="homeView">
   <div class="masthead">
+    <button class="iconbtn themebtn corner" aria-label="Switch light or dark"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
     <h1 aria-label="Sarum Schola">Sarum <span class="word">Sch<span class="rose" id="rose"></span>la</span></h1>
     <p><span class="cross">✠</span> The Psalter of 1662, sung to the Gregorian tones <span class="cross">✠</span></p>
     <div class="lancets" id="lancets" aria-hidden="true"></div>
@@ -234,6 +239,7 @@
   <div class="top"><div class="wrap">
     <button class="iconbtn" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="ttl"><b id="pTitle"></b><i id="pLatin"></i></div>
+    <button class="iconbtn themebtn" aria-label="Switch light or dark"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg></button>
     <button class="iconbtn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </div></div>
   <div class="wrap">
@@ -1027,6 +1033,10 @@ const setRecite = m => { cfg.recite = Math.max(45, Math.min(72, m)); changed(); 
 $("pDown").onclick = () => setRecite(cfg.recite - 1);
 $("pUp").onclick = () => setRecite(cfg.recite + 1);
 $("voiceChips").onclick = e => { const b = e.target.closest("[data-recite]"); if (b) setRecite(+b.dataset.recite); };
+// the quick switch: whichever is showing, change to the other
+document.querySelectorAll(".themebtn").forEach(b => b.onclick = () => {
+  cfg.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); renderSettings();
+});
 $("themeChips").onclick = e => { const b = e.target.closest("[data-theme]"); if (!b) return; cfg.theme = b.dataset.theme; save(); applyTheme(); renderSettings(); };
 $("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(toneRange().start, .7); };
 $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); };

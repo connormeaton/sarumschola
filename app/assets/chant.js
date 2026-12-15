@@ -106,8 +106,11 @@ function point(half, str, withIntonation, soften) {
     else if (g) g.tail.push(tok);
     else pre.push(tok);
   });
-  const last = syl[syl.length - 1];
-  if (last && last.stress && (syl.length === 1 || syl[syl.length - 2].end) && (soften === "always" || (soften === "ending" && pre.length)))
+  const last = syl[syl.length - 1], lg = groups[groups.length - 1];
+  // a word stressed on its last syllable (a-BOUT, A-MEN) where the accent's notes and the ending's would all pile onto
+  // that one syllable (Tone I's falling ending): the accent goes back a word too, "world without END. A-men."
+  const pile = lg && soften && pre.length && lg.acc.notes.length + lg.tail.filter(t => !t.open).reduce((a, t) => a + t.notes.length, 0) > 4;
+  if (last && last.stress && (syl.length === 1 || syl[syl.length - 2].end || pile) && (soften === "always" || (soften === "ending" && pre.length)))
     syl = syl.map((x, i) => i === syl.length - 1 ? Object.assign({}, x, { stress: false }) : x);
   // on the first verse, keep the cadence's accents off the intonation's syllables (if the half is long enough)
   const lo = withIntonation ? Math.min(f.inton.length, Math.max(0, n - 1 - groups.length)) : 0;

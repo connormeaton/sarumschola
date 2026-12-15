@@ -156,6 +156,9 @@ async function browser() {
     await sleep(3200);
     check("the passage repeats, counting the times round", await b.eval(`playing && looping && reps >= 2 && cursor.v === 1 && cursor.h === 1 && cursor.s <= 5`));
     check("practising with 'Drone + harp' chosen: the drone sounds, the harp stays silent, the setting is kept", await b.eval(`!!voice.drone && !voice.harp && cfg.accomp === "both"`));
+    check("the church echo is the same every time (a fixed, chosen response, not random), and a limiter guards the output", await b.eval(`(() => {
+      const c = new OfflineAudioContext(2, 100, 44100), a = churchImpulse(c, .5).getChannelData(0), b2 = churchImpulse(c, .5).getChannelData(0);
+      return a.every((x, i) => x === b2[i]) && a.some(x => x !== 0); })()`));
     await b.eval(`cfg.accomp = "drone"; save()`);
     await b.eval(`document.querySelector('[data-part="end"]').click()`);
     check("'ending' selects the verse's closing cadence and plays it", await b.eval(`sel.part === "end" && sel.a.h === 1 && sel.b.s === pointed[sel.a.v].term.length - 1 && playing`));

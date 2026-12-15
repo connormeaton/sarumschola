@@ -299,7 +299,7 @@ let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follo
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
-if (!["pipe", "choir", "oohs", "aahs", "organ", "recorder", "solo_m", "solo_t", "solo_f", "solo_fo"].includes(cfg.sound)) cfg.sound = "pipe";   // the old synthesised sounds are gone
+if (!["pipe", "organ", "solo_m", "solo_t"].includes(cfg.sound)) cfg.sound = "pipe";   // sounds that have been retired
 if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
 // light, dark, or follow the device
@@ -633,26 +633,20 @@ function step(d) {
 }
 
 // ---------------------------------------------------------------- sound
-// Real recordings — a choir singing "ooh" or "aah", a church organ, a recorder — one every three semitones,
+// Real recordings — a pipe organ, a simpler organ, a solo tenor and baritone — one every three semitones,
 // shifted by at most a semitone to reach the notes in between. Notes cross-fade into each other so the line
 // stays smooth, and a little church acoustic sits around them.
 const SOUNDS = {
   // organ: played as an organist would: a pipe speaks at one level, holds through repeated syllables on its note,
-//   and has no consonants. hold: likewise one unbroken tone through repeated syllables (the choirs: without words,
-//   a pulse that sounds like a syllable but never says it is uncanny). second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
-  choir:    { name: "Choir",       file: "choir",        gain: 17, wet: .34, second: 0, hold: true },    // a real recorded choir (SSO)
-  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 24, wet: .32, second: 0, hold: true },
-  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .32, second: 0, hold: true },
+  //   and has no consonants. hold: a singer likewise holds one unbroken tone through repeated syllables (without
+  //   words, a pulse that sounds like a syllable but never says it is uncanny). second: a céleste rank at this level.
   pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 25, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
   organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
   // solo singers (VocalSet, straight tone): range = where their real notes lie for the reciting tone; they sing in
   // whichever octave fits it (as men and women sing chant an octave apart). ison: who holds the drone beneath them.
   solo_m:   { name: "Solo · baritone", file: "solo_male",      gain: 23, wet: .34, second: 0, hold: true, range: [50, 62] },
   solo_t:   { name: "Solo · tenor",    file: "solo_tenor",     gain: 22, wet: .34, second: 0, hold: true, range: [50, 62], ison: "solo_m" },
-  solo_f:   { name: "Solo · soprano",  file: "solo_female",    gain: 21, wet: .34, second: 0, hold: true, range: [61, 74], ison: "solo_m" },
-  solo_fo:  { name: "Solo · mezzo",    file: "solo_female_oh", gain: 24, wet: .34, second: 0, hold: true, range: [61, 74], ison: "solo_m" },
   harp:     { name: "Harp",        file: "orchestral_harp", gain: 9, pluck: true, accomp: true },   // accompaniment only
-  recorder: { name: "Recorder",    file: "recorder",     gain: 22, wet: .32, second: 0 },
 };
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.pipe;
 let ac = null, bus = null;
@@ -691,7 +685,7 @@ function loadScript(src) {
   return new Promise((ok, fail) => { const t = document.createElement("script"); t.src = src; t.onload = ok; t.onerror = fail; document.head.appendChild(t); });
 }
 function samplesFor(key) {
-  const s = SOUNDS[key] || SOUNDS.oohs;
+  const s = SOUNDS[key] || SOUNDS.pipe;
   if (decoded[s.file]) return decoded[s.file];
   return decoded[s.file] = (async () => {
     if (!(window.SAMPLES && SAMPLES[s.file])) await loadScript(`samples/${s.file}.js`);
@@ -935,8 +929,8 @@ function keepInView(cell) {
 const FINAL_BELOW = { "1": 7, "2": 3, "3": 8, "4": 5, "4a": 5, "5": 7, "6": 4, "7": 7, "8": 5, "per": 7 };
 async function startDrone(at) {
   const tone = toneOf(unit)[0], token = startToken, s = snd();
-  // organs and real singers hold their own drone; under a soloist it's the baritone; the others drone on a soft ooh
-  const who = s.ison || (s.organ || cfg.sound === "choir" || s.range ? cfg.sound : "oohs"), ds = SOUNDS[who];
+  // the organs hold their own drone; under the tenor, the baritone holds it
+  const who = s.ison || cfg.sound, ds = SOUNDS[who];
   const set = who === cfg.sound ? voice.set : await samplesFor(who);
   if (token !== startToken || !voice || !playing) return;                 // stopped or restarted meanwhile
   const m = fit(cfg.recite - (FINAL_BELOW[tone] ?? 7), ds.range && [ds.range[0] - 7, ds.range[1] - 5]);

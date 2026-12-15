@@ -11,7 +11,7 @@ a semitone to fill the gaps. Saved as JavaScript (base64) so they load from file
 """
 import base64, json, os, re, sys, tempfile, urllib.request
 
-INSTRUMENTS = ["voice_oohs", "choir_aahs", "church_organ", "recorder", "orchestral_harp"]
+INSTRUMENTS = ["church_organ", "orchestral_harp"]
 NAMES = ["C", "Db", "D", "Eb", "E", "F", "Gb", "G", "Ab", "A", "Bb", "B"]
 KEEP = range(36, 82, 3)
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "assets", "samples")

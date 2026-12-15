@@ -24,7 +24,7 @@ load from file:// inside the Android app. The app skips the first 0.3 s and loop
 steady from its start.
 
     python3 tools/build_solo.py                     # every voice; downloads the 8 recordings it needs (~7 MB)
-    python3 tools/build_solo.py solo_female         # just one
+    python3 tools/build_solo.py solo_tenor          # just one
     VOCALSET=PATH python3 tools/build_solo.py       # PATH = a folder holding the VocalSet .wav files already
 
 The recordings are read straight out of the 2 GB VocalSet11.zip on Zenodo with HTTP range requests, so only
@@ -43,24 +43,6 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app", "ass
 # {nominal MIDI: (file, start, end, sung MIDI note, roughly)}. Every kept note is made from the recorded one
 # nearest in pitch.
 VOICES = {
-    "solo_female": dict(
-        about="Solo soprano (VocalSet singer f6), straight tone, vowel 'ah'",
-        notes={
-            60: ("f6_long_straight_a.wav", 0.70, 2.30, 60.4),
-            63: ("f6_arpeggios_straight_a.wav", 5.90, 6.60, 64.4),
-            66: ("f6_arpeggios_straight_a.wav", 4.90, 5.58, 67.4),
-            72: ("f6_long_straight_a.wav", 3.10, 4.80, 72.2),
-            78: ("f6_long_straight_a.wav", 5.20, 6.85, 77.4),
-        }),
-    "solo_female_oh": dict(
-        about="Solo mezzo-soprano (VocalSet singer f8), straight tone, vowel 'oh'",
-        notes={
-            60: ("f8_long_straight_o.wav", 1.00, 3.85, 60.3),
-            63: ("f8_arpeggios_straight_o.wav", 1.55, 2.20, 63.5),
-            66: ("f8_arpeggios_straight_o.wav", 4.50, 5.20, 66.6),
-            72: ("f8_long_straight_o.wav", 4.90, 8.10, 72.3),
-            78: ("f8_long_straight_o.wav", 9.10, 12.40, 77.4),
-        }),
     "solo_male": dict(
         about="Solo baritone (VocalSet singer m6), straight tone, vowel 'oh'",
         notes={
@@ -83,10 +65,6 @@ VOICES = {
 }
 
 SHA256 = {                                # of the .wav files inside VocalSet11.zip
-    "f6_arpeggios_straight_a.wav": "50aeb12dd4cc3ae0ec15148a8fd13d135af5bf8aac5c1ef2811e2b133a60a49b",
-    "f6_long_straight_a.wav": "3df1274d60014e38960eb59b21ac4bb2b56613275ec52cfbe0f3ffd4772cde1b",
-    "f8_arpeggios_straight_o.wav": "fffd8c4e5837f268a4681ea05386a8fe621e1096d1418eada3c38a47e29ec577",
-    "f8_long_straight_o.wav": "b6d43196be34dcd31116c16f7a48e97808b37962c970d47d8099c2268331b0d7",
     "m3_long_straight_a.wav": "0220658c4ac8b96392c2bbcc3348fa757ed6264185610d31daef87ec0399cf4f",
     "m3_scales_straight_a.wav": "f26165afe9d1589a3b08c20e615929d6ecee249850769a5b366ec9936bb9c2c3",
     "m6_arpeggios_straight_o.wav": "f213cd854e486fe4998cdee687f32273b053b127fff59add6b7ba4a1e63b662b",

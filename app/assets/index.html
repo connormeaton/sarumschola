@@ -590,9 +590,9 @@ const SOUNDS = {
   // organ: played as an organist would: a pipe speaks at one level, holds through repeated syllables on its note,
 //   and has no consonants. hold: likewise one unbroken tone through repeated syllables (the choirs: without words,
 //   a pulse that sounds like a syllable but never says it is uncanny). second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
-  choir:    { name: "Choir",       file: "choir",        gain: 16, wet: .42, second: .4, hold: true },    // a real recorded choir (SSO)
-  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 14, wet: .36, second: .55, hold: true },
-  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 15, wet: .36, second: .55, hold: true },
+  choir:    { name: "Choir",       file: "choir",        gain: 21, wet: .34, second: 0, hold: true },    // a real recorded choir (SSO)
+  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 24, wet: .32, second: 0, hold: true },
+  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .32, second: 0, hold: true },
   pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 25, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
   organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
   recorder: { name: "Recorder",    file: "recorder",     gain: 22, wet: .32, second: 0 },
@@ -610,11 +610,11 @@ function session(type) { try { if (navigator.audioSession) navigator.audioSessio
 function makeBus(c) {
   const out = c.createDynamicsCompressor(), dry = c.createGain(), verb = c.createConvolver(), wet = c.createGain();
   out.threshold.value = -16; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
-  verb.buffer = churchImpulse(c, 6.5);
+  verb.buffer = churchImpulse(c, 4.6);                             // a stone church, not a cathedral: close and clear
   dry.connect(out); verb.connect(wet); wet.connect(out); out.connect(c.destination);
   return { dry, verb, wet };
 }
-// a made-up cathedral: a moment's pause before the stone answers (pre-delay), then a long tail that
+// a made-up stone church: a moment's pause before the stone answers (pre-delay), then a long tail that
 // grows darker as it fades (high frequencies die first), slightly different in each ear
 function churchImpulse(c, secs) {
   const r = c.sampleRate, pre = Math.round(.035 * r), n = Math.floor(r * secs), buf = c.createBuffer(2, pre + n, r);

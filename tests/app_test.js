@@ -70,6 +70,16 @@ check("final note of a verse is held (dotted) and followed by a breath", lastOfV
   const v = P.findIndex(x => x.med.slice(0, -1).some(s => s.end && /,$/.test(s.t)));
   const si = P[v].med.findIndex((s, i) => i < P[v].med.length - 1 && s.end && /,$/.test(s.t));
   check("comma pause: a short breath after a comma, only when asked", v >= 0 && gapAfter(tc, v, 0, si) > .5 && gapAfter(tl, v, 0, si) < .01); }
+// the Latin psalter: one entry per unit, Vulgate numbering, accents from the source
+const VG = (() => { const t = fs.readFileSync(path.join(A, "vulgate.js"), "utf8"); return JSON.parse(t.slice(t.indexOf("{"), t.lastIndexOf("}") + 1)); })();
+const vi = ps => PSALTER.units.findIndex(u => u.ps === ps);
+check("Latin: a text for every unit, every verse in two halves", VG.units.length === PSALTER.units.length && VG.units.every(u => u.v.length && u.v.every(v => v[1] && v[2])));
+check("Latin: Psalm 23 is Vulgate 22, 'Dóminus regit me'", VG.units[vi(23)].vps === "22" && C.syllables(VG.units[vi(23)].v[0][1]).map(x => (x.stress ? "'" : "") + x.t).join(" ").startsWith("'Dó mi nus 're git me"));
+check("Latin: Psalms 9/10 split the Vulgate's 9; 116 joins Vulgate 114–115", VG.units[vi(10)].v[0][0] === "22" && VG.units[vi(116)].vps === "114–115");
+check("Latin: Psalm 119 parts follow the 8-verse sections", VG.units[vi(119) + 1].v[0][0] === "9" && VG.units[vi(119) + 1].v.length === 8);
+check("Latin: qu and diphthongs stay whole, Hebrew names stress the end", /'quó\|ni\|am/.test(JSON.stringify(VG)) && /e\|'xáu\|di/.test(JSON.stringify(VG)) && /Is\|ra\|'ël/.test(JSON.stringify(VG)));
+{ const x = C.pointVerse(VG.units[vi(23)].v[0], 1, "7", "a");
+  check("Latin Tone VII mediant accents 'míhi déerit'; every unit points in its tone", show(x.med).endsWith("mi(k) hi(j) dé(i) e(j) rit:(j.)") && VG.units.every((u, i) => { try { C.pointPsalm(u.v, ...C.defaultTone(PSALTER.units[i].ps)); return true; } catch (e) { return false; } })); }
 check("starting from verse 4 begins at verse 4", C.timeline(P, 3).ev[0].v === 3);
 
 async function browser() {
@@ -85,8 +95,11 @@ async function browser() {
     check("header: a swipe changes the windows behind the title", await b.eval(`cfg.head === ${(h0 + 1) % 3} && $("hdart").className.includes("h" + HEADS[cfg.head][0]) && !!$("hdart").querySelector("svg")`));
     const l0 = await b.eval("cfg.logo");
     await b.eval(`$("homeRose").click()`);
-    check("header: tapping the O changes the logo everywhere", await b.eval(`cfg.logo === ${(l0 + 1) % 3} && document.querySelector("#brand .rose").innerHTML === $("homeRose").innerHTML`));
+    check("header: tapping the O changes the logo everywhere", await b.eval(`cfg.logo === ${(l0 + 1) % 6} && document.querySelector("#brand .rose").innerHTML === $("homeRose").innerHTML`));
     await b.eval(`cfg.head = 0; cfg.logo = 0; save(); drawDesign()`);
+    await b.eval(`document.querySelector('#langHome [data-lang="la"]').click(); openUnit(U.findIndex(u => u.ps === 23), {})`); await sleep(500);
+    check("Latin: choosing Latin on the home page sings the Vulgate", await b.eval(`cfg.lang === "la" && $("pLatin").textContent.startsWith("Vulgate 22") && document.querySelector(".verse").textContent.includes("Dó") && document.querySelector(".gloriahead").textContent === "Gloria Patri"`));
+    await b.eval(`goHome(); document.querySelector('#langHome [data-lang="en"]').click()`);
     await b.eval(`document.querySelector('[data-ps="23"]').click()`);
     await sleep(400);
     check("tapping 23 opens Psalm 23", await b.eval(`document.body.classList.contains("psalm") && $("pTitle").textContent === "Psalm 23"`));

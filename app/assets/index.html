@@ -46,7 +46,7 @@
   .lancets::before, .lancets::after { content: ""; flex: 1; max-width: 110px; height: 1px; background: linear-gradient(90deg, transparent, var(--faint)); }
   .lancets::after { background: linear-gradient(270deg, transparent, var(--faint)); }
   .lancets svg { width: 44px; flex: none; }
-  .glass-r { fill: var(--glass-r); } .glass-b { fill: var(--glass-b); } .glass-g { fill: var(--glass-g); } .glass-v { fill: var(--glass-v); }
+  .glass-r { fill: var(--glass-r); } .glass-b { fill: var(--glass-b); } .glass-g { fill: var(--glass-g); } .glass-v { fill: var(--glass-v); } .glass-lead { fill: var(--lead); }
   .lead { fill: none; stroke: var(--lead); stroke-linejoin: round; }
   html[data-theme="dark"] .rose svg, html[data-theme="dark"] .lancets svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--glass-g) 45%, transparent)); }
   h2 { font-weight: 500; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 26px 4px 10px; text-align: center; }
@@ -109,6 +109,8 @@
   .hdart { --op: .22; } html[data-theme="dark"] .hdart { --op: .5; }
   .hdart.h5 { --op: .24; } html[data-theme="dark"] .hdart.h5 { --op: .5; }
   .masthead h1 .rose { cursor: pointer; }
+  .langchips { position: relative; display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
+  .setting .langchips { justify-content: flex-start; }
   .tryhint { position: relative; margin-top: 10px; font-size: 14px; color: var(--soft); font-style: italic; }
   .tryhint .dots { display: inline-flex; gap: 6px; margin: 0 8px; vertical-align: middle; }
   .tryhint .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); opacity: .5; }
@@ -245,7 +247,8 @@
     <div class="hdart" id="hdart" aria-hidden="true"></div>
     <div class="hdtext">
       <h1 aria-label="Sarum Schola">Sarum <span class="word">Sch<span class="rose" id="homeRose"></span>la</span></h1>
-      <p><span class="cross">✠</span> The Psalter of 1662, sung to the Gregorian tones <span class="cross">✠</span></p>
+      <p><span class="cross">✠</span> The Psalms, sung to the Gregorian tones <span class="cross">✠</span></p>
+      <div class="langchips" id="langHome"></div>
     </div>
     <div class="lancets" id="lancets" aria-hidden="true"></div>
     <div class="tryhint" id="tryhint"></div>
@@ -257,10 +260,11 @@
     <div class="card days" id="days"></div>
     <h2>Every psalm</h2>
     <div class="card grid" id="grid"></div>
-    <div class="about">The words are Coverdale’s, as appointed in the Book of Common Prayer (1662), read through once a month.
+    <div class="about">The psalms in English are Coverdale’s, as in the Book of Common Prayer (1662); in Latin, the Vulgate
+      (the Gallican psalter of the Roman Breviary), accented as in Divinum Officium (MIT licence). Either way the psalter is read through once a month.
       Tap a verse to begin singing there; the note being sung lights up as it goes.<br>
       Tone formulas from jgabc (public domain); syllable stresses from the CMU Pronouncing Dictionary;
-      voices and instruments from the Fluid R3 soundfont by Frank Wen (CC BY 3.0).</div>
+      pipe organ sampled by Lars Palo (CC BY-SA 2.5); voices from VocalSet (CC BY 4.0); organ and harp from the Fluid R3 soundfont by Frank Wen (CC BY 3.0).</div>
   </div>
 </div>
 
@@ -299,6 +303,7 @@
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="toneSheet"><div class="grab"></div><h3>Psalm tone</h3><div id="toneList"></div></div>
 <div class="sheet" id="setSheet"><div class="grab"></div><h3>Singing</h3>
+  <div class="setting col"><div class="lbl">Psalter<small>the words sung: Coverdale’s English (1662) or the Latin Vulgate</small></div><div class="chips langchips" id="langChips"></div></div>
   <div class="setting col"><div class="lbl">Your voice<small>sets the pitch to suit your range; fine-tune below</small></div>
     <div class="chips" id="voiceChips"></div></div>
   <div class="setting"><div class="lbl">Starting note<small id="rangeOut"></small></div>
@@ -307,7 +312,7 @@
   <div class="setting col"><div class="lbl">Appearance</div><div class="chips" id="themeChips"></div></div>
   <div class="setting"><div class="lbl">Pace<small>how quickly the syllables go by</small></div>
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
-  <div class="setting"><div class="lbl">Glory be to the Father<small>sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
+  <div class="setting"><div class="lbl">Gloria Patri<small>“Glory be to the Father”, sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
   <div class="setting"><div class="lbl">Intonation<small>the rising opening, on the first verse</small></div><button class="switch" id="intonSw"></button></div>
   <div class="setting col"><div class="lbl">Beneath the chant<small>a held drone on the tone's home note, a harp touching it at each half-verse, or both</small></div><div class="chips" id="accompChips"></div></div>
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
@@ -317,17 +322,20 @@
 <div class="toast" id="toast"></div>
 
 <script src="psalter.js"></script>
+<script src="vulgate.js"></script>
 <script src="chant.js"></script>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto", accomp: "drone" },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "auto", accomp: "drone", lang: "en" },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
 if (!["pipe", "organ", "solo_m", "solo_t"].includes(cfg.sound)) cfg.sound = "pipe";   // sounds that have been retired
+if (!["en", "la"].includes(cfg.lang)) cfg.lang = "en";
+const LANGS = [["en", "English · 1662"], ["la", "Latin · Vulgate"]];
 if (!cfg.organDefault) { if (cfg.sound === "oohs") cfg.sound = "pipe"; cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
 // light, dark, or follow the device
@@ -461,10 +469,63 @@ function staffRose(steps) {
     `<circle r="3" class="glass-g"/><g class="lead" stroke-width="1.5"><circle r="3"/></g>` +
     `<g stroke="var(--lead)" stroke-width="1.2">${notes}</g><circle r="47" class="lead" stroke-width="5"/></svg>`;
 }
+// The rose itself, shrunk to sit inside a ring of staff.
+const roseInner = sc => `<g transform="scale(${sc})">${roseWindow().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g>`;
+const PT = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(2));
+const UPDOWN = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1];
+const sqNote = (r, a, sz, cls, sw = 1) => { const [x, y] = PT(r, a);
+  return `<rect x="${-sz / 2}" y="${-sz / 2}" width="${sz}" height="${sz}" rx="${sz * .08}" transform="translate(${x} ${y}) rotate(${a})" class="${cls}" stroke="var(--lead)" stroke-width="${sw}"/>`; };
+// R1: the rose in the middle; round it a band of red and gold panes ruled as a staff, black square notes going up and down it
+function roseBand() {
+  const r0 = 31, lines = [34, 37.5, 41, 44.5], step = 1.75, band = 47;
+  let panes = "";
+  for (let i = 0; i < 12; i++) { const a0 = i * 30 - 90 - 15, a1 = a0 + 30, [x0, y0] = PT(r0, a0), [x1, y1] = PT(band, a0), [x2, y2] = PT(band, a1), [x3, y3] = PT(r0, a1);
+    panes += `<path d="M${x0},${y0}L${x1},${y1}A${band},${band} 0 0 1 ${x2},${y2}L${x3},${y3}A${r0},${r0} 0 0 0 ${x0},${y0}Z" class="${i % 2 ? "glass-g" : "glass-r"}"/>`; }
+  const notes = UPDOWN.map((k, i) => sqNote(34 + k * step, i * 30 - 90, 3.9, "glass-lead", .01)).join("");
+  return `<svg viewBox="-50 -50 100 100">${panes}<g class="lead" stroke-width=".7">${lines.map(r => `<circle r="${r}"/>`).join("")}</g>` +
+    `<g class="lead" stroke-width="1.6"><circle r="${r0}"/>${Array.from({ length: 12 }, (_, i) => { const a = i * 30 - 105, [x0, y0] = PT(r0, a), [x1, y1] = PT(band, a); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`; }).join("")}</g>` +
+    notes + roseInner(.62) + `<circle r="47" class="lead" stroke-width="5"/></svg>`;
+}
+// R2: the rose kept whole, but its twelve round lights climb and fall a scale on four leaded staff rings
+function foilScale() {
+  let glass = `<circle r="47" class="glass-b"/>`, lead = "";
+  for (let i = 0; i < 12; i++) { const a = i * 30 - 90, [x, y] = PT(30 + UPDOWN[i] * 1.5, a), [x1, y1] = PT(16, a + 15), [x2, y2] = PT(47, a + 15);
+    glass += `<circle cx="${x}" cy="${y}" r="6" class="${i % 2 ? "glass-g" : "glass-r"}"/>`;
+    lead += `<circle cx="${x}" cy="${y}" r="6"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
+  for (let i = 0; i < 6; i++) { const a = i * 60 - 90, [x, y] = PT(15, a), e = `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="9.5" transform="rotate(${a + 90} ${x} ${y})"`;
+    glass += `${e} class="${i % 2 ? "glass-v" : "glass-r"}"/>`; lead += `${e}/>`; }
+  glass += `<circle r="5.5" class="glass-g"/>`;
+  const staff = [30, 33, 36, 39].map(r => `<circle r="${r}"/>`).join("");
+  const [g0, ...rest] = glass.split(/(?=<circle cx)/);
+  return `<svg viewBox="-50 -50 100 100">${g0}<g class="lead" stroke-width="1">${staff}</g>${rest.join("")}<g class="lead" stroke-width="2">${lead}<circle r="5.5"/><circle r="24.5"/></g><circle r="47" class="lead" stroke-width="5"/></svg>`;
+}
+// R3: the rose whole, set in a wide stone ring carved as a staff, gold notes climbing all the way round
+function stoneStaff() {
+  const lines = [36.5, 40, 43.5, 47], steps = [0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1, 0, 1, 2, 3];
+  const notes = steps.map((k, i) => sqNote(36.5 + k * 1.75, i * 22.5 - 90, 3.9, "glass-g", .7)).join("");
+  return `<svg viewBox="-50 -50 100 100"><circle r="49" fill="var(--lead)"/><g fill="none" stroke="var(--glass-g)" stroke-width=".6" opacity=".7">${lines.map(r => `<circle r="${r}"/>`).join("")}</g>` +
+    notes + roseInner(.7) + `</svg>`;
+}
+// R4: the rose's own colours for the earlier staff-ring idea: red and gold glass for the ground, violet heart, black notes
+function warmStaff() {
+  const rings = [24, 30, 36, 42];
+  let s = `<circle r="47" class="glass-g"/>`;
+  [[42, "glass-r"], [36, "glass-g"], [30, "glass-r"], [24, "glass-g"]].forEach(([r, c]) => s += `<circle r="${r + 3}" class="${c}"/>`);
+  s += `<circle r="18" class="glass-v"/>`;
+  let petals = "", plead = "";
+  for (let i = 0; i < 6; i++) { const a = i * 60 - 90, [x, y] = PT(9, a), e = `<ellipse cx="${x}" cy="${y}" rx="3.3" ry="6" transform="rotate(${a + 90} ${x} ${y})"`;
+    petals += `${e} class="${i % 2 ? "glass-r" : "glass-g"}"/>`; plead += `${e}/>`; }
+  const notes = UPDOWN.map((k, i) => sqNote(24 + k * 3, i * 30 - 90, 6, "glass-lead", .01)).join("");
+  return `<svg viewBox="-50 -50 100 100">${s}<g class="lead" stroke-width="1.6">${rings.map(r => `<circle r="${r}"/>`).join("")}<circle r="18"/></g>` +
+    petals + `<g class="lead" stroke-width="1.4">${plead}</g><circle r="3" class="glass-g"/>` + notes + `<circle r="47" class="lead" stroke-width="5"/></svg>`;
+}
 const LOGOS = [
   ["A", "the rose", roseWindow],
-  ["D", "a scale climbing the staff", () => staffRose([-1, 0, 1, 2, 3, 4, 5, 6])],
-  ["D", "up the scale and down again", () => staffRose([0, 1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1])],
+  ["R1", "the rose in a ring of staff, notes up and down", roseBand],
+  ["R2", "the rose's own lights climb the scale", foilScale],
+  ["R3", "the rose in a stone ring, gold notes round it", stoneStaff],
+  ["R4", "the staff rings in the rose's colours", warmStaff],
+  ["D", "the earlier scale (for comparison)", () => staffRose([-1, 0, 1, 2, 3, 4, 5, 6])],
 ];
 function bigLancet(x, w, top, bot, cls, glass = true) {
   const sp = top + w * .87, d = `M${x},${bot}V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V${bot}Z`;
@@ -609,7 +670,7 @@ function showVerses(upto) {
   let h = "";
   for (let vi = shown; vi < upto; vi++) {
     const v = pointed[vi];
-    if (v.gloria && !pointed[vi - 1].gloria) h += `<div class="gloriahead">Glory be to the Father</div>`;
+    if (v.gloria && !pointed[vi - 1].gloria) h += `<div class="gloriahead">${cfg.lang === "la" ? "Gloria Patri" : "Glory be to the Father"}</div>`;
     h += `<div class="verse ${clefClass}" data-verse="${vi}">`;
     h += `<div class="syl vn"><svg width="1" viewBox="0 0 1 52"></svg><div class="tx">${v.gloria ? "" : v.n}</div></div>`;
     h += v.med.map((s, i) => sylCell(s, vi, 0, i)).join("") + BAR(false);
@@ -626,7 +687,8 @@ const verseEl = v => { showVerses(v + 1); return document.querySelector(`.verse[
 function render() {
   const u = U[unit], [tone, ending] = toneOf(unit);
   $("pTitle").textContent = unitTitle(unit);
-  $("pLatin").textContent = u.latin;
+  const lat = cfg.lang === "la", src = lat ? VULGATE.units[unit] : u;
+  $("pLatin").textContent = lat ? `Vulgate ${src.vps} · ${src.inc}` : u.latin;
   if (ctx.office != null) {
     const [d, o, us] = PSALTER.days[ctx.office];
     $("pCtx").textContent = `Day ${d} · ${OFFICE[o]} · ${us.indexOf(unit) + 1} of ${us.length}`;
@@ -635,8 +697,8 @@ function render() {
     $("pCtx").textContent = `Appointed for Day ${d} at ${OFFICE[o]}`;
   }
   $("tonePill").innerHTML = `${toneLabel(tone, ending)}<span>▾</span>`;
-  const verses = u.v.slice();
-  if (cfg.gloria) PSALTER.gloria.forEach(g => { const x = g.slice(); x.gloria = true; verses.push(x); });
+  const verses = src.v.slice();
+  if (cfg.gloria) (lat ? VULGATE : PSALTER).gloria.forEach(g => { const x = g.slice(); x.gloria = true; verses.push(x); });
   rawVerses = verses; pointed = new Array(verses.length);
   clefClass = useClef(TONES[tone].clef);
   $("verses").innerHTML = "";
@@ -1221,6 +1283,7 @@ function renderSettings() {
     .map(([k, n]) => `<button class="chip ${cfg.theme === k ? "on" : ""}" data-theme="${k}">${n}</button>`).join("");
   $("soundChips").innerHTML = Object.entries(SOUNDS).filter(([k, v]) => !v.accomp).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
   $("speedOut").textContent = SPEEDS[cfg.speed][0];
+  renderLang();
   $("gloriaSw").classList.toggle("on", cfg.gloria);
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
@@ -1244,6 +1307,14 @@ $("voiceChips").onclick = e => { const b = e.target.closest("[data-recite]"); if
 document.querySelectorAll(".themebtn").forEach(b => b.onclick = () => {
   cfg.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); renderSettings();
 });
+function renderLang() {
+  const h = LANGS.map(([k, n]) => `<button class="chip ${cfg.lang === k ? "on" : ""}" data-lang="${k}">${n}</button>`).join("");
+  $("langChips").innerHTML = h; $("langHome").innerHTML = h;
+}
+const setLang = e => { const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === cfg.lang) return;
+  cfg.lang = b.dataset.lang; if (unit >= 0) changed(true); else { save(); renderSettings(); } };
+$("langChips").onclick = setLang; $("langHome").onclick = setLang;
+renderLang();
 $("themeChips").onclick = e => { const b = e.target.closest("[data-theme]"); if (!b) return; cfg.theme = b.dataset.theme; save(); applyTheme(); renderSettings(); };
 $("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(toneRange().start, .7); };
 $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); };

@@ -1,6 +1,7 @@
 # Sarum Schola
 
-The Psalter of the 1662 Book of Common Prayer (Coverdale), sung to the Gregorian psalm tones.
+The psalms sung to the Gregorian psalm tones: in English from the 1662 Book of Common Prayer (Coverdale),
+or in Latin from the Vulgate (the Gallican psalter of the Roman Breviary).
 Every verse is set out in square notation; press play (or tap a verse) and it sings along,
 lighting up each syllable and note as it goes. Psalms are arranged by the prayer book's
 thirty-day cycle, with today's Morning and Evening Prayer psalms on the front page.
@@ -15,10 +16,12 @@ thirty-day cycle, with today's Morning and Evening Prayer psalms on the front pa
 - `node tests/app_test.js --browser` runs the tests (`--browser` drives headless Chrome).
 - `tools/build_samples.py` re-packs the recorded voices into `app/assets/samples/`.
 - `tools/build_psalter.py` regenerates `app/assets/psalter.js` (needs `pyphen`).
+- `tools/build_vulgate.py` regenerates `app/assets/vulgate.js`, the Latin text, unit by unit alongside the English.
 
 ## Sources
 
 - Psalter text: the 1662 Book of Common Prayer, as transcribed by Lynda M. Howell (eskimo.com/~lhowell/bcp1662).
+- Latin psalter: the Vulgate text with accents from [Divinum Officium](https://github.com/DivinumOfficium/divinum-officium) (MIT licence), in `tools/sources/vulgate/`.
 - Psalm tone formulas: [jgabc](https://github.com/bbloomf/jgabc) by Benjamin Bloomfield (public domain).
 - Syllable stresses: the CMU Pronouncing Dictionary (BSD licence).
 - Organ (the simpler one) and harp: the Fluid R3 GM soundfont by Frank Wen (CC BY 3.0), via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts); packed by `tools/build_samples.py`.

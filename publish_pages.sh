@@ -8,7 +8,7 @@ export GIT_SSH_COMMAND="ssh -o IdentitiesOnly=yes -i ~/.ssh/id_ed25519_git_2026"
 REMOTE=git@github.com:connormeaton/sarumschola.git
 OUT=$(mktemp -d)
 mkdir -p "$OUT/fonts" "$OUT/icons" "$OUT/samples"
-cp app/assets/index.html app/assets/chant.js app/assets/psalter.js "$OUT/"
+cp app/assets/index.html app/assets/chant.js app/assets/psalter.js app/assets/vulgate.js "$OUT/"
 cp app/assets/samples/*.js "$OUT/samples/"
 cp app/assets/fonts/*.ttf app/assets/fonts/OFL*.txt "$OUT/fonts/"
 cp web/manifest.webmanifest "$OUT/"

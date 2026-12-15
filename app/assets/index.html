@@ -516,11 +516,12 @@ function step(d) {
 // shifted by at most a semitone to reach the notes in between. Notes cross-fade into each other so the line
 // stays smooth, and a little church acoustic sits around them.
 const SOUNDS = {
-  // second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
+  // organ: played as an organist would: a pipe speaks at one level, holds through repeated syllables on its note,
+//   and has no consonants. second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
   oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 21, wet: .36, second: .55 },
   aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .36, second: .55 },
-  pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 28, wet: .45, second: 0 },   // a real Gedackt 8'
-  organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45 },
+  pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 28, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
+  organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
   recorder: { name: "Recorder",    file: "recorder",     gain: 27, wet: .32, second: 0 },
 };
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.oohs;
@@ -724,11 +725,12 @@ function schedule() {
   while (schedAt < events.length && events[schedAt].at < horizon) {
     const e = events[schedAt], nx = events[schedAt + 1], pv = events[schedAt - 1];
     const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
-    const lvl = .3 * voice.gain * (syl && syl.stress ? 1 : .82);
+    const organ = !!snd().organ;
+    const lvl = .3 * voice.gain * (organ || (syl && syl.stress) ? 1 : .82);
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
     const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : nx.v !== e.v ? "end" : nx.h !== e.h ? "breath" : "comma";
-    const cons = e.first ? consonant(syl && syl.t) : null;           // how this syllable begins (null: the next note of a neume)
-    if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) articulate(voice.cur, e.at, lvl, cons);   // same note: keep it sounding
+    const cons = e.first && !organ ? consonant(syl && syl.t) : null;           // how this syllable begins (null: the next note of a neume)
+    if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) { if (!organ) articulate(voice.cur, e.at, lvl, cons); }   // same note: keep it sounding
     else {
       const same = legatoIn && voice.cur && voice.cur.m === e.midi;
       const fromM = legatoIn && voice.cur ? voice.cur.m : null;

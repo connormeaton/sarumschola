@@ -113,6 +113,11 @@
   #aboutSheet .about .bless::before, #aboutSheet .about .bless::after, #aboutSheet h3::before, #aboutSheet h3::after { content: ""; display: inline-block; width: 34px; height: 1px; background: var(--glass-g);
            vertical-align: middle; margin: 0 12px; opacity: .8; }
   #aboutSheet h3::before, #aboutSheet h3::after { width: 22px; margin: 0 10px; }
+  #aboutSheet .support { text-align: center; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--faint); }
+  #aboutSheet .support p { color: var(--soft); font-size: 16.5px; text-wrap: balance; margin: 0 8px 12px; }
+  .supportbtn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border-radius: 999px; background: var(--accent);
+           color: var(--card); text-decoration: none; font-size: 18px; letter-spacing: .02em; }
+  .supportbtn svg { width: 19px; height: 19px; fill: var(--card); stroke: none; }
   #aboutSheet .about .lead { text-wrap: balance; font-size: 19px; text-align: center; margin: 0 6px 14px; color: var(--ink); }
   #aboutSheet h4 { font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; }
   #aboutSheet ul { list-style: none; margin: 0; padding: 0; }
@@ -414,6 +419,10 @@
     <h4>With thanks</h4>
     <p class="credits">To the people who shared the texts and sounds this is built on. Latin text and accents: Divinum Officium (MIT). Tone formulas: jgabc (public domain). Stresses: CMU Pronouncing Dictionary.
       Pipe organ: Lars Palo (CC BY-SA 2.5). Voices: VocalSet (CC BY 4.0). Organ and harp: Fluid R3, Frank Wen (CC BY 3.0).</p>
+    <div class="support" id="support">
+      <p>Sarum Schola is free, with no ads. If it’s helped you, a gift helps keep it going.</p>
+      <a class="supportbtn" id="supportBtn" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Support this app</a>
+    </div>
     <p class="bless">God Bless</p>
   </div>
 </div>
@@ -433,6 +442,8 @@
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
+// Where "Support this app" goes. Leave empty to hide the button.
+const SUPPORT_URL = "https://paypal.me/connormeaton";
 let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, pecho: false, commas: true, theme: "dark", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
@@ -897,6 +908,7 @@ const SOUNDS = {
   solo_t:   { name: "Solo · tenor",    file: "solo_tenor",     gain: 22, wet: .34, second: 0, hold: true, range: [50, 62], ison: "solo_m" },
   harp:     { name: "Harp",        file: "orchestral_harp", gain: 9, pluck: true, accomp: true },   // accompaniment only
 };
+if (SUPPORT_URL) $("supportBtn").href = SUPPORT_URL; else $("support").hidden = true;
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.pipe;
 let ac = null, bus = null;
 function audio() {

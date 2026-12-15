@@ -107,6 +107,7 @@ async function browser() {
     check("home: everything fits on one screen, no scrolling", await b.eval(`document.scrollingElement.scrollHeight <= innerHeight + 1`));
     await b.eval(`$("aboutBtn").click()`);
     check("home: the ⓘ opens About", await b.eval(`$("aboutSheet").classList.contains("open") && $("aboutSheet").textContent.includes("Coverdale")`));
+    check("About ends with God Bless (and the support button only when a link is set)", await b.eval(`(SUPPORT_URL ? !$("support").hidden && $("supportBtn").href === SUPPORT_URL : $("support").hidden) && $("aboutSheet").querySelector(".bless").textContent === "God Bless"`));
     await b.eval(`closeSheets()`);
     await b.eval(`dialTo(23)`); await sleep(200);
     check("dial: turning to 23 offers Psalm 23 with its first line", await b.eval(`dialN === 23 && document.querySelector("#dial .dn.on").dataset.n === "23" && $("findOut").textContent.includes("The Lord is my shepherd")`));

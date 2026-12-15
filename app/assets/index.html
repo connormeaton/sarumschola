@@ -516,10 +516,11 @@ function step(d) {
 // shifted by at most a semitone to reach the notes in between. Notes cross-fade into each other so the line
 // stays smooth, and a little church acoustic sits around them.
 const SOUNDS = {
-  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 25,   wet: .36 },
-  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 23, wet: .36 },
-  organ:    { name: "Organ",       file: "church_organ", gain: 19,   wet: .42 },
-  recorder: { name: "Recorder",    file: "recorder",     gain: 27, wet: .32 },
+  // second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
+  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 21, wet: .36, second: .55 },
+  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .36, second: .55 },
+  organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45 },
+  recorder: { name: "Recorder",    file: "recorder",     gain: 27, wet: .32, second: 0 },
 };
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.oohs;
 let ac = null, bus = null;
@@ -617,9 +618,24 @@ function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons) {
   if (legatoIn && cons) {                                           // a new syllable on a new note opens from its consonant
     f.frequency.setValueAtTime(MOUTH[cons].hz, t0); f.frequency.setTargetAtTime(OPEN, at, .045);
   }
+  // a second singer: the neighbouring recording, a few cents off and a hair late, a little quieter: two voices, not one
   src.connect(f); f.connect(g); g.connect(bus.dry); g.connect(bus.verb);
   src.start(Math.max(c.currentTime, t0), OFFSET);
-  return { src, f, g, m, k, at, t0, lvl };
+  let src2 = null;
+  if (snd().second) {
+    const k2 = keys.filter(x => x !== k).reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
+    const g2 = c.createGain(), rate2 = Math.pow(2, (m - k2) / 12), t2 = t0 + .018;
+    src2 = c.createBufferSource();
+    src2.buffer = set[k2]; src2.loop = true; src2.loopStart = set[k2].loopFrom; src2.loopEnd = set[k2].loopTo;
+    src2.detune.value = 7; g2.gain.value = snd().second;
+    if (legatoIn && fromM != null && fromM !== m) {
+      src2.playbackRate.setValueAtTime(rate2 * Math.pow(2, (fromM - m) / 12), t2);
+      src2.playbackRate.setTargetAtTime(rate2, t2, .03);
+    } else src2.playbackRate.value = rate2;
+    src2.connect(g2); g2.connect(f);
+    src2.start(Math.max(c.currentTime, t2), OFFSET + .5);
+  }
+  return { src, src2, f, g, m, k, at, t0, lvl };
 }
 // A new syllable on the same note. A singer's consonant briefly closes the mouth, so the sound grows softer *and* darker,
 // then opens and leans into the vowel: a t or k nearly stops it, an m or l muffles it, a syllable starting with a vowel
@@ -641,7 +657,7 @@ function endNote(n, end, { legatoOut = false, tail = null } = {}) {
   const release = legatoOut ? .06 : { comma: .32, breath: .4, end: .6, final: 1.1 }[tail] || .12;
   const fadeAt = end - (legatoOut ? .03 : .04);
   n.g.gain.setTargetAtTime(0, fadeAt, release);                  // fade away (exponential, like a voice or a pipe dying)
-  n.src.stop(fadeAt + 6 * release + .02);
+  n.src.stop(fadeAt + 6 * release + .02); n.src2?.stop(fadeAt + 6 * release + .02);
 }
 // can this sounding note carry on through another syllable? (yes, if it's the same pitch)
 const canHold = (n, m) => n && n.m === m;
@@ -768,12 +784,12 @@ function stop(quiet) {
   if (voice) {
     const t = ac.currentTime;
     // the note being sung fades over a moment (its echo rings on); notes not yet begun are dropped
-    voice.srcs.forEach(({ src, at }) => {
+    voice.srcs.forEach(({ src, src2, g, at }) => {
       try {
-        if (at > t + .02) { src.stop(t); return; }
-        const fade = ac.createGain(); src.disconnect(); src.connect(fade);
+        if (at > t + .02) { src.stop(t); src2?.stop(t); return; }
+        const fade = ac.createGain(); g.disconnect(); g.connect(fade);
         fade.connect(bus.dry); fade.connect(bus.verb);
-        fade.gain.setValueAtTime(1, t); fade.gain.setTargetAtTime(0, t, .12); src.stop(t + .7);
+        fade.gain.setValueAtTime(1, t); fade.gain.setTargetAtTime(0, t, .12); src.stop(t + .7); src2?.stop(t + .7);
       } catch (e) {}
     });
     voice = null;

@@ -589,11 +589,11 @@ function step(d) {
 const SOUNDS = {
   // organ: played as an organist would: a pipe speaks at one level, holds through repeated syllables on its note,
 //   and has no consonants. second: a second voice (or, on the organ, a céleste rank) at this level against the first; none for a solo recorder
-  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 21, wet: .36, second: .55 },
-  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 19, wet: .36, second: .55 },
-  pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 28, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
+  oohs:     { name: "Choir · ooh", file: "voice_oohs",   gain: 14, wet: .36, second: .55 },
+  aahs:     { name: "Choir · aah", file: "choir_aahs",   gain: 15, wet: .36, second: .55 },
+  pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 25, wet: .45, second: 0, organ: true },   // a real Gedackt 8'
   organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
-  recorder: { name: "Recorder",    file: "recorder",     gain: 27, wet: .32, second: 0 },
+  recorder: { name: "Recorder",    file: "recorder",     gain: 22, wet: .32, second: 0 },
 };
 const snd = () => SOUNDS[cfg.sound] || SOUNDS.pipe;
 let ac = null, bus = null;
@@ -608,19 +608,20 @@ function session(type) { try { if (navigator.audioSession) navigator.audioSessio
 function makeBus(c) {
   const out = c.createDynamicsCompressor(), dry = c.createGain(), verb = c.createConvolver(), wet = c.createGain();
   out.threshold.value = -16; out.ratio.value = 3; out.attack.value = .01; out.release.value = .25;
-  verb.buffer = churchImpulse(c, 4.2);
+  verb.buffer = churchImpulse(c, 6.5);
   dry.connect(out); verb.connect(wet); wet.connect(out); out.connect(c.destination);
   return { dry, verb, wet };
 }
-// a made-up stone room: decaying noise that grows darker as it fades
+// a made-up cathedral: a moment's pause before the stone answers (pre-delay), then a long tail that
+// grows darker as it fades (high frequencies die first), slightly different in each ear
 function churchImpulse(c, secs) {
-  const n = Math.floor(c.sampleRate * secs), buf = c.createBuffer(2, n, c.sampleRate);
+  const r = c.sampleRate, pre = Math.round(.035 * r), n = Math.floor(r * secs), buf = c.createBuffer(2, pre + n, r);
   for (let ch = 0; ch < 2; ch++) {
-    const d = buf.getChannelData(ch); let y = 0;
+    const d = buf.getChannelData(ch); let y = 0, z = 0;
     for (let i = 0; i < n; i++) {
-      const t = i / n, a = 0.5 * Math.pow(1 - t, 0.7) + 0.02;
-      y += a * ((Math.random() * 2 - 1) - y);
-      d[i] = y * Math.pow(1 - t, 2.6) * (i < c.sampleRate * .015 ? i / (c.sampleRate * .015) : 1);
+      const t = i / n, a = 0.42 * Math.pow(1 - t, 1.4) + 0.012;      // smoothing grows as the tail fades: darker
+      y += a * ((Math.random() * 2 - 1) - y); z += a * (y - z);       // two poles: a gentler, warmer roll-off
+      d[pre + i] = z * 1.6 * Math.pow(1 - t, 2.2) * (i < r * .02 ? i / (r * .02) : 1);
     }
   }
   return buf;
@@ -694,21 +695,28 @@ function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons) {
   // a second singer: the neighbouring recording, a few cents off and a hair late, a little quieter: two voices, not one
   src.connect(f); f.connect(g); g.connect(bus.dry); g.connect(bus.verb);
   src.start(Math.max(c.currentTime, t0), OFFSET);
-  let src2 = null;
+  // a choir, not a soloist: more singers on neighbouring recordings, each a few cents off and a hair late,
+  // standing a little apart (left, right, centre) as across a chancel
+  const all = [src];
   if (snd().second) {
-    const k2 = keys.filter(x => x !== k).reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
-    const g2 = c.createGain(), rate2 = Math.pow(2, (m - k2) / 12), t2 = t0 + .018;
-    src2 = c.createBufferSource();
-    src2.buffer = set[k2]; src2.loop = true; src2.loopStart = set[k2].loopFrom; src2.loopEnd = set[k2].loopTo;
-    src2.detune.value = 7; g2.gain.value = snd().second;
-    if (legatoIn && fromM != null && fromM !== m) {
-      src2.playbackRate.setValueAtTime(rate2 * Math.pow(2, (fromM - m) / 12), t2);
-      src2.playbackRate.setTargetAtTime(rate2, t2, .03);
-    } else src2.playbackRate.value = rate2;
-    src2.connect(g2); g2.connect(f);
-    src2.start(Math.max(c.currentTime, t2), OFFSET + .5);
+    const pan = (node, x) => { const p = c.createStereoPanner(); p.pan.value = x; node.disconnect(); node.connect(p); p.connect(f); };
+    pan(src, -.25);
+    const near = keys.filter(x => x !== k).sort((a, b) => Math.abs(a - m) - Math.abs(b - m));
+    [[near[0], 7, .018, snd().second, .32, OFFSET + .5], [k, -9, .034, snd().second * .7, .02, OFFSET + 1.1]].forEach(([kk, cents, delay, level, x, from]) => {
+      const s2 = c.createBufferSource(), g2 = c.createGain(), r2 = Math.pow(2, (m - kk) / 12), t2 = t0 + delay;
+      s2.buffer = set[kk]; s2.loop = true; s2.loopStart = set[kk].loopFrom; s2.loopEnd = set[kk].loopTo;
+      s2.detune.value = cents; g2.gain.value = level;
+      if (legatoIn && fromM != null && fromM !== m) {
+        s2.playbackRate.setValueAtTime(r2 * Math.pow(2, (fromM - m) / 12), t2);
+        s2.playbackRate.setTargetAtTime(r2, t2, .03);
+      } else s2.playbackRate.value = r2;
+      const p2 = c.createStereoPanner(); p2.pan.value = x;
+      s2.connect(g2); g2.connect(p2); p2.connect(f);
+      s2.start(Math.max(c.currentTime, t2), from);
+      all.push(s2);
+    });
   }
-  return { src, src2, f, g, m, k, at, t0, lvl };
+  return { src, all, f, g, m, k, at, t0, lvl };
 }
 // A new syllable on the same note. A singer's consonant briefly closes the mouth, so the sound grows softer *and* darker,
 // then opens and leans into the vowel: a t or k nearly stops it, an m or l muffles it, a syllable starting with a vowel
@@ -730,7 +738,7 @@ function endNote(n, end, { legatoOut = false, tail = null } = {}) {
   const release = legatoOut ? .06 : { comma: .32, breath: .4, end: .6, final: 1.1 }[tail] || .12;
   const fadeAt = end - (legatoOut ? .03 : .04);
   n.g.gain.setTargetAtTime(0, fadeAt, release);                  // fade away (exponential, like a voice or a pipe dying)
-  n.src.stop(fadeAt + 6 * release + .02); n.src2?.stop(fadeAt + 6 * release + .02);
+  n.all.forEach(x => x.stop(fadeAt + 6 * release + .02));
 }
 // can this sounding note carry on through another syllable? (yes, if it's the same pitch)
 const canHold = (n, m) => n && n.m === m;
@@ -874,15 +882,15 @@ function stop(quiet) {
   if (voice) {
     const t = ac.currentTime;
     // the note being sung fades over a moment (its echo rings on); notes not yet begun are dropped
-    voice.srcs.forEach(({ src, src2, g, at }) => {
+    voice.srcs.forEach(({ all, g, at }) => {
       try {
-        if (at > t + .02) { src.stop(t); src2?.stop(t); return; }
+        if (at > t + .02) { all.forEach(x => x.stop(t)); return; }
         const fade = ac.createGain(); g.disconnect(); g.connect(fade);
         fade.connect(bus.dry); fade.connect(bus.verb);
-        fade.gain.setValueAtTime(1, t); fade.gain.setTargetAtTime(0, t, .12); src.stop(t + .7); src2?.stop(t + .7);
+        fade.gain.setValueAtTime(1, t); fade.gain.setTargetAtTime(0, t, .12); all.forEach(x => x.stop(t + .7));
       } catch (e) {}
     });
-    if (voice.drone) { const d = voice.drone; d.g.gain.cancelScheduledValues(t); d.g.gain.setTargetAtTime(0, t, .5); d.src.stop(t + 3); d.src2?.stop(t + 3); }
+    if (voice.drone) { const d = voice.drone; d.g.gain.cancelScheduledValues(t); d.g.gain.setTargetAtTime(0, t, .5); d.all.forEach(x => x.stop(t + 3)); }
     voice = null;
   }
   clearInterval(timer); cancelAnimationFrame(raf);

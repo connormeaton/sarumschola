@@ -22,4 +22,5 @@ thirty-day cycle, with today's Morning and Evening Prayer psalms on the front pa
 - Psalm tone formulas: [jgabc](https://github.com/bbloomf/jgabc) by Benjamin Bloomfield (public domain).
 - Syllable stresses: the CMU Pronouncing Dictionary (BSD licence).
 - Voices and instruments: the Fluid R3 GM soundfont by Frank Wen (CC BY 3.0), via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts); packed by `tools/build_samples.py`.
+- Pipe organ: the Gedackt 8' of the Bureå Funeral Chapel organ (Sweden), from the sample set by Lars Palo ([familjenpalo.se/vpo](https://familjenpalo.se/vpo/)), licensed [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/se/). Samples trimmed, looped, retuned and re-encoded by `tools/build_organ.py`; the derived `samples/pipe_organ.js` is under the same licence.
 - Fonts: EB Garamond and Cinzel Decorative (SIL Open Font Licence).

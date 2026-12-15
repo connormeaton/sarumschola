@@ -8,7 +8,7 @@ async function launch({ width = 412, height = 900, port = 9333 + Math.floor(Math
   const proc = spawn(CHROME, ["--headless=new", "--disable-gpu", `--remote-debugging-port=${port}`, `--user-data-dir=${dir}`,
     "--autoplay-policy=no-user-gesture-required", "--mute-audio", "--allow-file-access-from-files", `--window-size=${width},${height}`, "about:blank"], { stdio: "ignore" });
   let target;
-  for (let i = 0; i < 50 && !target; i++) {
+  for (let i = 0; i < 200 && !target; i++) {
     await sleep(150);
     try { target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find(t => t.type === "page"); } catch (e) {}
   }

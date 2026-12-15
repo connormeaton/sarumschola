@@ -27,7 +27,7 @@
           --glass-r: #d0384d; --glass-b: #4a72c4; --glass-g: #e8b947; --glass-v: #8a5fb3; --lead: #0d0a08; color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-padding-top: 146px; }
-  body { margin: 0; color: var(--ink); line-height: 1.4; min-height: 100vh;
+  body { margin: 0; color: var(--ink); line-height: 1.4;
          background: linear-gradient(180deg, var(--paper) 0%, var(--deep) 100%) fixed;
          font-family: "EB Garamond", "Noto Serif", Georgia, serif; font-size: 18px;
          -webkit-user-select: none; user-select: none; }
@@ -100,12 +100,23 @@
   /* ---------- psalm ---------- */
   body.psalm { padding-bottom: calc(86px + env(safe-area-inset-bottom)); }
   /* home fits one screen: the masthead takes whatever height the two cards leave */
-  #homeView { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  #homeView { min-height: var(--vh, 100vh); display: flex; flex-direction: column; }
   #homeView .masthead { flex: 1 1 auto; min-height: calc(170px + env(safe-area-inset-top)); }
   #homeView .wrap { flex: none; width: 100%; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   #homeView h2 { margin: 14px 4px 8px; }
   .iconbtn.corner.left { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; z-index: 1; }
-  #aboutSheet .about { padding: 0 4px 8px; text-align: left; }
+  #aboutSheet .about { padding: 0 6px 10px; text-align: left; font-style: normal; color: var(--ink); font-size: 17.5px; line-height: 1.45; }
+  #aboutSheet .about p { margin: 0 0 6px; }
+  #aboutSheet .about .lead { font-size: 19px; text-align: center; margin: 0 6px 14px; color: var(--ink); }
+  #aboutSheet h4 { font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; }
+  #aboutSheet ul { list-style: none; margin: 0; padding: 0; }
+  #aboutSheet li { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--rule); }
+  #aboutSheet li:first-child { border-top: none; }
+  #aboutSheet li { align-items: flex-start; }
+  #aboutSheet li b { flex: none; width: 24px; padding-top: 3px; }
+  #aboutSheet li svg { width: 20px; height: 20px; fill: none; stroke: var(--accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  #aboutSheet li svg .f { fill: var(--accent); stroke: none; }
+  #aboutSheet .credits { font-size: 14.5px; color: var(--soft); line-height: 1.5; }
   body:not(.psalm) #psalmView, body:not(.psalm) #player, body.psalm #homeView { display: none; }
   .top { position: sticky; top: 0; z-index: 5; background: var(--bar); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
          border-bottom: 1px solid var(--rule); padding: env(safe-area-inset-top) 0 0; }
@@ -129,10 +140,13 @@
            -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent); mask-image: linear-gradient(180deg, #000 55%, transparent); transition: opacity .25s; }
   .hdart svg { width: 100%; height: 100%; display: block; }
   .masthead { display: flex; flex-direction: column; justify-content: center; padding-bottom: 10px; }
-  @media (max-height: 760px) { .masthead h1 { font-size: 38px; } .masthead .langchips { margin-top: 6px; } }
-  @media (max-height: 600px) { .masthead p { display: none; } .masthead h1 { font-size: 30px !important; } #homeView h2 { margin: 8px 4px 5px !important; }
-    #homeView .masthead { min-height: calc(130px + env(safe-area-inset-top)); } .today { padding-top: 8px; } .dial .dn { height: 54px; } }
-  @media (max-height: 680px) { .masthead h1 { font-size: 33px; } .masthead p { font-size: 16px; } #homeView h2 { margin: 10px 4px 6px; } .office { padding: 9px 4px; } }
+  /* steps of compactness, added one at a time by fitHome() until the home page fits the screen */
+  body.fit1 .masthead h1 { font-size: 38px; } body.fit1 .masthead .langchips { margin-top: 6px; }
+  body.fit2 .masthead h1 { font-size: 33px; } body.fit2 .masthead p { font-size: 16px; } body.fit2 #homeView h2 { margin: 10px 4px 6px; } body.fit2 .office { padding: 9px 4px; }
+  body.fit2 #homeView .masthead { min-height: calc(140px + env(safe-area-inset-top)); }
+  body.fit3 .masthead p { display: none; } body.fit3 .masthead h1 { font-size: 30px; } body.fit3 #homeView h2 { margin: 8px 4px 5px; }
+  body.fit3 #homeView .masthead { min-height: calc(110px + env(safe-area-inset-top)); } body.fit3 .today { padding-top: 8px; } body.fit3 .dial .dn { height: 54px; }
+  body.fit4 #homeView .masthead { min-height: 0; padding-top: calc(10px + env(safe-area-inset-top)); } body.fit4 .hdart { display: none; } body.fit4 .office { padding: 7px 4px; }
   .hdtext { position: relative; }
   .hdtext p { text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
   .hdart { --op: .22; } html[data-theme="dark"] .hdart { --op: .5; }
@@ -338,11 +352,26 @@
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
 </div>
-<div class="sheet" id="aboutSheet"><div class="grab"></div><h3>About Sarum Schola</h3><div class="about">The psalms in English are Coverdale’s, as in the Book of Common Prayer (1662); in Latin, the Vulgate
-      (the Gallican psalter of the Roman Breviary), accented as in Divinum Officium (MIT licence). Either way the psalter is read through once a month.
-      Tap a verse to begin singing there; the note being sung lights up as it goes.<br>
-      Tone formulas from jgabc (public domain); syllable stresses from the CMU Pronouncing Dictionary;
-      pipe organ sampled by Lars Palo (CC BY-SA 2.5); voices from VocalSet (CC BY 4.0); organ and harp from the Fluid R3 soundfont by Frank Wen (CC BY 3.0).</div></div>
+<div class="sheet" id="aboutSheet"><div class="grab"></div><h3>About Sarum Schola</h3>
+  <div class="about">
+    <p class="lead">Sing the psalms the way choirs and monasteries have for over a thousand years: to the Gregorian psalm tones, the simple melodies of plainchant.</p>
+    <h4>How to use it</h4>
+    <ul>
+      <li><b><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" class="f"/></svg></b><span>Press play on <i>Morning</i> or <i>Evening Prayer</i> for today’s psalms, or turn the dial to any psalm.</span></li>
+      <li><b><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></b><span>Sing along: each syllable and note lights up as it’s sung.</span></li>
+      <li><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" class="f"/><circle cx="12" cy="12" r="7.5"/></svg></b><span>Tap a verse to start there; drag the lit word to move back or ahead.</span></li>
+      <li><b><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></b><span><i>Practise</i> repeats a passage until you have it.</span></li>
+      <li><b><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></b><span>In settings, choose your voice, the sound (organ or voice), and the pace.</span></li>
+    </ul>
+    <h4>A month of psalms</h4>
+    <p>All 150 psalms are sung through once a month, a few each morning and evening, as the Book of Common Prayer sets them out. Each date has its own; the calendar shows any day.</p>
+    <h4>English or Latin</h4>
+    <p><i>English</i> is Miles Coverdale’s translation from the Book of Common Prayer (1662). <i>Latin</i> is the Vulgate, as sung in the Roman Breviary.</p>
+    <h4>With thanks</h4>
+    <p class="credits">Latin text and accents: Divinum Officium (MIT). Tone formulas: jgabc (public domain). Stresses: CMU Pronouncing Dictionary.
+      Pipe organ: Lars Palo (CC BY-SA 2.5). Voices: VocalSet (CC BY 4.0). Organ and harp: Fluid R3, Frank Wen (CC BY 3.0).</p>
+  </div>
+</div>
 <div class="sheet" id="calSheet"><div class="grab"></div>
   <div class="calhead"><button class="daynav" data-cal="-1" aria-label="Previous month">‹</button><h3 id="calTitle"></h3><button class="daynav" data-cal="1" aria-label="Next month">›</button></div>
   <div class="cal" id="cal"></div>
@@ -376,6 +405,7 @@ function applyTheme() {
   const dark = cfg.theme === "dark" || (cfg.theme === "auto" && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]').content = dark ? "#1b1613" : "#f5ecdc";
+  try { window.Android?.setTheme?.(dark); } catch (e) {}
   if (staffReady) drawStaff();
 }
 applyTheme();
@@ -465,8 +495,19 @@ $("calSheet").addEventListener("click", e => {
   const d = e.target.closest("[data-day]"); if (d) { homeDay = +d.dataset.day; renderToday(); renderCal(); setTimeout(closeSheets, 160); }
 });
 $("aboutBtn").onclick = () => openSheet("aboutSheet");
+// make the home page exactly the visible height (100vh on Android counts the hidden toolbar), then tighten it a step
+// at a time until nothing scrolls: screens, browser bars and the system font size all differ
+const FITS = ["fit1", "fit2", "fit3", "fit4"];
+function fitHome() {
+  if (unit >= 0) return;
+  document.documentElement.style.setProperty("--vh", innerHeight + "px");
+  document.body.classList.remove(...FITS);
+  for (const c of FITS) { if (document.scrollingElement.scrollHeight <= innerHeight + 1) break; document.body.classList.add(c); }
+}
+addEventListener("resize", () => { if (unit < 0) fitHome(); });
+document.fonts?.ready.then(fitHome);
 function renderHome() {
-  renderToday(); renderFind(); requestAnimationFrame(() => dialTo(dialN));
+  renderToday(); renderFind(); requestAnimationFrame(() => { dialTo(dialN); fitHome(); });
 }
 document.addEventListener("click", e => {
   const o = e.target.closest("[data-office]");
@@ -581,7 +622,7 @@ function drawDesign() {
 drawDesign();
 
 function goHome() { stop(); document.body.classList.remove("psalm"); unit = -1; if (cfg.last && U[cfg.last.unit]) dialN = U[cfg.last.unit].ps;
-  renderFind(); requestAnimationFrame(() => dialTo(dialN)); window.scrollTo(0, 0); }
+  renderFind(); requestAnimationFrame(() => { dialTo(dialN); fitHome(); }); window.scrollTo(0, 0); }
 
 const svgUrl = svg => `url("data:image/svg+xml,${encodeURIComponent(svg).replace(/'/g, "%27")}")`;
 const S = 5;                                  // half the gap between staff lines, in px

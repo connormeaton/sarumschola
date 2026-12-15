@@ -437,7 +437,8 @@ let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follo
                         JSON.parse(localStorage.getItem(KEY) || "{}"));
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
-if (!["pipe", "organ", "solo_m", "solo_t"].includes(cfg.sound)) cfg.sound = "pipe";   // sounds that have been retired
+if (cfg.sound === "solo_m") cfg.sound = "solo_t";                                        // the baritone is no longer offered
+if (!["pipe", "organ", "solo_t"].includes(cfg.sound)) cfg.sound = "pipe";   // sounds that have been retired
 if (!["en", "la"].includes(cfg.lang)) cfg.lang = "en";
 if (!cfg.look2) { cfg.look2 = true; cfg.theme = "dark"; cfg.logo = "r1"; cfg.head = "stone"; save(); }   // the chosen look: dark, rose R1, stone tracery
 const LANGS = [["en", "English · 1662"], ["la", "Latin · Vulgate"]];
@@ -892,7 +893,7 @@ const SOUNDS = {
   organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .42, second: .45, organ: true },
   // solo singers (VocalSet, straight tone): range = where their real notes lie for the reciting tone; they sing in
   // whichever octave fits it (as men and women sing chant an octave apart). ison: who holds the drone beneath them.
-  solo_m:   { name: "Solo · baritone", file: "solo_male",      gain: 23, wet: .34, second: 0, hold: true, range: [50, 62] },
+  solo_m:   { name: "Solo · baritone", file: "solo_male",      gain: 23, wet: .34, second: 0, hold: true, range: [50, 62], hidden: true },   // not offered; only holds the drone under the tenor
   solo_t:   { name: "Solo · tenor",    file: "solo_tenor",     gain: 22, wet: .34, second: 0, hold: true, range: [50, 62], ison: "solo_m" },
   harp:     { name: "Harp",        file: "orchestral_harp", gain: 9, pluck: true, accomp: true },   // accompaniment only
 };
@@ -1397,7 +1398,7 @@ function renderSettings() {
   $("voiceChips").innerHTML = VOICES.map(([n, m]) => `<button class="chip ${cfg.recite === m ? "on" : ""}" data-recite="${m}">${n}</button>`).join("");
   $("themeChips").innerHTML = [["auto", "Match device"], ["light", "Light"], ["dark", "Dark"]]
     .map(([k, n]) => `<button class="chip ${cfg.theme === k ? "on" : ""}" data-theme="${k}">${n}</button>`).join("");
-  $("soundChips").innerHTML = Object.entries(SOUNDS).filter(([k, v]) => !v.accomp).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
+  $("soundChips").innerHTML = Object.entries(SOUNDS).filter(([k, v]) => !v.accomp && !v.hidden).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
   $("speedOut").textContent = SPEEDS[cfg.speed][0];
   renderLang();
   $("headChips").innerHTML = Object.entries(HEADS).map(([k, v]) => `<button class="chip ${cfg.head === k ? "on" : ""}" data-head="${k}">${v[0]}</button>`).join("");

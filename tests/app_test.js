@@ -26,6 +26,20 @@ check("every verse has two halves", PSALTER.units.every(u => u.v.every(v => v[1]
 const sy = C.syllables(unit(23).v[0][2]);
 check("syllables and stresses: 'there-fore can I 'lack 'noth-ing", sy.map(s => (s.stress ? "'" : "") + s.t).join(" ") === "'there fore can I 'lack 'noth ing.");
 
+// ---- the liturgical seasons (season.js)
+{ const S = require(path.join(A, "season.js")), on = (y, m, d) => S.seasonOf(new Date(y, m - 1, d)).name;
+  const easter = y => new Date(S.easterDay(y) * 864e5).toISOString().slice(0, 10);
+  check("Easter: 2026 Apr 5, 2027 Mar 28, 2038 Apr 25, 2285 Mar 22", easter(2026) === "2026-04-05" && easter(2027) === "2027-03-28" && easter(2038) === "2038-04-25" && easter(2285) === "2285-03-22");
+  check("2026–27: Advent from Nov 29, Christmas Dec 25 to Jan 10, Ordinary Time from Jan 11",
+    on(2026, 11, 28) === "Ordinary Time" && on(2026, 11, 29) === "Advent" && on(2026, 12, 24) === "Advent" && on(2026, 12, 25) === "Christmas" && on(2027, 1, 10) === "Christmas" && on(2027, 1, 11) === "Ordinary Time");
+  check("2027: Lent from Ash Wednesday Feb 10, Holy Week Mar 21–27, Easter Mar 28, Pentecost May 16, then Ordinary Time",
+    on(2027, 2, 9) === "Ordinary Time" && on(2027, 2, 10) === "Lent" && on(2027, 3, 20) === "Lent" && on(2027, 3, 21) === "Holy Week" && on(2027, 3, 27) === "Holy Week" &&
+    on(2027, 3, 28) === "Easter" && on(2027, 5, 15) === "Easter" && on(2027, 5, 16) === "Pentecost" && on(2027, 5, 17) === "Ordinary Time");
+  check("colours: Advent violet, Christmas white, Holy Week red, Ordinary Time green",
+    S.seasonOf(new Date(2026, 11, 15)).colour === "violet" && S.seasonOf(new Date(2026, 11, 26)).colour === "white" && S.seasonOf(new Date(2027, 2, 25)).colour === "red" && S.seasonOf(new Date(2027, 6, 1)).colour === "green");
+  check("Baptism of the Lord when Jan 6 is a Sunday (2030): Christmas runs to Jan 13", on(2030, 1, 13) === "Christmas" && on(2030, 1, 14) === "Ordinary Time");
+}
+
 // ---- pointing
 const p = (ps, v, tone, end, inton = true) => C.pointVerse(unit(ps).v[v - 1], inton && v === 1 ? 0 : 1, tone, end);
 let x = p(23, 1, "8", "G");
@@ -93,6 +107,10 @@ async function browser() {
     await b.open("file://" + path.join(A, "index.html"));
     for (let i = 0; i < 40 && !(await b.eval(`document.querySelectorAll("#dial .dn").length === 150`)); i++) await sleep(100);
     check("home: today's two offices; the 150 psalms ready to browse", await b.eval(`document.querySelectorAll("#today .office").length === 2 && document.querySelectorAll("#dial .dn").length === 150`));
+    check("home: the date shows today's season, and the accent takes its colour", await b.eval(`(() => { const s = seasonOf(new Date()), lbl = document.querySelector("#today .season");
+      return !!lbl && lbl.textContent.includes(s.name) && getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase() === SEASON_ACCENT[s.colour][document.documentElement.dataset.theme === "dark" ? "dark" : "light"]; })()`));
+    check("settings: a fixed colour brings back the original accent", await b.eval(`(() => { cfg.colour = "fixed"; applySeason(); const fixed = !document.documentElement.style.getPropertyValue("--accent");
+      cfg.colour = "season"; applySeason(); return fixed && !!document.documentElement.style.getPropertyValue("--accent"); })()`));
     check("home: dark, with the stone tracery behind the title and rose R1 in the O, by default", await b.eval(`document.documentElement.dataset.theme === "dark" && $("hdart").className.includes("stone") && $("homeRose").innerHTML === (d => (d.innerHTML = LOGOS.r1[1](), d.innerHTML))(document.createElement("span")) && !document.querySelector(".tryhint")`));
     await b.eval(`renderSettings(); document.querySelector('#headChips [data-head="wall"]').click(); document.querySelector('#logoChips [data-logo="r2"]').click()`);
     check("Settings: windows and rose can be changed, everywhere at once", await b.eval(`cfg.head === "wall" && $("hdart").className.includes("wall") && document.querySelector("#brand .rose").innerHTML === (d => (d.innerHTML = LOGOS.r2[1](), d.innerHTML))(document.createElement("span"))`));

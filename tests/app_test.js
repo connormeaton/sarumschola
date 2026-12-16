@@ -194,7 +194,7 @@ async function browser() {
     check("½ speed doubles the length of each beat", await b.eval(`(() => { const f = beat(); cfg.prate = 0; const h = beat(); cfg.prate = 2; return Math.abs(h - 2 * f) < 1e-9; })()`));
     await b.eval(`stop(); selectVerse(1, "end")`); await sleep(500);
     check("sound choices: pipe organ and organ only", await b.eval(`(renderSettings(), [...document.querySelectorAll("#soundChips [data-sound]")].map(x => x.dataset.sound).join() === "pipe,organ")`));
-    check("no next-psalm button in the player bar", await b.eval(`!document.getElementById("nextPs") && document.querySelectorAll("#player .row > *").length === 5`));
+    check("no next-psalm button in the player bar", await b.eval(`!document.getElementById("nextPs") && document.querySelectorAll("#player .row > *").length === 3`));
     check("practice card: the passage has two gold handles, the rest of the score faded", await b.eval(`document.querySelectorAll(".hdl").length === 2 && document.body.classList.contains("hassel") && getComputedStyle(document.querySelector('.syl[data-v="0"][data-h="0"][data-s="1"]')).opacity < .5`));
     { const h = JSON.parse(await b.eval(`(() => { const r = document.querySelector(".hdl.a").getBoundingClientRect(), t = cells[1][1][sel.a.s - 3].getBoundingClientRect();
         return JSON.stringify({ x: r.x + r.width / 2, y: r.y + r.height / 2, tx: t.x + t.width / 2, ty: t.y + t.height / 2, s: sel.a.s }); })()`));
@@ -209,8 +209,8 @@ async function browser() {
     check("changing the tone while practising keeps the passage, and loops it", await b.eval(`practice && sel.a.v === 2 && sel.a.s === 1 && sel.b.s === 4 && playing && looping && cursor.v === 2`));
     await b.eval(`stop(); $("setBtn").click(); $("gloriaSw").click(); $("gloriaSw").click(); closeSheets()`);
     check("a setting that re-draws the psalm keeps the practice passage", await b.eval(`sel.a.v === 2 && sel.a.s === 1 && sel.b.s === 4 && document.querySelectorAll(".syl.sel").length === 4`));
-    await b.eval(`$("tonePill").click(); document.querySelector('.trow[data-t="8"]').click(); stop(); selectVerse(3, "verse"); skipVerse(1)`);
-    check("next verse in practice goes on from the verse chosen", await b.eval(`sel.a.v === 4 && sel.part === "verse"`));
+    await b.eval(`$("tonePill").click(); document.querySelector('.trow[data-t="8"]').click(); stop(); selectVerse(3, "verse"); document.querySelector('.verse[data-verse="4"]').dispatchEvent(new MouseEvent("click", { bubbles: true }))`);
+    check("no verse arrows; tapping a verse in practice chooses it", !(await b.eval(`!!document.getElementById("prevV") || !!document.getElementById("nextV")`)) && await b.eval(`sel.a.v === 4 && sel.part === "verse"`));
     await b.eval(`stop(); goHome()`); await sleep(300);
     check("going home leaves practice (no extra space at the bottom of the home page)", await b.eval(`!practice && !document.body.classList.contains("practice") && document.documentElement.classList.contains("home")`));
     await b.eval(`openUnit(cfg.last.unit, {})`); await sleep(500);

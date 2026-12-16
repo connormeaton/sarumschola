@@ -298,11 +298,29 @@
            transform: translateY(105%); transition: transform .22s ease; max-width: 640px; margin: 0 auto; }
   body.sheet-open .scrim { display: block; }
   .sheet.open { transform: none; }
+  /* the tone picker */
+  .tlead { text-align: center; color: var(--soft); font-size: 15.5px; margin: -4px 8px 10px; line-height: 1.35; }
+  .tlead b { color: var(--ink); font-weight: 500; }
+  .tlist { display: flex; flex-direction: column; }
+  .trow { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 8px; border: none; border-radius: 12px; background: none; text-align: left; }
+  .trow + .trow { border-top: 1px solid var(--rule); border-radius: 0; }
+  .trow.on { background: color-mix(in srgb, var(--accent) 13%, transparent); border-radius: 12px; border-top-color: transparent; }
+  .trow.on + .trow { border-top-color: transparent; }
+  .tnum { width: 40px; flex: none; text-align: center; font-family: "Cinzel Decorative", "EB Garamond", serif; color: var(--accent); font-size: 19px; }
+  .tm { flex: 1; font-size: 17px; line-height: 1.15; min-width: 0; white-space: nowrap; }
+  .tm small { display: block; color: var(--soft); font-style: italic; font-size: 14.5px; white-space: nowrap; }
+  .tag { font-style: normal; font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--glass-g); border: 1px solid color-mix(in srgb, var(--glass-g) 55%, transparent);
+         border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 1px; }
+  .contour { flex: none; } .contour .ctn { stroke: var(--faint); stroke-width: 2; stroke-linecap: round; } .contour .cnt { fill: var(--soft); } .contour .cac { fill: var(--accent); }
+  .trow.on .contour .cnt { fill: var(--ink); }
+  .tck { width: 18px; flex: none; color: var(--accent); font-size: 18px; text-align: center; }
+  .tend { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 8px; padding: 12px 10px 4px; border: none; border-top: 1px solid var(--rule);
+          background: none; color: var(--soft); font-size: 16px; text-align: left; }
+  .tend b { color: var(--ink); font-weight: 500; } .tend .chev { color: var(--faint); }
+  .tends { padding: 8px 6px 0; gap: 7px; }
+  .thint { color: var(--faint); font-size: 13.5px; font-style: italic; margin: 8px 8px 0; line-height: 1.3; }
   .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 10px; }
   .sheet h3 { font-weight: 500; text-align: center; margin: 2px 0 12px; font-size: 20px; }
-  .tone { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--rule); }
-  .tone .tn { width: 92px; flex: none; font-size: 18px; }
-  .tone .tn small { display: block; color: var(--faint); font-size: 13px; font-style: italic; line-height: 1; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { border: 1px solid var(--faint); background: var(--paper); border-radius: 999px; padding: 4px 13px; font-size: 16px; min-width: 42px; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--card); }
@@ -386,7 +404,7 @@
 </div></div>
 
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="toneSheet"><div class="grab"></div><h3>Psalm tone</h3><div id="toneList"></div></div>
+<div class="sheet" id="toneSheet"><div class="grab"></div><h3>Choose a tone</h3><div id="toneList"></div></div>
 <div class="sheet" id="setSheet"><div class="grab"></div><h3>Singing</h3>
   <div class="setting col"><div class="lbl">Psalter<small>the words sung: Coverdale’s English (1662) or the Latin Vulgate</small></div><div class="chips langchips" id="langChips"></div></div>
   <div class="setting col"><div class="lbl">Your voice<small>sets the pitch to suit your range; fine-tune below</small></div>
@@ -819,7 +837,7 @@ function render() {
     const k = officeOf[unit], [d, o] = PSALTER.days[k];
     $("pCtx").textContent = `Appointed for Day ${d} at ${OFFICE[o]}`;
   }
-  $("tonePill").innerHTML = `${toneLabel(tone, ending)}<span>▾</span>`;
+  $("tonePill").innerHTML = `${isTrad(tone, ending) ? toneName(family(tone)) : toneLabel(tone, ending)}<span>▾</span>`;
   const verses = src.v.slice();
   if (cfg.gloria) (lat ? VULGATE : PSALTER).gloria.forEach(g => { const x = g.slice(); x.gloria = true; verses.push(x); });
   rawVerses = verses; pointed = new Array(verses.length);
@@ -1430,17 +1448,53 @@ function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add
 function openSheet(id) { document.querySelectorAll(".sheet").forEach(s => s.classList.toggle("open", s.id === id)); document.body.classList.add("sheet-open"); }
 function closeSheets() { document.querySelectorAll(".sheet").forEach(s => s.classList.remove("open")); document.body.classList.remove("sheet-open"); }
 const sheetOpen = () => document.body.classList.contains("sheet-open");
-function showTones() {
-  const [tone, ending] = toneOf(unit);
-  $("toneList").innerHTML = TONE_ORDER.map(t => {
-    const T = TONES[t];
-    return `<div class="tone"><div class="tn">${t === "per" ? "Peregrinus" : "Tone " + T.name}${T.note ? `<small>${T.note}</small>` : ""}</div><div class="chips">` +
-      Object.keys(T.ends).map(e => `<button class="chip ${t === tone && e === ending ? "on" : ""}" data-t="${t}" data-e="${e}">${e}</button>`).join("") + `</div></div>`;
-  }).join("") + `<div class="about" style="padding-top:12px">Each psalm starts on a suggested tone; your choice is remembered.</div>`;
-  openSheet("toneSheet");
+// The tone picker: the nine tunes, each with its mood and a little drawing of its shape; the psalm's own tone is
+// marked "suggested". Endings (which only change the last few notes) wait behind "change", the traditional one chosen.
+const MOOD = { "1": "serious, steady", "2": "sad, low", "3": "stirring, mystical", "4": "gentle, wistful", "5": "bright, joyful",
+               "6": "tender, devout", "7": "bold, triumphant", "8": "settled, complete", "per": "wandering, unusual" };
+const PICK = ["1", "2", "3", "4", "5", "6", "7", "8", "per"];
+const family = t => t === "4a" ? "4" : t;                         // Tone IV's two forms are one tone here
+const endsOf = t => t === "4" ? [...Object.keys(TONES["4"].ends).map(e => ["4", e]), ...Object.keys(TONES["4a"].ends).map(e => ["4a", e])]
+                              : Object.keys(TONES[t].ends).map(e => [t, e]);
+// the traditional ending: the psalm's own, if this is its tone; otherwise the tone's first
+const traditional = t => { const d = defaultTone(U[unit].ps); return family(d[0]) === t ? d : endsOf(t)[0]; };
+const toneName = t => t === "per" ? "Peregrinus" : "Tone " + TONES[t].name;
+const isTrad = (t, e) => { const d = traditional(family(t)); return d[0] === t && d[1] === e; };
+function contour(t, w, h) {
+  const T = TONES[t], f = formula(T.med), e = formula(Object.values(T.ends)[0]), ten = f.tenor.notes[0].p, pts = [];
+  f.inton.forEach(k => k.notes.forEach(n => pts.push([n.p, 0])));
+  pts.push(["tenor"]); f.cad.forEach(k => k.notes.forEach(n => pts.push([n.p, k.accent])));
+  pts.push(["gap"], ["tenor"]); e.cad.forEach(k => k.notes.forEach(n => pts.push([n.p, k.accent])));
+  const ps = pts.filter(p => typeof p[0] === "number").map(p => p[0]).concat([ten]);
+  const lo = Math.min(...ps), span = Math.max(4, Math.max(...ps) - lo), y = p => h - 4 - (p - lo) / span * (h - 8);
+  const dx = (w - 6) / pts.reduce((a, p) => a + (p[0] === "tenor" ? 3 : p[0] === "gap" ? 1.2 : 1), 0);
+  let x = 3, out = "";
+  for (const p of pts) {
+    if (p[0] === "tenor") { out += `<line class="ctn" x1="${x.toFixed(1)}" y1="${y(ten).toFixed(1)}" x2="${(x + 3 * dx - 2).toFixed(1)}" y2="${y(ten).toFixed(1)}"/>`; x += 3 * dx; }
+    else if (p[0] === "gap") x += 1.2 * dx;
+    else { out += `<rect class="${p[1] ? "cac" : "cnt"}" x="${x.toFixed(1)}" y="${(y(p[0]) - 2.2).toFixed(1)}" width="4.4" height="4.4" rx=".6"/>`; x += dx; }
+  }
+  return `<svg class="contour" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${out}</svg>`;
+}
+let endsOpen = false;
+function showTones() { endsOpen = false; renderTones(); openSheet("toneSheet"); }
+function renderTones() {
+  const [tone, ending] = toneOf(unit), cur = family(tone), sug = family(defaultTone(U[unit].ps)[0]);
+  const lead = `<p class="tlead">${unitTitle(unit)} is traditionally sung to <b>${toneName(sug)}</b>. Choose another only if you'd like a different tune.</p>`;
+  const rows = PICK.map(t => { const [tt, te] = traditional(t);
+    return `<button class="trow ${t === cur ? "on" : ""}" data-t="${tt}" data-e="${te}"><span class="tnum">${t === "per" ? "P" : TONES[t].name}</span>` +
+      `<span class="tm">${toneName(t)}${t === sug ? `<span class="tag">suggested</span>` : ""}<small>${MOOD[t]}</small></span>${contour(t, 84, 24)}<span class="tck">${t === cur ? "✓" : ""}</span></button>`; }).join("");
+  const endName = (t, e) => "ends on " + e.replace(/\d|\*/g, "").toUpperCase() + (/\d/.test(e) ? ` (${e.match(/\d/)[0]})` : /\*/.test(e) ? " (alt.)" : "");
+  const list = endsOf(cur), trad = traditional(cur);
+  const chips = [trad, ...list.filter(([t, e]) => !(t === trad[0] && e === trad[1]))]
+    .map(([t, e]) => `<button class="chip ${t === tone && e === ending ? "on" : ""}" data-t="${t}" data-e="${e}">${isTrad(t, e) ? "traditional" : endName(t, e)}</button>`).join("");
+  const endLine = list.length < 2 ? "" : `<button class="tend" id="tendBtn"><span>Ending · <b>${isTrad(tone, ending) ? "traditional" : endName(tone, ending)}</b></span><span class="chev">${endsOpen ? "close ▾" : "change ▸"}</span></button>` +
+    (endsOpen ? `<div class="chips tends">${chips}</div><p class="thint">The ending changes only the last few notes of each verse. Choirs choose it to lead into the antiphon they sing next; on its own, any ending sounds right.</p>` : "");
+  $("toneList").innerHTML = lead + `<div class="tlist">${rows}</div>` + endLine;
 }
 $("toneList").addEventListener("click", e => {
-  const b = e.target.closest(".chip"); if (!b) return;
+  if (e.target.closest("#tendBtn")) { endsOpen = !endsOpen; renderTones(); return; }
+  const b = e.target.closest(".trow, .chip"); if (!b) return;
   cfg.tones[unit] = [b.dataset.t, b.dataset.e]; save();
   const was = playing || document.body.classList.contains("loading"), at = cursor;
   stop(); render(); closeSheets();

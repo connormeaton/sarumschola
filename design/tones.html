@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarum Schola — a simpler tone picker</title>
+<style>
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond.ttf); font-weight: 400 800; }
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond-Italic.ttf); font-style: italic; }
+  @font-face { font-family: "Cinzel Decorative"; src: url(../app/assets/fonts/CinzelDecorative-Regular.ttf); }
+  :root { --paper:#1b1613; --card:#241e19; --ink:#ece1cf; --soft:#b4a48e; --faint:#7a6c5d; --deep:#130f0d; --rule:#372d26;
+          --accent:#d9868d; --gold:#e8b947; --staff:#6b5b4c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0d0a08; color: var(--ink); font-family: "EB Garamond", Georgia, serif; }
+  header.page { max-width: 1250px; margin: auto; padding: 26px 24px 4px; }
+  header.page h1 { font-weight: 500; margin: 0; font-size: 30px; }
+  header.page p { color: var(--soft); margin: 6px 0 0; font-size: 18px; max-width: 900px; line-height: 1.4; }
+  .row { display: flex; flex-wrap: wrap; gap: 34px; justify-content: center; padding: 22px; max-width: 1300px; margin: auto; }
+  .idea { width: 360px; }
+  .idea h2 { font-weight: 500; font-size: 22px; margin: 0 0 4px; }
+  .idea h2 b { color: var(--accent); font-weight: 500; }
+  .idea > p { margin: 0 0 12px; color: var(--soft); font-size: 16.5px; line-height: 1.4; min-height: 70px; }
+  .phone { width: 360px; height: 740px; border-radius: 34px; overflow: hidden; position: relative; background: linear-gradient(180deg, var(--paper), var(--deep));
+           box-shadow: 0 0 0 9px #241e19, 0 10px 40px rgba(0,0,0,.6); }
+  /* the psalm page behind, dimmed */
+  .behind { position: absolute; inset: 0; padding: 14px 18px; opacity: .35; }
+  .behind .brand { font-family: "Cinzel Decorative", serif; font-size: 13px; letter-spacing: .08em; text-align: center; }
+  .behind .t { font-size: 22px; text-align: center; margin-top: 2px; } .behind .t i { display: block; color: var(--soft); font-size: 15px; }
+  .behind .pill { margin: 12px auto; width: max-content; border: 1px solid var(--faint); border-radius: 999px; padding: 3px 14px; color: var(--accent); }
+  .behind .ln { height: 2px; background: var(--staff); margin: 22px 0; opacity: .6; box-shadow: 0 7px 0 var(--staff), 0 14px 0 var(--staff), 0 21px 0 var(--staff); }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.45); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 16px 18px; max-height: 92%; overflow: hidden; }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 10px; }
+  .sheet h3 { font-weight: 500; text-align: center; margin: 0 0 2px; font-size: 21px; }
+  .lead { text-align: center; color: var(--soft); font-size: 15.5px; margin: 0 8px 10px; line-height: 1.35; }
+  .lead b { color: var(--ink); font-weight: 500; }
+  .num { font-family: "Cinzel Decorative", serif; color: var(--accent); }
+  .tag { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); border: 1px solid rgba(232,185,71,.5); border-radius: 999px; padding: 0 7px; margin-left: 6px; vertical-align: 2px; }
+  svg.contour { display: block; }
+  svg.contour .tn { stroke: var(--faint); } svg.contour .nt { fill: var(--soft); } svg.contour .ac { fill: var(--accent); }
+  .on svg.contour .nt { fill: var(--ink); }
+  /* A: plain list */
+  .list .r { display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 12px; }
+  .list .r + .r { border-top: 1px solid var(--rule); }
+  .list .r.on { background: rgba(217,134,141,.13); border-color: transparent; }
+  .list .r.on + .r { border-top-color: transparent; }
+  .list .n { width: 38px; text-align: center; font-size: 19px; }
+  .list .m { flex: 1; font-size: 17px; line-height: 1.15; } .list .m small { display: block; white-space: nowrap; color: var(--soft); font-style: italic; font-size: 14.5px; }
+  .list .ck { width: 18px; color: var(--accent); font-size: 18px; text-align: center; }
+  .ending { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding: 10px 10px 0; border-top: 1px solid var(--rule); color: var(--soft); font-size: 16px; }
+  .ending b { color: var(--ink); font-weight: 500; }
+  .ending .chev { color: var(--faint); }
+  .ends { display: flex; flex-wrap: wrap; gap: 7px; padding: 8px 6px 0; }
+  .chip { border: 1px solid var(--faint); background: var(--paper); border-radius: 999px; padding: 3px 12px; font-size: 15.5px; color: var(--ink); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  .chip small { color: inherit; opacity: .75; }
+  .hint { color: var(--faint); font-size: 13.5px; font-style: italic; padding: 6px 8px 0; line-height: 1.3; }
+  /* B: suggested + grid */
+  .hero { border: 1px solid var(--rule); border-radius: 16px; padding: 12px 14px; margin: 4px 0 12px; background: var(--paper); text-align: center; }
+  .hero .n { font-size: 30px; line-height: 1; }
+  .hero .m { font-size: 18px; margin-top: 2px; } .hero .m i { color: var(--soft); }
+  .hero .row2 { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+  .btn { border: 1px solid var(--faint); border-radius: 999px; padding: 5px 14px; font-size: 15.5px; background: none; color: var(--ink); display: inline-flex; gap: 6px; align-items: center; }
+  .btn.main { background: var(--accent); border-color: var(--accent); color: var(--card); }
+  .sub { color: var(--soft); font-size: 14px; letter-spacing: .12em; text-transform: uppercase; text-align: center; margin: 4px 0 8px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .tile { border: 1px solid var(--rule); border-radius: 12px; padding: 8px 4px 6px; text-align: center; background: var(--paper); }
+  .tile .n { font-size: 18px; } .tile .w { font-size: 14px; color: var(--soft); font-style: italic; line-height: 1.1; margin-top: 1px; }
+  .tile svg { margin: 4px auto 0; }
+  .tile.on { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+  .tile.sug .n::after { content: "•"; color: var(--gold); margin-left: 3px; }
+  .link { text-align: center; color: var(--soft); font-size: 15px; margin-top: 12px; text-decoration: underline; text-decoration-color: var(--faint); text-underline-offset: 3px; }
+  /* C: swipe cards */
+  .deck { position: relative; height: 330px; margin: 6px -16px 0; overflow: hidden; }
+  .card { position: absolute; top: 8px; width: 232px; height: 300px; border-radius: 20px; background: var(--paper); border: 1px solid var(--rule); padding: 16px 14px; text-align: center; }
+  .card.mid { left: 64px; box-shadow: 0 8px 26px rgba(0,0,0,.45); border-color: rgba(217,134,141,.6); }
+  .card.l { left: -180px; opacity: .45; transform: scale(.9); } .card.r { left: 308px; opacity: .45; transform: scale(.9); }
+  .card .n { font-size: 44px; line-height: 1; } .card .m { font-size: 20px; margin-top: 4px; } .card .m i { display: block; color: var(--soft); font-size: 16px; }
+  .card svg { margin: 14px auto 10px; }
+  .dots { display: flex; justify-content: center; gap: 6px; margin: 2px 0 8px; } .dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--rule); } .dots span.on { background: var(--accent); }
+  .use { display: flex; justify-content: center; gap: 10px; }
+  /* D: by mood */
+  .mood .r { display: flex; align-items: center; gap: 12px; padding: 8px 10px; border-radius: 12px; }
+  .mood .r + .r { border-top: 1px solid var(--rule); }
+  .mood .r.on { background: rgba(217,134,141,.13); }
+  .mood .w { flex: 1; font-size: 18px; } .mood .w small { color: var(--faint); font-size: 14px; margin-left: 6px; }
+  .mood .play { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--faint); display: grid; place-items: center; }
+  .mood .play svg { width: 11px; height: 11px; fill: var(--accent); }
+  .note { max-width: 1250px; margin: 0 auto 40px; padding: 0 24px; color: var(--soft); font-size: 16.5px; line-height: 1.5; }
+</style>
+<script src="../app/assets/chant.js"></script>
+</head>
+<body>
+<header class="page">
+  <h1>A simpler tone picker</h1>
+  <p>Four ways to make it clearer. Each tone shows a few words about its mood and a tiny drawing of its tune (drawn from the app's real tones: the reciting note as a line, the turns of the tune as dots, accents in rose). The endings are tucked away; the usual one is chosen for you. Shown on Psalm 23, which comes in Tone VII.</p>
+</header>
+<div class="row" id="row"></div>
+<p class="note">In every version, Tone IV's two forms are shown as one Tone IV (their endings are listed together), and choosing a tone keeps its usual ending unless you open "ending". Tapping ▶ would play a few seconds of the tune on the current psalm's first verse.</p>
+<script>
+const MOOD = { "1": ["serious", "steady"], "2": ["sad", "low"], "3": ["stirring", "mystical"], "4": ["gentle", "wistful"], "5": ["bright", "joyful"],
+               "6": ["tender", "devout"], "7": ["bold", "triumphant"], "8": ["settled", "complete"], "per": ["wandering", "unusual"] };
+const ROMAN = { "1": "I", "2": "II", "3": "III", "4": "IV", "5": "V", "6": "VI", "7": "VII", "8": "VIII", "per": "P" };
+const SHOWN = ["1", "2", "3", "4", "5", "6", "7", "8", "per"];
+const CUR = "7", SUG = "7";
+// a tiny picture of a tone's tune: reciting note (a line), the middle turn, a gap, then the ending
+function contour(t, w = 120, h = 28) {
+  const T = TONES[t], f = formula(T.med), e = formula(Object.values(T.ends)[0]);
+  const ten = f.tenor.notes[0].p, pts = [];
+  f.inton.forEach(k => k.notes.forEach(n => pts.push([n.p, 0])));
+  pts.push(["tenor"]);
+  f.cad.forEach(k => k.notes.forEach(n => pts.push([n.p, k.accent])));
+  pts.push(["gap"]); pts.push(["tenor"]);
+  e.cad.forEach(k => k.notes.forEach(n => pts.push([n.p, k.accent])));
+  const ps = pts.filter(p => typeof p[0] === "number").map(p => p[0]).concat([ten]);
+  const lo = Math.min(...ps), hi = Math.max(...ps), span = Math.max(4, hi - lo);
+  const y = p => h - 4 - (p - lo) / span * (h - 8);
+  const n = pts.reduce((a, p) => a + (p[0] === "tenor" ? 3 : p[0] === "gap" ? 1.2 : 1), 0), dx = (w - 6) / n;
+  let x = 3, s = "";
+  for (const p of pts) {
+    if (p[0] === "tenor") { s += `<line class="tn" x1="${x}" y1="${y(ten)}" x2="${x + 3 * dx - 2}" y2="${y(ten)}" stroke-width="2" stroke-linecap="round"/>`; x += 3 * dx; }
+    else if (p[0] === "gap") x += 1.2 * dx;
+    else { s += `<rect class="${p[1] ? "ac" : "nt"}" x="${x}" y="${y(p[0]) - 2.2}" width="4.4" height="4.4" rx=".6"/>`; x += dx; }
+  }
+  return `<svg class="contour" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${s}</svg>`;
+}
+const behind = `<div class="behind"><div class="brand">SARUM SCHOLA</div><div class="t">Psalm 23<i>Dominus regit me.</i></div><div class="pill">Tone VII a ▾</div>
+  <div class="ln"></div><div class="ln" style="margin-top:46px"></div><div class="ln" style="margin-top:46px"></div><div class="ln" style="margin-top:46px"></div></div><div class="scrim"></div>`;
+const lead = `<p class="lead">Psalm 23 is usually sung to <b>Tone VII</b>. Choose another only if you'd like a different tune.</p>`;
+const endsOf = t => t === "4" ? Object.keys(TONES["4"].ends).concat(Object.keys(TONES["4a"].ends)) : Object.keys(TONES[t].ends);
+const PLAY = `<svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg>`;
+
+const ideas = [];
+// A
+ideas.push(["A", "A plain list", "Nine rows, each with its number, mood and tune shape. The suggested tone is marked. The ending is one quiet line at the bottom, closed until you want it.",
+  `<div class="sheet"><div class="grab"></div><h3>Choose a tune</h3>${lead}<div class="list">` +
+  SHOWN.map(t => `<div class="r ${t === CUR ? "on" : ""}"><div class="n num">${ROMAN[t]}</div><div class="m">${t === "per" ? "Peregrinus" : "Tone " + ROMAN[t]}<small>${MOOD[t].join(", ")}${t === SUG ? `<span class="tag">suggested</span>` : ""}</small></div>${contour(t, 96, 24)}<div class="ck">${t === CUR ? "✓" : ""}</div></div>`).join("") +
+  `</div><div class="ending"><span>Ending · <b>the usual one</b></span><span class="chev">change ▸</span></div></div>`]);
+// A, with the ending opened
+ideas.push(["A", "…with the ending opened", "Only if someone taps \"change\": the endings appear, the usual one first, each named by the note it finishes on. A line says plainly that it only changes the last few notes.",
+  `<div class="sheet"><div class="grab"></div><h3>Choose a tune</h3>${lead}<div class="list">` +
+  ["6", "7", "8"].map(t => `<div class="r ${t === CUR ? "on" : ""}"><div class="n num">${ROMAN[t]}</div><div class="m">Tone ${ROMAN[t]}<small>${MOOD[t].join(", ")}${t === SUG ? `<span class="tag">suggested</span>` : ""}</small></div>${contour(t, 96, 24)}<div class="ck">${t === CUR ? "✓" : ""}</div></div>`).join("") +
+  `</div><div class="ending"><span>Ending for Tone VII</span><span class="chev">close ▾</span></div>
+  <div class="ends">${endsOf("7").map((e, i) => `<span class="chip ${i === 0 ? "on" : ""}">${i === 0 ? "usual" : "ends on " + e.replace(/\d|\*/g, "").toUpperCase()}${/\d|\*/.test(e) ? " <small>(" + (e.match(/\d|\*/)[0] === "*" ? "alt" : e.match(/\d/)[0]) + ")</small>" : ""}</span>`).join("")}</div>
+  <div class="hint">The ending changes only the last few notes of each verse. Choirs pick it to lead into the antiphon they sing next; on its own, any ending sounds right.</div></div>`]);
+// B
+ideas.push(["B", "Suggested first, then a grid", "The suggested tune gets a card of its own, with ▶ to hear it. Underneath, the other tunes as a 3 × 3 grid of one-word moods. Endings sit behind a small link for choirs.",
+  `<div class="sheet"><div class="grab"></div><h3>Psalm tune</h3>
+  <div class="hero"><div class="n num">VII</div><div class="m">Tone VII · <i>bold, triumphant</i></div>${contour("7", 200, 34).replace('class="contour"', 'class="contour" style="margin:8px auto 0"')}
+  <div class="row2"><span class="btn">${PLAY.replace("<svg", '<svg width="11" height="11" fill="currentColor"')} hear it</span><span class="btn main">✓ in use · suggested</span></div></div>
+  <div class="sub">or try another</div><div class="grid">` +
+  SHOWN.map(t => `<div class="tile ${t === CUR ? "on" : ""} ${t === SUG ? "sug" : ""}"><div class="n num">${ROMAN[t]}</div><div class="w">${MOOD[t][1]}</div>${contour(t, 80, 18)}</div>`).join("") +
+  `</div><div class="link">Choose a different ending (for choirs)</div></div>`]);
+// C
+ideas.push(["C", "Swipe through the tunes", "Like the psalm dial on the home page: one big card at a time, swipe left and right, ▶ to hear it, \"Use this tune\" to choose. Calm and hard to get lost in. Endings are one small line under the card.",
+  `<div class="sheet"><div class="grab"></div><h3>Psalm tune</h3>${lead}<div class="deck">` +
+  `<div class="card l"><div class="n num">VI</div><div class="m">Tone VI<i>tender, devout</i></div>${contour("6", 190, 40)}</div>` +
+  `<div class="card mid"><div class="n num">VII</div><div class="m">Tone VII <span class="tag">suggested</span><i>bold, triumphant</i></div>${contour("7", 196, 44)}<span class="btn">${PLAY.replace("<svg", '<svg width="11" height="11" fill="currentColor"')} hear it</span></div>` +
+  `<div class="card r"><div class="n num">VIII</div><div class="m">Tone VIII<i>settled, complete</i></div>${contour("8", 190, 40)}</div></div>` +
+  `<div class="dots">${SHOWN.map(t => `<span class="${t === CUR ? "on" : ""}"></span>`).join("")}</div>
+  <div class="use"><span class="btn main">✓ Using this tune</span></div>
+  <div class="ending" style="justify-content:center;gap:8px;border:none;padding-top:12px"><span>Ending · <b>the usual one</b></span><span class="chev">change ▸</span></div></div>`]);
+// D
+ideas.push(["D", "By mood, numbers small", "For people who don't know the tones at all: each row leads with its mood, the number is a quiet label, and each has its own ▶ to hear it. Endings as in A.",
+  `<div class="sheet"><div class="grab"></div><h3>How should it sound?</h3>${lead}<div class="mood">` +
+  SHOWN.map(t => `<div class="r ${t === CUR ? "on" : ""}"><div class="w">${MOOD[t][0][0].toUpperCase() + MOOD[t][0].slice(1)} &amp; ${MOOD[t][1]}<small>${t === "per" ? "Peregrinus" : "Tone " + ROMAN[t]}</small></div>${t === SUG ? `<span class="tag" style="margin:0">suggested</span>` : ""}<div class="play">${PLAY}</div></div>`).join("") +
+  `</div><div class="ending"><span>Ending · <b>the usual one</b></span><span class="chev">change ▸</span></div></div>`]);
+
+document.getElementById("row").innerHTML = ideas.map(([k, name, p, sheet]) =>
+  `<div class="idea"><h2><b>${k}</b> · ${name}</h2><p>${p}</p><div class="phone">${behind}${sheet}</div></div>`).join("");
+</script>
+</body>
+</html>

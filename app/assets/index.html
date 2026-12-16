@@ -1364,12 +1364,13 @@ function setPractice(on) {
   if (on) selectVerse(cursor.v, "verse"); else { sel = null; paintSel(); }
   renderPractice();
 }
-// a whole verse, or just its mediation or ending cadence (where the tune moves)
+// a whole verse, its first half, or its ending cadence (where the tune moves)
 function selectVerse(v, part) {
   pointUpTo(v + 1); showVerses(v + 1);
   const P = pointed[v], cad = h => { const k = P[h].findIndex(s => s.role !== "tenor" && s.role !== "inton"); return k < 0 ? 0 : k; };
-  // start a cadence a couple of syllables early, on the reciting note, so the ear has its bearings
-  if (part === "med") sel = { a: { v, h: 0, s: Math.max(0, cad("med") - 2) }, b: { v, h: 0, s: P.med.length - 1 } };
+  // the first half is all of it, from the first syllable (on the first verse, the rising intonation too);
+  // the ending starts a couple of syllables before its cadence, on the reciting note, so the ear has its bearings
+  if (part === "med") sel = { a: { v, h: 0, s: 0 }, b: { v, h: 0, s: P.med.length - 1 } };
   else if (part === "end") sel = { a: { v, h: 1, s: Math.max(0, cad("term") - 2) }, b: { v, h: 1, s: P.term.length - 1 } };
   else sel = { a: { v, h: 0, s: 0 }, b: { v, h: 1, s: P.term.length - 1 } };
   sel.part = part; pending = false; cursor = { ...sel.a };

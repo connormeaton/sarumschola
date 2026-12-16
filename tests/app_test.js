@@ -237,6 +237,13 @@ async function browser() {
     await b.eval(`cfg.last = { unit: U.findIndex(u => u.ps === 100) }; save(); 1`);
     await b.open("file://" + path.join(A, "index.html")); await sleep(400);
     check("every time the app opens, Find a psalm starts at Psalm 23 (even after singing another)", await b.eval(`dialN === 23 && document.querySelector("#dial .dn.on")?.dataset.n === "23" && $("findOut").textContent.includes("The Lord is my shepherd") && cfg.last && U[cfg.last.unit].ps === 100`));
+    // practice › first half: the whole first half, from the first syllable, with the intonation on verse 1
+    await b.eval(`openUnit(U.findIndex(u => u.ps === 82), {}); 1`); await sleep(500);
+    await b.eval(`setPractice(true); document.querySelector('[data-part="med"]').click(); stop(); 1`); await sleep(300);
+    check("Psalm 82, practise › First half on verse 1: starts with the intonation, the whole half selected", await b.eval(`sel.part === "med" && sel.a.v === 0 && sel.a.s === 0 && pointed[0].med[0].role === "inton" && document.querySelector('.syl[data-v="0"][data-h="0"][data-s="0"]').classList.contains("sel") && document.querySelectorAll('.syl[data-v="0"][data-h="0"].sel').length === pointed[0].med.length`));
+    await b.eval(`selectVerse(2, "med"); 1`);
+    check("…and on a later verse, from its first syllable to the colon", await b.eval(`sel.a.s === 0 && sel.b.h === 0 && sel.b.s === pointed[2].med.length - 1`));
+    await b.eval(`setPractice(false); 1`);
     check("no script errors", b.errors.length === 0);
     if (b.errors.length) console.log(b.errors);
   } finally { b.close(); }

@@ -168,7 +168,6 @@
   .hdtext { position: relative; }
   .hdtext p { text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
   .hdart { --op: .22; } html[data-theme="dark"] .hdart { --op: .5; }
-  .hdart.wall { --op: .24; } html[data-theme="dark"] .hdart.wall { --op: .5; }
   .langchips { position: relative; display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
   .setting .langchips { justify-content: flex-start; }
   .ttl { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
@@ -417,13 +416,12 @@
     <div class="stepper"><button id="pDown" aria-label="lower">−</button><output id="pitchOut"></output><button id="pUp" aria-label="higher">+</button></div></div>
   <div class="setting col"><div class="lbl">Sound</div><div class="chips" id="soundChips"></div></div>
   <div class="setting col"><div class="lbl">Appearance</div><div class="chips" id="themeChips"></div>
-    <div class="chips" id="colourChips" style="margin-top:8px"></div>
-    <div class="chips" id="headChips" style="margin-top:8px"></div><div class="chips" id="logoChips" style="margin-top:8px"></div></div>
+    </div>
   <div class="setting"><div class="lbl">Pace<small>how quickly the syllables go by</small></div>
     <div class="stepper"><button id="sDown">−</button><output id="speedOut"></output><button id="sUp">+</button></div></div>
   <div class="setting"><div class="lbl">Gloria Patri<small>“Glory be to the Father”, sung after each psalm</small></div><button class="switch" id="gloriaSw"></button></div>
   <div class="setting"><div class="lbl">Intonation<small>the rising opening, on the first verse</small></div><button class="switch" id="intonSw"></button></div>
-  <div class="setting col"><div class="lbl">Beneath the chant<small>a held drone on the tone's home note, a harp touching it at each half-verse, or both</small></div><div class="chips" id="accompChips"></div></div>
+  <div class="setting"><div class="lbl">Harp<small>a drone always holds the tone's home note; the harp touches it at each half-verse</small></div><button class="switch" id="harpSw"></button></div>
   <div class="setting"><div class="lbl">Pause at commas<small>a short breath at punctuation within the verse</small></div><button class="switch" id="commaSw"></button></div>
   <div class="setting"><div class="lbl">Follow along<small>scroll to keep the sung line in view</small></div><button class="switch" id="followSw"></button></div>
   <div class="support" id="support2">
@@ -475,35 +473,36 @@ const KEY = "sarumschola";
 const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
 // Where "Support this app" goes. Leave empty to hide the button.
 const SUPPORT_URL = "https://paypal.me/connormeaton";
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, pecho: false, commas: true, theme: "dark", colour: "season", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, pecho: false, commas: true, theme: "dark", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
                         (() => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })());
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
+cfg.accomp = ["harp", "both"].includes(cfg.accomp) ? "both" : "drone";                  // the drone always sounds; the harp is a switch
 if (!["pipe", "organ"].includes(cfg.sound)) cfg.sound = "pipe";                          // the solo voices are no longer offered   // sounds that have been retired
 if (!["en", "la"].includes(cfg.lang)) cfg.lang = "en";
+if (!["light", "dark"].includes(cfg.theme)) cfg.theme = "dark";   // light or dark only ("match device" was retired)
+delete cfg.colour;                                                // the colour always follows the season
+cfg.logo = "r1"; cfg.head = "stone";                              // one rose, one header
 if (!cfg.look2) { cfg.look2 = true; cfg.theme = "dark"; cfg.logo = "r1"; cfg.head = "stone"; save(); }   // the chosen look: dark, rose R1, stone tracery
 const LANGS = [["en", "English · 1662"], ["la", "Latin · Vulgate"]];
 if (!cfg.organDefault) { cfg.organDefault = true; save(); }   // the pipe organ is now the default
 
-// light, dark, or follow the device
+// light or dark
 var staffReady = false;                            // the staff pictures are drawn once their code below has loaded
-const darkQuery = matchMedia("(prefers-color-scheme: dark)");
 function applyTheme() {
-  const dark = cfg.theme === "dark" || (cfg.theme === "auto" && darkQuery.matches);
+  const dark = cfg.theme === "dark";
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   document.querySelector('meta[name="theme-color"]').content = dark ? "#1b1613" : "#f5ecdc";
   try { window.Android?.setTheme?.(dark); } catch (e) {}
   applySeason();
   if (staffReady) drawStaff();
 }
-// the accent takes the colour of today's liturgical season, unless Settings fixes it to the original
+// the accent always takes the colour of today's liturgical season
 function applySeason() {
   const dark = document.documentElement.dataset.theme === "dark";
-  if (cfg.colour === "fixed") document.documentElement.style.removeProperty("--accent");
-  else document.documentElement.style.setProperty("--accent", SEASON_ACCENT[seasonOf(new Date()).colour][dark ? "dark" : "light"]);
+  document.documentElement.style.setProperty("--accent", SEASON_ACCENT[seasonOf(new Date()).colour][dark ? "dark" : "light"]);
 }
 applyTheme();
-darkQuery.addEventListener?.("change", () => { if (cfg.theme === "auto") applyTheme(); });
 
 const U = PSALTER.units;
 // where each unit sits: the office (day, morning/evening) it is read at
@@ -685,34 +684,12 @@ function roseBand() {
     `<g class="lead" stroke-width="1.6"><circle r="${r0}"/>${Array.from({ length: 12 }, (_, i) => { const a = i * 30 - 105, [x0, y0] = PT(r0, a), [x1, y1] = PT(band, a); return `<line x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`; }).join("")}</g>` +
     notes + roseInner(.62) + `<circle r="47" class="lead" stroke-width="5"/></svg>`;
 }
-// R2: the rose kept whole, but its twelve round lights climb and fall a scale on four leaded staff rings
-function foilScale() {
-  let glass = `<circle r="47" class="glass-b"/>`, lead = "";
-  for (let i = 0; i < 12; i++) { const a = i * 30 - 90, [x, y] = PT(30 + UPDOWN[i] * 1.5, a), [x1, y1] = PT(16, a + 15), [x2, y2] = PT(47, a + 15);
-    glass += `<circle cx="${x}" cy="${y}" r="6" class="${i % 2 ? "glass-g" : "glass-r"}"/>`;
-    lead += `<circle cx="${x}" cy="${y}" r="6"/><line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; }
-  for (let i = 0; i < 6; i++) { const a = i * 60 - 90, [x, y] = PT(15, a), e = `<ellipse cx="${x}" cy="${y}" rx="5.2" ry="9.5" transform="rotate(${a + 90} ${x} ${y})"`;
-    glass += `${e} class="${i % 2 ? "glass-v" : "glass-r"}"/>`; lead += `${e}/>`; }
-  glass += `<circle r="5.5" class="glass-g"/>`;
-  const staff = [30, 33, 36, 39].map(r => `<circle r="${r}"/>`).join("");
-  const [g0, ...rest] = glass.split(/(?=<circle cx)/);
-  return `<svg viewBox="-50 -50 100 100">${g0}<g class="lead" stroke-width="1">${staff}</g>${rest.join("")}<g class="lead" stroke-width="2">${lead}<circle r="5.5"/><circle r="24.5"/></g><circle r="47" class="lead" stroke-width="5"/></svg>`;
-}
-const LOGOS = { r1: ["Rose in a ring of chant", roseBand], r2: ["Rose climbing the scale", foilScale] };
-function bigLancet(x, w, top, bot, cls, glass = true) {
-  const sp = top + w * .87, d = `M${x},${bot}V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V${bot}Z`;
-  const bars = [.33, .55, .77].map(t => { const y = (sp + (bot - sp) * t).toFixed(1); return `<line x1="${x}" x2="${x + w}" y1="${y}" y2="${y}"/>`; }).join("");
-  const roundel = `<circle cx="${x + w / 2}" cy="${(sp + w * .1).toFixed(1)}" r="${(w * .24).toFixed(1)}"`;
-  return { glass: glass ? `<path d="${d}" class="${cls}"/>${roundel} class="glass-g"/>` : "", lead: `<path d="${d}"/>${bars}${roundel}/>` };
-}
+const LOGOS = { r1: ["Rose in a ring of chant", roseBand] };   // the one rose (R2, the blue window, was retired)
 const HEADS = {
   stone: ["Stone tracery", () => `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g stroke="var(--faint)" stroke-width="1.6" fill="none">` +
       [[-132, 92, 46], [-48, 96, 14], [40, 92, 46]].map(([dx, w, top]) => { const x = 180 + dx, sp = top + w * .87;
         return `<path d="M${x},300V${sp}A${w},${w} 0 0 1 ${x + w / 2},${top}A${w},${w} 0 0 1 ${x + w},${sp}V300"/><path d="M${x + 7},300V${sp + 6}A${w - 14},${w - 14} 0 0 1 ${x + w / 2},${top + 9}A${w - 14},${w - 14} 0 0 1 ${x + w - 7},${sp + 6}V300"/>`; }).join("") +
       `</g><svg x="170" y="54" width="20" height="20" viewBox="-50 -50 100 100" class="minirose">${LOGOS[cfg.logo][1]().replace(/^<svg[^>]*>|<\/svg>$/g, "")}</svg></svg>`],
-  wall: ["Wall of lancets", () => { let s = ""; [-2, -1, 0, 1, 2].forEach(i => { const w = 58, x = 180 - w / 2 + i * 70, top = 24 + Math.abs(i) * 22, op = [1, .75, .4][Math.abs(i)];
-        const l = bigLancet(x, w, top, 300, i % 2 ? "glass-b" : "glass-r"); s += `<g opacity="${op}">${l.glass}<g class="lead" stroke-width="3">${l.lead}</g></g>`; });
-      return `<svg viewBox="0 0 360 300" preserveAspectRatio="xMidYMax slice"><g opacity="var(--op)">${s}</g></svg>`; }],
 };
 if (!LOGOS[cfg.logo]) cfg.logo = "r1";
 if (!HEADS[cfg.head]) cfg.head = "stone";
@@ -1529,21 +1506,16 @@ function renderSettings() {
   $("pitchOut").innerHTML = r ? noteName(r.start) : noteName(cfg.recite);
   $("rangeOut").innerHTML = r ? `reciting on ${noteName(cfg.recite)} · this tone spans ${noteName(r.lo)}–${noteName(r.hi)}` : "";
   $("voiceChips").innerHTML = VOICES.map(([n, m]) => `<button class="chip ${cfg.recite === m ? "on" : ""}" data-recite="${m}">${n}</button>`).join("");
-  $("themeChips").innerHTML = [["auto", "Match device"], ["light", "Light"], ["dark", "Dark"]]
+  $("themeChips").innerHTML = [["light", "Light"], ["dark", "Dark"]]
     .map(([k, n]) => `<button class="chip ${cfg.theme === k ? "on" : ""}" data-theme="${k}">${n}</button>`).join("");
-  $("colourChips").innerHTML = [["season", "Colour of the season"], ["fixed", "Fixed colour"]]
-    .map(([k, n]) => `<button class="chip ${cfg.colour === k ? "on" : ""}" data-colour="${k}">${n}</button>`).join("");
   $("soundChips").innerHTML = Object.entries(SOUNDS).filter(([k, v]) => !v.accomp && !v.hidden).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
   $("speedOut").textContent = SPEEDS[cfg.speed][0];
   renderLang();
-  $("headChips").innerHTML = Object.entries(HEADS).map(([k, v]) => `<button class="chip ${cfg.head === k ? "on" : ""}" data-head="${k}">${v[0]}</button>`).join("");
-  $("logoChips").innerHTML = Object.entries(LOGOS).map(([k, v]) => `<button class="chip ${cfg.logo === k ? "on" : ""}" data-logo="${k}">${v[0]}</button>`).join("");
   $("gloriaSw").classList.toggle("on", cfg.gloria);
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
   $("commaSw").classList.toggle("on", cfg.commas);
-  $("accompChips").innerHTML = [["none", "Nothing"], ["drone", "Drone"], ["harp", "Harp"], ["both", "Drone + harp"]]
-    .map(([k, n]) => `<button class="chip ${cfg.accomp === k ? "on" : ""}" data-accomp="${k}">${n}</button>`).join("");
+  $("harpSw").classList.toggle("on", cfg.accomp === "both");
   renderPipe();
 }
 function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
@@ -1568,18 +1540,15 @@ function renderLang() {
 }
 const setLang = e => { const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === cfg.lang) return;
   cfg.lang = b.dataset.lang; if (unit >= 0) changed(true); else { save(); renderSettings(); } renderFind(); };
-$("headChips").onclick = e => { const b = e.target.closest("[data-head]"); if (b) { cfg.head = b.dataset.head; save(); drawDesign(); renderSettings(); } };
-$("logoChips").onclick = e => { const b = e.target.closest("[data-logo]"); if (b) { cfg.logo = b.dataset.logo; save(); drawDesign(); renderSettings(); } };
 $("langChips").onclick = setLang; $("langHome").onclick = setLang;
 renderLang();
-$("colourChips").onclick = e => { const b = e.target.closest("[data-colour]"); if (!b) return; cfg.colour = b.dataset.colour; save(); applySeason(); renderToday(); renderSettings(); };
 $("themeChips").onclick = e => { const b = e.target.closest("[data-theme]"); if (!b) return; cfg.theme = b.dataset.theme; save(); applyTheme(); renderSettings(); };
 $("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(startNote(), .7); };
 $("sDown").onclick = () => { cfg.speed = Math.max(0, cfg.speed - 1); changed(); };
 $("sUp").onclick = () => { cfg.speed = Math.min(SPEEDS.length - 1, cfg.speed + 1); changed(); };
 $("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
 $("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
-$("accompChips").onclick = e => { const b = e.target.closest("[data-accomp]"); if (!b) return; cfg.accomp = b.dataset.accomp; changed(); };
+$("harpSw").onclick = () => { cfg.accomp = cfg.accomp === "both" ? "drone" : "both"; changed(); };
 $("commaSw").onclick = () => { cfg.commas = !cfg.commas; changed(); };
 $("followSw").onclick = () => { cfg.follow = !cfg.follow; save(); renderSettings(); };
 $("pipeBtn").onclick = () => { if (!playing) soundNote(toneRange().start, 1.4); };

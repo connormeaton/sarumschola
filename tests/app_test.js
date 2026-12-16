@@ -109,12 +109,9 @@ async function browser() {
     check("home: today's two offices; the 150 psalms ready to browse", await b.eval(`document.querySelectorAll("#today .office").length === 2 && document.querySelectorAll("#dial .dn").length === 150`));
     check("home: the date shows today's season, and the accent takes its colour", await b.eval(`(() => { const s = seasonOf(new Date()), lbl = document.querySelector("#today .season");
       return !!lbl && lbl.textContent.includes(s.name) && getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase() === SEASON_ACCENT[s.colour][document.documentElement.dataset.theme === "dark" ? "dark" : "light"]; })()`));
-    check("settings: a fixed colour brings back the original accent", await b.eval(`(() => { cfg.colour = "fixed"; applySeason(); const fixed = !document.documentElement.style.getPropertyValue("--accent");
-      cfg.colour = "season"; applySeason(); return fixed && !!document.documentElement.style.getPropertyValue("--accent"); })()`));
     check("home: dark, with the stone tracery behind the title and rose R1 in the O, by default", await b.eval(`document.documentElement.dataset.theme === "dark" && $("hdart").className.includes("stone") && $("homeRose").innerHTML === (d => (d.innerHTML = LOGOS.r1[1](), d.innerHTML))(document.createElement("span")) && !document.querySelector(".tryhint")`));
-    await b.eval(`renderSettings(); document.querySelector('#headChips [data-head="wall"]').click(); document.querySelector('#logoChips [data-logo="r2"]').click()`);
-    check("Settings: windows and rose can be changed, everywhere at once", await b.eval(`cfg.head === "wall" && $("hdart").className.includes("wall") && document.querySelector("#brand .rose").innerHTML === (d => (d.innerHTML = LOGOS.r2[1](), d.innerHTML))(document.createElement("span"))`));
-    await b.eval(`cfg.head = "stone"; cfg.logo = "r1"; save(); drawDesign()`);
+    await b.eval(`renderSettings()`);
+    check("Settings: appearance is just Light and Dark (dark by default); one rose, one header, no colour choice", await b.eval(`[...document.querySelectorAll("#themeChips .chip")].map(c => c.textContent).join() === "Light,Dark" && cfg.theme === "dark" && !document.getElementById("headChips") && !document.getElementById("logoChips") && !document.getElementById("colourChips") && Object.keys(LOGOS).join() === "r1" && Object.keys(HEADS).join() === "stone"`));
     await b.eval(`document.querySelector('#langHome [data-lang="la"]').click(); openUnit(U.findIndex(u => u.ps === 23), {})`); await sleep(500);
     check("Latin: choosing Latin on the home page sings the Vulgate", await b.eval(`cfg.lang === "la" && $("pLatin").textContent.startsWith("Vulgate 22") && document.querySelector(".verse").textContent.includes("Dó") && document.querySelector(".gloriahead").textContent === "Gloria Patri"`));
     await b.eval(`goHome(); document.querySelector('#langHome [data-lang="en"]').click()`);
@@ -226,9 +223,10 @@ async function browser() {
     check("the stepper fine-tunes by a semitone", await b.eval(`cfg.recite === 66`));
     await b.eval(`document.querySelector('[data-recite="57"]').click(); document.querySelector('[data-sound="organ"]').click()`);
     check("sound choice is remembered", await b.eval(`JSON.parse(localStorage.sarumschola).sound === "organ"`));
-    await b.eval(`document.querySelector('[data-accomp="both"]').click()`);
-    check("accompaniment choice is remembered; the harp isn't offered as a melody sound", await b.eval(`JSON.parse(localStorage.sarumschola).accomp === "both" && !document.querySelector('[data-sound="harp"]')`));
-    await b.eval(`document.querySelector('[data-accomp="drone"]').click()`);
+    await b.eval(`$("harpSw").click()`);
+    check("the harp switch adds the harp over the drone and is remembered; the harp isn't offered as a melody sound", await b.eval(`JSON.parse(localStorage.sarumschola).accomp === "both" && $("harpSw").classList.contains("on") && !document.querySelector('[data-sound="harp"]')`));
+    await b.eval(`$("harpSw").click()`);
+    check("switching the harp off leaves the drone alone", await b.eval(`cfg.accomp === "drone" && !$("harpSw").classList.contains("on")`));
     await b.eval(`document.querySelector('[data-sound="pipe"]').click(); closeSheets()`);
     check("Android back: closes nothing open → leaves the psalm", await b.eval(`handleBack() && !document.body.classList.contains("psalm")`));
     await b.eval(`document.querySelector('[data-office]').click()`); await sleep(300);

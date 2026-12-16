@@ -233,6 +233,10 @@ async function browser() {
     check("Android back: closes nothing open → leaves the psalm", await b.eval(`handleBack() && !document.body.classList.contains("psalm")`));
     await b.eval(`document.querySelector('[data-office]').click()`); await sleep(300);
     check("an office opens its first psalm with 'n of m'", await b.eval(`/· 1 of \\d/.test($("pCtx").textContent)`));
+    // opening the app again, after singing another psalm: Find a psalm is back on the 23rd
+    await b.eval(`cfg.last = { unit: U.findIndex(u => u.ps === 100) }; save(); 1`);
+    await b.open("file://" + path.join(A, "index.html")); await sleep(400);
+    check("every time the app opens, Find a psalm starts at Psalm 23 (even after singing another)", await b.eval(`dialN === 23 && document.querySelector("#dial .dn.on")?.dataset.n === "23" && $("findOut").textContent.includes("The Lord is my shepherd") && cfg.last && U[cfg.last.unit].ps === 100`));
     check("no script errors", b.errors.length === 0);
     if (b.errors.length) console.log(b.errors);
   } finally { b.close(); }

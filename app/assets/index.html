@@ -114,12 +114,12 @@
   .iconbtn.corner.left { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: auto; z-index: 1; }
   #aboutSheet .about { padding: 0 6px 10px; text-align: left; font-style: normal; color: var(--ink); font-size: 17.5px; line-height: 1.45; }
   #aboutSheet .about p { margin: 0 0 6px; }
-  #aboutSheet .about .bless, #aboutSheet h3 { font-family: "Cinzel Decorative", "EB Garamond", serif; font-weight: 400; font-size: 26px; letter-spacing: .06em; color: var(--accent);
+  #aboutSheet .about .bless, #aboutSheet h3, #setSheet h3 { font-family: "Cinzel Decorative", "EB Garamond", serif; font-weight: 400; font-size: 26px; letter-spacing: .06em; color: var(--accent);
            text-align: center; margin: 22px 0 4px; }
-  #aboutSheet h3 { font-size: min(22px, 5.4vw); margin: 4px 0 14px; white-space: nowrap; }
-  #aboutSheet .about .bless::before, #aboutSheet .about .bless::after, #aboutSheet h3::before, #aboutSheet h3::after { content: ""; display: inline-block; width: 34px; height: 1px; background: var(--glass-g);
+  #aboutSheet h3, #setSheet h3 { font-size: min(22px, 5.4vw); margin: 4px 0 14px; white-space: nowrap; }
+  #aboutSheet .about .bless::before, #aboutSheet .about .bless::after, #aboutSheet h3::before, #setSheet h3::before, #aboutSheet h3::after, #setSheet h3::after { content: ""; display: inline-block; width: 34px; height: 1px; background: var(--glass-g);
            vertical-align: middle; margin: 0 12px; opacity: .8; }
-  #aboutSheet h3::before, #aboutSheet h3::after { width: 22px; margin: 0 10px; }
+  #aboutSheet h3::before, #setSheet h3::before, #aboutSheet h3::after, #setSheet h3::after { width: 22px; margin: 0 10px; }
   .support { text-align: center; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid var(--faint); }
   #setSheet .support { border-top: none; margin: 10px 0 4px; padding-top: 8px; }
   .support p { color: var(--soft); font-size: 16.5px; text-wrap: balance; margin: 0 8px 12px; }
@@ -169,7 +169,6 @@
   .hdtext p { text-shadow: 0 0 8px var(--paper), 0 0 3px var(--paper); }
   .hdart { --op: .22; } html[data-theme="dark"] .hdart { --op: .5; }
   .langchips { position: relative; display: flex; justify-content: center; gap: 8px; margin-top: 10px; }
-  #setSheet .langchips { justify-content: flex-start; margin-top: 0; }
   .ttl { flex: 1; min-width: 0; text-align: center; line-height: 1.15; }
   .ttl b { font-weight: 500; font-size: 21px; display: block; }
   .ttl i { color: var(--soft); font-size: 16px; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -323,16 +322,35 @@
   .thint { color: var(--faint); font-size: 13.5px; font-style: italic; margin: 8px 8px 0; line-height: 1.3; }
   .sheet .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 10px; }
   .sheet h3 { font-weight: 500; text-align: center; margin: 2px 0 12px; font-size: 20px; }
-  .sheet h3 i { display: block; font-size: 15px; color: var(--soft); font-weight: 400; }
-  #setSheet h3 { margin-bottom: 4px; }
-  #setSheet .grp { font-size: 14px; font-style: italic; color: var(--accent); letter-spacing: .08em; margin: 16px 2px 7px; }
-  #setSheet .chips { gap: 7px; }
-  .chip.tog:not(.on) { color: var(--soft); }
-  .chip.tog.on::before { content: "✓ "; }
-  .fine { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; margin: 10px 2px 0; color: var(--soft); font-size: 16px; }
-  .fine b { color: var(--ink); font-weight: 500; }
-  .fine small { flex-basis: 100%; color: var(--faint); font-style: italic; font-size: 14px; }
-  .fine .stepper { gap: 6px; } .fine .stepper button { width: 32px; height: 32px; font-size: 18px; }
+  /* Settings */
+  #setSheet .sec { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); text-align: center; margin: 20px 0 6px; }
+  #setSheet .sec:first-of-type { margin-top: 2px; }
+  #voiceArc svg { display: block; margin: 0 auto; overflow: visible; max-width: 100%; height: auto; }
+  #voiceArc g { cursor: pointer; transition: transform .18s; }
+  #voiceArc text { font-family: "EB Garamond", serif; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+  .sdial .dn { width: var(--cw, 62px); height: 54px; font-family: "EB Garamond", serif; font-size: 23px; color: var(--soft); position: relative; white-space: nowrap; }
+  .sdial .dn.on { color: var(--glass-g); }
+  .sdial .dn .dv { font-style: inherit; }
+  .sdial .dn.mark::after { content: ""; position: absolute; bottom: 14px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--faint); }
+  .sdial.words { --cw: 112px; } .sdial.words .dn { font-size: 19px; font-style: italic; padding-top: 7px; }
+  .ssub { text-align: center; color: var(--faint); font-style: italic; font-size: 14.5px; margin: 2px 0 0; }
+  .ssub b { color: var(--ink); font-style: normal; font-weight: 500; }
+  .ocards { display: flex; gap: 10px; }
+  .ocard { flex: 1; border: 1.5px solid var(--rule); border-radius: 16px; background: var(--paper); padding: 10px 6px; text-align: center; position: relative; color: var(--ink); }
+  .ocard.on { border-color: var(--glass-g); box-shadow: 0 0 0 3px color-mix(in srgb, var(--glass-g) 20%, transparent); }
+  .ocard svg { display: block; margin: 0 auto 4px; height: 70px; width: 90px; }
+  .ocard b { display: block; font-weight: 500; font-size: 17px; }
+  .ocard small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; }
+  .ocard .hear { position: absolute; top: 7px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--faint); display: grid; place-items: center; font-size: 9px; color: var(--accent); }
+  .ocard:active { transform: scale(.97); }
+  .tlist2 { border: 1px solid var(--rule); border-radius: 16px; background: var(--paper); margin-top: 22px; }
+  .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; font-size: 17px; }
+  .tog + .tog { border-top: 1px solid var(--rule); }
+  .tog[hidden] + .tog, .tog:first-child { border-top: none; }
+  .tog small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; }
+  .sw { width: 48px; height: 28px; border-radius: 14px; border: 1px solid var(--faint); background: var(--card); position: relative; flex: none; padding: 0; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--faint); transition: left .15s; }
+  .sw.on { background: var(--accent); border-color: var(--accent); } .sw.on::after { left: 23px; background: var(--card); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; }
   .chip { border: 1px solid var(--faint); background: var(--paper); border-radius: 999px; padding: 4px 13px; font-size: 16px; min-width: 42px; }
   .chip.on { background: var(--accent); border-color: var(--accent); color: var(--card); }
@@ -408,18 +426,20 @@
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="toneSheet"><div class="grab"></div><h3>Choose a tone</h3><div id="toneList"></div></div>
-<div class="sheet" id="setSheet"><div class="grab"></div><h3>Settings<i>your voice, the sound, and how it’s sung</i></h3>
-  <div class="grp">your voice</div><div class="chips" id="voiceChips"></div>
-  <div class="fine"><span>starts on <b id="pitchOut"></b></span>
-    <div class="stepper"><button id="pDown" aria-label="lower">−</button><button id="pUp" aria-label="higher">+</button></div><small id="rangeOut"></small></div>
-  <div id="langSet"><div class="grp">psalter</div><div class="chips langchips" id="langChips"></div></div>
-  <div class="grp">sound</div><div class="chips" id="soundChips"></div>
-  <div class="grp">pace</div><div class="chips" id="paceChips"></div>
-  <div class="grp">with the psalm</div><div class="chips">
-    <button class="chip tog" id="intonSw">intonation</button><button class="chip tog" id="gloriaSw">Gloria Patri</button><button class="chip tog" id="harpSw">harp</button></div>
-  <div class="grp">while it plays</div><div class="chips">
-    <button class="chip tog" id="commaSw">pause at commas</button><button class="chip tog" id="followSw">keep the line in view</button></div>
-  <div class="grp">appearance</div><div class="chips" id="themeChips"></div>
+<div class="sheet" id="setSheet"><div class="grab"></div><h3>Settings</h3>
+  <div class="sec">your voice</div><div id="voiceArc"></div>
+  <div class="sec">starting note</div><div class="dialwrap"><div class="dial sdial" id="noteDial"></div></div><div class="ssub" id="rangeOut"></div>
+  <div class="sec">organ</div><div class="ocards" id="soundChips"></div>
+  <div class="sec">speed</div><div class="dialwrap"><div class="dial sdial words" id="speedDial"></div></div>
+  <div class="tlist2">
+    <div class="tog"><span>Harp<small>over the drone, at each half-verse</small></span><button class="sw" id="harpSw" aria-label="Harp"></button></div>
+    <div class="tog"><span>Intonation<small>the rising opening, first verse</small></span><button class="sw" id="intonSw" aria-label="Intonation"></button></div>
+    <div class="tog"><span>Gloria Patri<small>“Glory be…” after the psalm</small></span><button class="sw" id="gloriaSw" aria-label="Gloria Patri"></button></div>
+    <div class="tog"><span>Pause at commas<small>a short breath</small></span><button class="sw" id="commaSw" aria-label="Pause at commas"></button></div>
+    <div class="tog"><span>Follow along<small>keep the sung line in view</small></span><button class="sw" id="followSw" aria-label="Follow along"></button></div>
+    <div class="tog" id="latinRow"><span>Latin<small>the Vulgate, not Coverdale’s English</small></span><button class="sw" id="latinSw" aria-label="Latin"></button></div>
+    <div class="tog"><span>Dark mode</span><button class="sw" id="darkSw" aria-label="Dark mode"></button></div>
+  </div>
   <div class="support" id="support2">
     <p>Sarum Schola is free. If it’s helped you, please consider a donation.</p>
     <a class="supportbtn" target="_blank" rel="noopener">Support this app</a>
@@ -434,7 +454,7 @@
       <li><b><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></b><span>Each syllable lights up as it’s sung, so you can follow along.</span></li>
       <li><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" class="f"/><circle cx="12" cy="12" r="7.5"/></svg></b><span>Tap a verse to start from there. You can also drag the lit word back or forward.</span></li>
       <li><b><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></b><span><i>Practise</i> plays a bit of a verse over and over, slower if you like. Drag the gold dots to choose which bit. Turn on <i>your turn</i> and it leaves a gap for you to sing it back.</span></li>
-      <li><b><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></b><span>Settings is where you pick the voice, the sound (pipe organ or organ) and the speed.</span></li>
+      <li><b><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></b><span>Settings is where you pick your voice, the organ and the speed.</span></li>
     </ul>
     <h4>A month of psalms</h4>
     <p>The Prayer Book spreads the 150 psalms over a month, some for the morning and some for the evening, so you sing the whole psalter every month. Today’s are on the front page. To see another day’s, tap the calendar.</p>
@@ -466,7 +486,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const KEY = "sarumschola";
-const SPEEDS = [["very slow", .62], ["slow", .78], ["steady", 1], ["flowing", 1.18], ["quick", 1.38]];
+const SPEEDS = [["half speed", .5], ["¾ speed", .75], ["full speed", 1]];
 // Where "Support this app" goes. Leave empty to hide the button.
 const SUPPORT_URL = "https://paypal.me/connormeaton";
 let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, pecho: false, commas: true, theme: "dark", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
@@ -476,6 +496,8 @@ if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.dron
 cfg.accomp = ["harp", "both"].includes(cfg.accomp) ? "both" : "drone";                  // the drone always sounds; the harp is a switch
 if (!["pipe", "organ"].includes(cfg.sound)) cfg.sound = "pipe";                          // the solo voices are no longer offered   // sounds that have been retired
 if (!["en", "la"].includes(cfg.lang)) cfg.lang = "en";
+if (!cfg.speeds3) { cfg.speed = [0, 1, 2, 2, 2][cfg.speed] ?? 2; cfg.speeds3 = true; }   // five paces became three, none faster than steady
+if (!(cfg.speed >= 0 && cfg.speed < 3)) cfg.speed = 2;
 if (!["light", "dark"].includes(cfg.theme)) cfg.theme = "dark";   // light or dark only ("match device" was retired)
 delete cfg.colour;                                                // the colour always follows the season
 cfg.logo = "r1"; cfg.head = "stone";                              // one rose, one header
@@ -928,7 +950,7 @@ const SOUNDS = {
   //   and has no consonants. hold: a singer likewise holds one unbroken tone through repeated syllables (without
   //   words, a pulse that sounds like a syllable but never says it is uncanny). second: a céleste rank at this level.
   pipe:     { name: "Pipe organ",  file: "pipe_organ",   gain: 23, wet: .3, second: 0, organ: true },   // a real Gedackt 8'
-  organ:    { name: "Organ",       file: "church_organ", gain: 16, wet: .34, second: .45, organ: true },
+  organ:    { name: "Church organ", file: "church_organ", gain: 16, wet: .34, second: .45, organ: true },
   // solo singers (VocalSet, straight tone): range = where their real notes lie for the reciting tone; they sing in
   // whichever octave fits it (as men and women sing chant an octave apart). ison: who holds the drone beneath them.
   solo_m:   { name: "Solo · baritone", file: "solo_male",      gain: 23, wet: .34, second: 0, hold: true, range: [50, 62], hidden: true },   // not offered; only holds the drone under the tenor
@@ -1491,23 +1513,67 @@ function toneRange() {
   const first = formula(T.med), start = cfg.inton && first.inton.length ? first.inton[0].notes[0] : first.tenor.notes[0];
   return { lo: Math.min(...m), hi: Math.max(...m), start: midiOf(start.p, T.clef) + sh };
 }
+// the voice arc: Bass on the left to Soprano on the right, in the colours of the rose window
+const VCOL = ["--glass-b", "--glass-v", "--s-green", "--glass-g", "--glass-r"];
+const myVoice = () => VOICES.reduce((b, v, i) => Math.abs(v[1] - cfg.recite) < Math.abs(VOICES[b][1] - cfg.recite) ? i : b, 0);
+function voiceArc() {
+  const sel = myVoice(), R1 = 150, R0 = 46, CX = 164, CY = R1 + 14, n = VOICES.length;
+  const ang = (i, t) => Math.PI + (i + t) * Math.PI / n;
+  const P = (r, a) => `${(CX + r * Math.cos(a)).toFixed(1)} ${(CY + r * Math.sin(a)).toFixed(1)}`;
+  const seg = i => { const a0 = ang(i, 0) + .02, a1 = ang(i, 1) - .02;
+    return `M${P(R0, a0)} L${P(R1, a0)} A${R1} ${R1} 0 0 1 ${P(R1, a1)} L${P(R0, a1)} A${R0} ${R0} 0 0 0 ${P(R0, a0)}Z`; };
+  let g = `<defs><filter id="vsh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity=".35"/></filter></defs>`;
+  [...VOICES.keys()].filter(i => i !== sel).concat(sel).forEach(i => {
+    const mine = i === sel, mid = ang(i, .5), lift = mine ? 9 : 0, c = `var(${VCOL[i]})`;
+    const rm = (R0 + R1) / 2 + 6, x = (CX + rm * Math.cos(mid)).toFixed(1), y = (CY + rm * Math.sin(mid)).toFixed(1), rot = (mid * 180 / Math.PI + 90).toFixed(1);
+    g += `<g data-recite="${VOICES[i][1]}" role="button" aria-label="${VOICES[i][0]}" style="transform:translate(${(lift * Math.cos(mid)).toFixed(1)}px,${(lift * Math.sin(mid)).toFixed(1)}px)">
+      <path d="${seg(i)}" fill="${mine ? c : `color-mix(in srgb, ${c} 26%, var(--card))`}" ${mine ? `stroke="var(--card)" stroke-width="3" filter="url(#vsh)"` : ""}/>
+      <text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" fill="${mine ? "var(--card)" : c}" style="font-size:${mine ? 17.5 : 15}px;font-weight:${mine ? 700 : 500}">${VOICES[i][0]}</text></g>`;
+  });
+  g += `<path d="M${CX - R0 + 6} ${CY} A${R0 - 6} ${R0 - 6} 0 0 1 ${CX + R0 - 6} ${CY}Z" fill="var(--paper)" stroke="var(--rule)"/>`;
+  return `<svg width="328" height="${CY + 6}" viewBox="0 0 328 ${CY + 6}">${g}</svg>`;
+}
+// a ribbon dial like the home page's: the cell under the gold marker is chosen
+const centreOn = (d, b, smooth) => d.scrollTo({ left: b.offsetLeft - (d.clientWidth - b.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
+function fillDial(d, cells, onPick) {        // cells: [html, value, on, mark]
+  d.innerHTML = cells.map(([h, v, on, mark]) => `<button class="dn ${on ? "on" : ""} ${mark ? "mark" : ""}" data-v="${v}"><i class="dv">${h}</i></button>`).join("");
+  d.onPick = onPick;
+  const on = d.querySelector(".dn.on"); if (on) { d.dataset.quiet = 1; centreOn(d, on); requestAnimationFrame(() => { centreOn(d, on); delete d.dataset.quiet; }); }
+}
+function wireDial(d) {
+  let t;
+  const nearest = () => { const mid = d.scrollLeft + d.clientWidth / 2; let best = null, bd = 1e9;
+    d.querySelectorAll(".dn").forEach(b => { const x = Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid); if (x < bd) { bd = x; best = b; } }); return best; };
+  d.addEventListener("scroll", () => {
+    if (d.dataset.quiet) return;
+    const b = nearest(); if (!b) return;
+    d.querySelectorAll(".dn").forEach(x => x.classList.toggle("on", x === b));
+    clearTimeout(t); t = setTimeout(() => { const n = nearest(); if (n && d.onPick) d.onPick(+n.dataset.v); }, 180);
+  }, { passive: true });
+  d.addEventListener("click", e => { const b = e.target.closest(".dn"); if (b && d.onPick) { clearTimeout(t); d.onPick(+b.dataset.v); } });
+}
+const PIPES_SVG = `<svg viewBox="0 0 90 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6">${[0, 1, 2, 3, 4].map(i => { const h = 44 - Math.abs(i - 2) * 9, x = 18 + i * 13;
+  return `<path d="M${x - 4} ${62 - h}h8v${h - 14}l-4 6-4-6z"/><path d="M${x} 54v8"/>`; }).join("")}<path d="M8 62h74"/></g></svg>`;
+const CASE_SVG = `<svg viewBox="0 0 90 70" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 64V24l12-10 12 10v40M56 64V24l12-10 12 10v40M34 64V30l11-12 11 12v34M8 64h74"/>
+  ${[14, 19, 24, 29, 60, 65, 70, 75].map(x => `<path d="M${x} 58V30"/>`).join("")}${[39, 45, 51].map(x => `<path d="M${x} 58V26"/>`).join("")}</g></svg>`;
 function renderSettings() {
-  const r = unit >= 0 ? toneRange() : null;
-  $("pitchOut").innerHTML = r ? noteName(r.start) : noteName(cfg.recite);
-  $("rangeOut").innerHTML = r ? `this tone spans ${noteName(r.lo)}–${noteName(r.hi)}` : "";
-  $("rangeOut").hidden = !r;
-  $("langSet").hidden = unit < 0;        // the home page has its own psalter choice
-  $("voiceChips").innerHTML = VOICES.map(([n, m]) => `<button class="chip ${cfg.recite === m ? "on" : ""}" data-recite="${m}">${n}</button>`).join("");
-  $("themeChips").innerHTML = [["light", "Light"], ["dark", "Dark"]]
-    .map(([k, n]) => `<button class="chip ${cfg.theme === k ? "on" : ""}" data-theme="${k}">${n}</button>`).join("");
-  $("soundChips").innerHTML = Object.entries(SOUNDS).filter(([k, v]) => !v.accomp && !v.hidden).map(([k, v]) => `<button class="chip ${cfg.sound === k ? "on" : ""}" data-sound="${k}">${v.name}</button>`).join("");
-  $("paceChips").innerHTML = SPEEDS.map(([n], i) => `<button class="chip ${cfg.speed === i ? "on" : ""}" data-speed="${i}">${n}</button>`).join("");
+  const r = unit >= 0 ? toneRange() : null, off = startNote() - cfg.recite, usual = VOICES[myVoice()][1];
+  $("voiceArc").innerHTML = voiceArc();
+  const cells = []; for (let m = 45; m <= 72; m++) cells.push([noteName(m + off), m, m === cfg.recite, m === usual]);
+  fillDial($("noteDial"), cells, m => { if (m !== cfg.recite) setRecite(m); else renderSettings(); });
+  $("rangeOut").innerHTML = (r ? `starts on <b>${noteName(r.start)}</b> · this tone spans ${noteName(r.lo)}–${noteName(r.hi)} · ` : "") + `● your voice’s usual`;
+  $("soundChips").innerHTML = [["pipe", PIPES_SVG, "soft and clear"], ["organ", CASE_SVG, "full and warm"]].map(([k, pic, what]) =>
+    `<button class="ocard ${cfg.sound === k ? "on" : ""}" data-sound="${k}"><span class="hear">▶</span>${pic}<b>${SOUNDS[k].name}</b><small>${what}</small></button>`).join("");
+  fillDial($("speedDial"), SPEEDS.map(([n], i) => [n, i, i === cfg.speed, false]), i => { if (i !== cfg.speed) { cfg.speed = i; changed(); } });
+  $("latinRow").hidden = unit < 0;        // the home page has its own English / Latin choice
   renderLang();
   $("gloriaSw").classList.toggle("on", cfg.gloria);
   $("intonSw").classList.toggle("on", cfg.inton);
   $("followSw").classList.toggle("on", cfg.follow);
   $("commaSw").classList.toggle("on", cfg.commas);
   $("harpSw").classList.toggle("on", cfg.accomp === "both");
+  $("latinSw").classList.toggle("on", cfg.lang === "la");
+  $("darkSw").classList.toggle("on", cfg.theme === "dark");
   renderPipe();
 }
 function renderPipe() { if (unit >= 0) $("pipeBtn").innerHTML = `♪ starts on <b>${noteName(toneRange().start)}</b>`; }
@@ -1519,24 +1585,23 @@ function changed(rerender) {
 }
 const startNote = () => unit >= 0 ? toneRange().start : cfg.recite;    // on the home page: the reciting note itself
 const setRecite = m => { cfg.recite = Math.max(45, Math.min(72, m)); changed(); if (!playing) soundNote(startNote()); };
-$("pDown").onclick = () => setRecite(cfg.recite - 1);
-$("pUp").onclick = () => setRecite(cfg.recite + 1);
-$("voiceChips").onclick = e => { const b = e.target.closest("[data-recite]"); if (b) setRecite(+b.dataset.recite); };
+$("voiceArc").onclick = e => { const b = e.target.closest("[data-recite]"); if (b) setRecite(+b.dataset.recite); };
+wireDial($("noteDial")); wireDial($("speedDial"));
 // the quick switch: whichever is showing, change to the other
 document.querySelectorAll(".themebtn").forEach(b => b.onclick = () => {
   cfg.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; save(); applyTheme(); renderSettings();
 });
 function renderLang() {
   const h = LANGS.map(([k, n]) => `<button class="chip ${cfg.lang === k ? "on" : ""}" data-lang="${k}">${n}</button>`).join("");
-  $("langChips").innerHTML = h; $("langHome").innerHTML = h;
+  $("langHome").innerHTML = h;
 }
 const setLang = e => { const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === cfg.lang) return;
   cfg.lang = b.dataset.lang; if (unit >= 0) changed(true); else { save(); renderSettings(); } renderFind(); };
-$("langChips").onclick = setLang; $("langHome").onclick = setLang;
+$("langHome").onclick = setLang;
+$("latinSw").onclick = () => { cfg.lang = cfg.lang === "la" ? "en" : "la"; if (unit >= 0) changed(true); else { save(); renderSettings(); } renderFind(); };
 renderLang();
-$("themeChips").onclick = e => { const b = e.target.closest("[data-theme]"); if (!b) return; cfg.theme = b.dataset.theme; save(); applyTheme(); renderSettings(); };
+$("darkSw").onclick = () => { cfg.theme = cfg.theme === "dark" ? "light" : "dark"; save(); applyTheme(); renderSettings(); };
 $("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(startNote(), .7); };
-$("paceChips").onclick = e => { const b = e.target.closest("[data-speed]"); if (b) { cfg.speed = +b.dataset.speed; changed(); } };
 $("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
 $("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
 $("harpSw").onclick = () => { cfg.accomp = cfg.accomp === "both" ? "drone" : "both"; changed(); };

@@ -111,7 +111,7 @@ async function browser() {
       return !!lbl && lbl.textContent.includes(s.name) && getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase() === SEASON_ACCENT[s.colour][document.documentElement.dataset.theme === "dark" ? "dark" : "light"]; })()`));
     check("home: dark, with the stone tracery behind the title and rose R1 in the O, by default", await b.eval(`document.documentElement.dataset.theme === "dark" && $("hdart").className.includes("stone") && $("homeRose").innerHTML === (d => (d.innerHTML = LOGOS.r1[1](), d.innerHTML))(document.createElement("span")) && !document.querySelector(".tryhint")`));
     await b.eval(`renderSettings()`);
-    check("Settings: appearance is just Light and Dark (dark by default); one rose, one header, no colour choice", await b.eval(`[...document.querySelectorAll("#themeChips .chip")].map(c => c.textContent).join() === "Light,Dark" && cfg.theme === "dark" && !document.getElementById("headChips") && !document.getElementById("logoChips") && !document.getElementById("colourChips") && Object.keys(LOGOS).join() === "r1" && Object.keys(HEADS).join() === "stone"`));
+    check("Settings: appearance is just Light and Dark (dark by default); one rose, one header, no colour choice", await b.eval(`!!$("darkSw") && $("darkSw").classList.contains("on") && cfg.theme === "dark" && !document.getElementById("headChips") && !document.getElementById("logoChips") && !document.getElementById("colourChips") && Object.keys(LOGOS).join() === "r1" && Object.keys(HEADS).join() === "stone"`));
     await b.eval(`document.querySelector('#langHome [data-lang="la"]').click(); openUnit(U.findIndex(u => u.ps === 23), {})`); await sleep(500);
     check("Latin: choosing Latin on the home page sings the Vulgate", await b.eval(`cfg.lang === "la" && $("pLatin").textContent.startsWith("Vulgate 22") && document.querySelector(".verse").textContent.includes("Dó") && document.querySelector(".gloriahead").textContent === "Gloria Patri"`));
     await b.eval(`goHome(); document.querySelector('#langHome [data-lang="en"]').click()`);
@@ -122,7 +122,7 @@ async function browser() {
     await b.eval(`document.querySelector('#today [data-step="0"]').click()`);
     check("home: the today icon brings back today (and then hides)", await b.eval(`$("dayHead").textContent === "Today" && !!document.querySelector("#today .office.now") && !document.querySelector('#today [data-step="0"]')`));
     check("home: everything fits on one screen, no scrolling", await b.eval(`document.scrollingElement.scrollHeight <= innerHeight + 1`));
-    await b.eval(`$("homeSetBtn").click(); $("pUp").click(); $("pDown").click(); $("gloriaSw").click(); $("gloriaSw").click(); document.querySelector('[data-sound="organ"]').click(); document.querySelector('[data-sound="pipe"]').click(); 1`); await sleep(400);
+    await b.eval(`$("homeSetBtn").click(); document.querySelector('#noteDial [data-v="58"]').click(); document.querySelector('#noteDial [data-v="57"]').click(); $("gloriaSw").click(); $("gloriaSw").click(); document.querySelector('[data-sound="organ"]').click(); document.querySelector('[data-sound="pipe"]').click(); 1`); await sleep(400);
     check("home: the settings button opens Settings, and changing them there works with no psalm open", await b.eval(`$("setSheet").classList.contains("open") && unit < 0 && cfg.sound === "pipe" && document.querySelector("#homeView") && getComputedStyle($("homeSetBtn")).right === "12px"`));
     await b.eval(`closeSheets(); 1`);
     await b.eval(`$("aboutBtn").click()`);
@@ -130,6 +130,8 @@ async function browser() {
     { await b.eval(`window.__csp = []; document.addEventListener("securitypolicyviolation", e => __csp.push(e.blockedURI)); fetch("https://example.com/").catch(() => {}); const s = document.createElement("script"); s.src = "https://example.com/x.js"; document.head.appendChild(s); 1`); await sleep(500);
       check("Content Security Policy: outside scripts and requests are blocked", await b.eval(`!!document.querySelector('meta[http-equiv="Content-Security-Policy"]') && __csp.length === 2`)); }
     check("home: the ⓘ opens About", await b.eval(`$("aboutSheet").classList.contains("open") && $("aboutSheet").textContent.includes("Coverdale")`));
+    check("Settings: the title in the About style, voice arc, note dial, two organ cards, a three-step speed dial, one list of switches", await b.eval(`(renderSettings(), getComputedStyle(document.querySelector("#setSheet h3")).fontFamily.includes("Cinzel") && document.querySelectorAll("#voiceArc [data-recite]").length === 5 && document.querySelectorAll("#noteDial .dn").length === 28 && document.querySelectorAll("#soundChips .ocard").length === 2 && [...document.querySelectorAll("#speedDial .dn")].map(x => x.textContent).join() === "half speed,¾ speed,full speed" && document.querySelectorAll("#setSheet .tlist2 .sw").length === 7 && !document.querySelector("#setSheet .chip"))`));
+    check("speed: full speed is steady, the fastest; old saved paces map onto the three", await b.eval(`SPEEDS[2][1] === 1 && SPEEDS.length === 3 && SPEEDS.every(s => s[1] <= 1)`));
     check("Support this app, in About and in Settings, both going to the link, no icon", await b.eval(`[...document.querySelectorAll(".support")].map(d => d.closest(".sheet").id).join() === "setSheet,aboutSheet" && [...document.querySelectorAll(".supportbtn")].every(a => a.href === SUPPORT_URL && !a.querySelector("svg") && a.closest(".support").textContent.includes("please consider a donation")) && $("aboutSheet").querySelector(".bless").textContent === "God Bless"`));
     await b.eval(`closeSheets()`);
     await b.eval(`dialTo(23)`); await sleep(200);
@@ -217,11 +219,11 @@ async function browser() {
     check("leaving practice clears the selection", await b.eval(`!practice && !document.querySelector(".syl.sel") && !document.documentElement.classList.contains("home")`));
     // voice range
     const tenorStart = await b.eval(`toneRange().start`);
-    await b.eval(`$("setBtn").click(); document.querySelector('[data-recite="67"]').click()`);
+    await b.eval(`$("setBtn").click(); document.querySelector('[data-recite="67"]').dispatchEvent(new MouseEvent("click", { bubbles: true }))`);
     check("Soprano raises the starting note 10 semitones, and the pitch pipe shows it", await b.eval(`cfg.recite === 67 && toneRange().start === ${tenorStart} + 10 && $("pipeBtn").textContent.replace(/\\s/g, "") === ("♪startson" + noteName(toneRange().start).replace(/<[^>]+>/g, ""))`));
-    await b.eval(`$("pDown").click()`);
-    check("the stepper fine-tunes by a semitone", await b.eval(`cfg.recite === 66`));
-    await b.eval(`document.querySelector('[data-recite="57"]').click(); document.querySelector('[data-sound="organ"]').click()`);
+    await b.eval(`document.querySelector('#noteDial [data-v="66"]').click()`);
+    check("the starting-note dial fine-tunes by a semitone, and Soprano stays chosen on the arc with its usual note marked", await b.eval(`cfg.recite === 66 && document.querySelector('#noteDial .dn.on').dataset.v === "66" && document.querySelector('#noteDial .dn.mark').dataset.v === "67" && myVoice() === 4`));
+    await b.eval(`document.querySelector('[data-recite="57"]').dispatchEvent(new MouseEvent("click", { bubbles: true })); document.querySelector('[data-sound="organ"]').click()`);
     check("sound choice is remembered", await b.eval(`JSON.parse(localStorage.sarumschola).sound === "organ"`));
     await b.eval(`$("harpSw").click()`);
     check("the harp switch adds the harp over the drone and is remembered; the harp isn't offered as a melody sound", await b.eval(`JSON.parse(localStorage.sarumschola).accomp === "both" && $("harpSw").classList.contains("on") && !document.querySelector('[data-sound="harp"]')`));

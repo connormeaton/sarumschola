@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarum Schola — where the organ cards go</title>
+<style>
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond.ttf); font-weight: 400 800; }
+  @font-face { font-family: "EB Garamond"; src: url(../app/assets/fonts/EBGaramond-Italic.ttf); font-style: italic; }
+  @font-face { font-family: "Cinzel Decorative"; src: url(../app/assets/fonts/CinzelDecorative-Regular.ttf); }
+  :root { --paper:#f5ecdc; --card:#fdf7ec; --ink:#2b221c; --soft:#685a4c; --faint:#ae9f8b; --deep:#efe1c8; --rule:#e3d5bd; --page:#e8dcc6;
+          --accent:#6b4a8f; --gold:#c99a2e; --staff:#a08b74;
+          --v-bass:#2c4a86; --v-bari:#5b3a7a; --v-ten:#4f6d43; --v-alto:#c99a2e; --v-sop:#9b2335; }
+  html[data-theme="dark"] { --paper:#1b1613; --card:#241e19; --ink:#ece1cf; --soft:#b4a48e; --faint:#7a6c5d; --deep:#130f0d; --rule:#372d26; --page:#0d0a08;
+          --accent:#a98bc9; --gold:#e8b947; --staff:#6b5b4c;
+          --v-bass:#4a72c4; --v-bari:#8a5fb3; --v-ten:#8fae79; --v-alto:#e8b947; --v-sop:#d0384d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font-family: "EB Garamond", Georgia, serif; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  header.page, h2.part { max-width: 1250px; margin: auto; padding: 26px 24px 4px; }
+  header.page { display: flex; gap: 20px; align-items: flex-start; }
+  header.page div { flex: 1; }
+  header.page h1 { font-weight: 500; margin: 0; font-size: 30px; }
+  header.page p, h2.part + p { color: var(--soft); margin: 6px 0 0; font-size: 18px; max-width: 900px; line-height: 1.4; }
+  h2.part { font-weight: 500; font-size: 26px; padding-top: 40px; border-top: 1px solid var(--rule); margin-top: 30px; }
+  h2.part + p { max-width: 1250px; margin: 6px auto 0; padding: 0 24px; }
+  .theme { border: 1px solid var(--faint); background: var(--card); border-radius: 999px; padding: 6px 16px; font-size: 17px; }
+  .row { display: flex; flex-wrap: wrap; gap: 36px; justify-content: center; padding: 22px; max-width: 1300px; margin: auto; }
+  .idea { width: 360px; }
+  .idea h2 { font-weight: 500; font-size: 22px; margin: 0 0 4px; }
+  .idea h2 b { color: var(--accent); font-weight: 500; }
+  .idea > p { margin: 0 0 14px; color: var(--soft); font-size: 16.5px; line-height: 1.4; }
+  .row.sounds .idea > p { min-height: 92px; }
+  .phone { width: 360px; height: 760px; border-radius: 34px; overflow: hidden; position: relative; background: var(--paper);
+           box-shadow: 0 0 0 9px var(--card), 0 10px 40px rgba(0,0,0,.35); }
+  .snip { width: 360px; border-radius: 22px; background: var(--card); padding: 6px 16px 18px; box-shadow: 0 0 0 1px var(--rule), 0 8px 26px rgba(0,0,0,.25); }
+  .behind { position: absolute; inset: 0; padding: 14px 18px; opacity: .35; }
+  .behind .brand { font-family: "Cinzel Decorative", serif; font-size: 13px; letter-spacing: .08em; text-align: center; }
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; top: 40px; background: var(--card); border-radius: 20px 20px 0 0; padding: 8px 16px 26px;
+           overflow-y: auto; scrollbar-width: none; }
+  .sheet::-webkit-scrollbar { display: none; }
+  .grab { width: 40px; height: 4px; border-radius: 2px; background: var(--rule); margin: 0 auto 8px; }
+  .sheet h3 { font-weight: 500; text-align: center; margin: 0 0 4px; font-size: 21px; }
+  .sec { font-size: 13px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); text-align: center; margin: 20px 0 6px; }
+  .sub { text-align: center; color: var(--faint); font-style: italic; font-size: 14.5px; margin: 2px 0 0; }
+  .sub b { color: var(--ink); font-style: normal; font-weight: 500; }
+  sub { font-size: .55em; }
+  .box { border: 1px solid var(--rule); border-radius: 16px; background: var(--paper); margin-top: 22px; }
+
+  /* the choir arc */
+  svg.arc { display: block; margin: 0 auto; overflow: visible; }
+  svg.arc g.w { cursor: pointer; transition: transform .18s; }
+  svg.arc text { font-family: "EB Garamond", serif; text-anchor: middle; dominant-baseline: middle; pointer-events: none; }
+
+  /* the ribbon dial, as on the home page */
+  .dialwrap { position: relative; padding: 6px 0 4px; }
+  .dialwrap::before { content: ""; position: absolute; left: 50%; top: 0; transform: translateX(-50%); border: 7px solid transparent; border-top-color: var(--gold); z-index: 1; }
+  .dial { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 6px calc(50% - var(--cw) / 2) 2px;
+          -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); }
+  .dial::-webkit-scrollbar { display: none; }
+  .dial .dn { flex: none; width: var(--cw); height: 54px; scroll-snap-align: center; border: none; padding: 4px 0 0; display: flex; justify-content: center; align-items: flex-start;
+              font-size: 23px; color: var(--soft); position: relative; white-space: nowrap;
+              background: linear-gradient(var(--faint), var(--faint)) 50% 100% / 1px 11px no-repeat, linear-gradient(var(--rule), var(--rule)) 50% 100% / 100% 1px no-repeat; }
+  .dial .dn.on { color: var(--gold); }
+  .dial sub { position: relative; top: .55em; }
+  .dial .dn.mark::after { content: ""; position: absolute; bottom: 14px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--faint); }
+  .dial.words .dn { font-size: 19px; font-style: italic; padding-top: 7px; }
+
+  /* switch rows */
+  .tog { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; font-size: 17px; }
+  .tog + .tog { border-top: 1px solid var(--rule); }
+  .tog small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; }
+  .sw { width: 48px; height: 28px; border-radius: 14px; border: 1px solid var(--faint); background: var(--card); position: relative; flex: none; padding: 0; }
+  .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--faint); transition: left .15s; }
+  .sw.on { background: var(--accent); border-color: var(--accent); } .sw.on::after { left: 23px; background: var(--card); }
+
+  /* sound idea 2: two halves */
+  .seg { display: flex; border: 1px solid var(--faint); border-radius: 999px; padding: 3px; background: var(--paper); }
+  .seg button { flex: 1; border: none; background: none; border-radius: 999px; padding: 7px 4px; font-size: 16.5px; display: flex; align-items: center; justify-content: center; gap: 7px; color: var(--soft); }
+  .seg button.on { background: var(--accent); color: var(--card); }
+  .seg svg { width: 22px; height: 18px; }
+  /* sound idea 3: two pictures */
+  .cards { display: flex; gap: 10px; }
+  .card { flex: 1; border: 1.5px solid var(--rule); border-radius: 16px; background: var(--paper); padding: 10px 6px 10px; text-align: center; position: relative; }
+  .card.on { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 20%, transparent); }
+  .card svg { display: block; margin: 0 auto 4px; height: 70px; }
+  .card b { display: block; font-weight: 500; font-size: 17px; }
+  .card small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; }
+  .card .play { position: absolute; top: 7px; right: 8px; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--faint); display: grid; place-items: center; font-size: 10px; color: var(--accent); }
+  .cards.slim { flex-direction: column; gap: 8px; }
+  .cards.slim .card { display: flex; align-items: center; gap: 10px; text-align: left; padding: 6px 40px 6px 10px; }
+  .cards.slim .card svg { height: 42px; width: 54px; margin: 0; flex: none; }
+  .cards.slim .card .play { top: 50%; margin-top: -12px; right: 10px; }
+  .box .cards { padding: 10px; border-bottom: 1px solid var(--rule); }
+  .box .cards .card svg { height: 50px; }
+  .box .cards .card b { font-size: 16px; }
+  /* sound idea 4: draw-stops */
+  .stops { display: flex; justify-content: center; gap: 34px; padding: 6px 0 0; }
+  .stop { border: none; background: none; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 0; }
+  .stop .shaft { width: 14px; height: 0; background: linear-gradient(90deg, var(--faint), var(--rule), var(--faint)); transition: height .2s; border-radius: 3px 3px 0 0; }
+  .stop.on .shaft { height: 14px; }
+  .stop .face { width: 80px; height: 80px; border-radius: 50%; display: grid; place-items: center; text-align: center; line-height: 1.05; font-size: 15px; padding: 8px; order: -1;
+                background: radial-gradient(circle at 40% 35%, var(--card), var(--deep)); border: 2px solid var(--rule); color: var(--faint); transition: all .2s; }
+  .stop .face i { display: block; font-size: 12px; }
+  .stop.on .face { border-color: var(--gold); color: var(--ink); box-shadow: 0 8px 14px rgba(0,0,0,.3), inset 0 0 0 3px var(--card), inset 0 0 0 4px color-mix(in srgb, var(--gold) 55%, transparent); }
+  .stop .lbl { font-size: 14px; font-style: italic; color: var(--faint); margin-top: 6px; }
+  .stop.on .lbl { color: var(--gold); }
+  .orn { text-align: center; color: var(--faint); font-style: italic; font-size: 14px; margin-top: 8px; }
+
+  .support { text-align: center; margin: 24px 0 0; }
+  .support p { color: var(--soft); font-size: 15.5px; margin: 0 14px 10px; }
+  .support a { display: inline-block; padding: 9px 22px; border-radius: 999px; background: var(--accent); color: var(--card); text-decoration: none; font-size: 17px; }
+</style>
+</head>
+<body>
+<header class="page"><div>
+  <h1>Where the organ cards go</h1>
+  <p>Four places for the two organ cards (idea 3). Each phone is the whole Settings sheet. Scroll inside it to see what comes before and after. The phones start scrolled to the cards. Tap a card to choose it; in the app it would also play a note.</p>
+</div><button class="theme" onclick="flipTheme()">Light / dark</button></header>
+<div class="row sounds" id="main"></div>
+<script>
+const VOICES = [["bass", "Bass", 50], ["bari", "Baritone", 53], ["ten", "Tenor", 57], ["alto", "Alto", 62], ["sop", "Soprano", 67]];
+const PACES = [["½", "half speed"], ["¾", "three-quarter speed"], ["full", "full speed"]];
+const PACE_WORDS = ["half speed", "¾ speed", "full speed"];
+const NOTE = ["C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "A♭", "A", "B♭", "B"];
+const nn = m => `${NOTE[m % 12]}<sub>${Math.floor(m / 12) - 1}</sub>`;
+const OFF = -2;                       // Psalm 23, Tone VII: the first note sits a tone under the reciting note
+const S = {};
+const STATE = () => ({ voice: "ten", recite: 57, pace: 2, pipe: true, dark: document.documentElement.dataset.theme === "dark",
+  on: { inton: true, gloria: true, harp: false, commas: true, follow: true } });
+
+// ---- the choir arc ----
+function arc(id) {
+  const s = S[id], R1 = 150, R0 = 46, CX = 164, CY = R1 + 14;
+  const ang = (i, t) => Math.PI + (i + t) * Math.PI / VOICES.length;
+  const P = (r, a) => `${(CX + r * Math.cos(a)).toFixed(1)} ${(CY + r * Math.sin(a)).toFixed(1)}`;
+  const seg = i => { const a0 = ang(i, 0) + .02, a1 = ang(i, 1) - .02;
+    return `M${P(R0, a0)} L${P(R1, a0)} A${R1} ${R1} 0 0 1 ${P(R1, a1)} L${P(R0, a1)} A${R0} ${R0} 0 0 0 ${P(R0, a0)}Z`; };
+  let g = `<defs><filter id="sh-${id}" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="5" flood-opacity=".35"/></filter></defs>`;
+  const order = VOICES.map(v => v[0]).filter(k => k !== s.voice).concat(s.voice);
+  for (const k of order) {
+    const i = VOICES.findIndex(v => v[0] === k), mine = k === s.voice, mid = ang(i, .5), lift = mine ? 9 : 0, c = `var(--v-${k})`;
+    const rm = (R0 + R1) / 2 + 6, x = CX + rm * Math.cos(mid), y = CY + rm * Math.sin(mid), rot = mid * 180 / Math.PI + 90;
+    g += `<g class="w" onclick="pickVoice('${id}','${k}')" style="transform:translate(${(lift * Math.cos(mid)).toFixed(1)}px,${(lift * Math.sin(mid)).toFixed(1)}px)">
+      <path d="${seg(i)}" fill="${mine ? c : `color-mix(in srgb, ${c} 26%, var(--card))`}" ${mine ? `stroke="var(--card)" stroke-width="3" filter="url(#sh-${id})"` : ""}/>
+      <text x="${x.toFixed(1)}" y="${y.toFixed(1)}" transform="rotate(${rot.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${mine ? "var(--card)" : c}"
+        style="font-size:${mine ? 17.5 : 15}px;font-weight:${mine ? 700 : 500}">${VOICES[i][1]}</text></g>`;
+  }
+  g += `<path d="M${CX - R0 + 6} ${CY} A${R0 - 6} ${R0 - 6} 0 0 1 ${CX + R0 - 6} ${CY}Z" fill="var(--paper)" stroke="var(--rule)"/>`;
+  return `<svg class="arc" width="328" height="${CY + 6}" viewBox="0 0 328 ${CY + 6}">${g}</svg>`;
+}
+function pickVoice(id, k) { const s = S[id]; s.voice = k; s.recite = VOICES.find(v => v[0] === k)[2]; draw(id); }
+
+// ---- ribbon dials ----
+function ribbon(id, key, items, cur, cls, cw, mark) {
+  return `<div class="dialwrap"><div class="dial ${cls}" style="--cw:${cw}px" data-id="${id}" data-key="${key}">` +
+    items.map((t, i) => `<button class="dn ${i === cur ? "on" : ""} ${i === mark ? "mark" : ""}" data-i="${i}">${t}</button>`).join("") + `</div></div>`;
+}
+const NOTES = Array.from({ length: 28 }, (_, i) => 43 + i);
+const noteDial = id => { const s = S[id], usual = VOICES.find(v => v[0] === s.voice)[2] + OFF;
+  return ribbon(id, "note", NOTES.map(nn), NOTES.indexOf(s.recite + OFF), "notes", 62, NOTES.indexOf(usual)); };
+const paceDial = id => ribbon(id, "pace", PACE_WORDS, S[id].pace, "words", 112, -1);
+function wireDials(root) {
+  root.querySelectorAll(".dial").forEach(d => {
+    const on = d.querySelector(".on"); if (on) d.scrollLeft = on.offsetLeft - (d.clientWidth - on.offsetWidth) / 2;
+    let t; d.addEventListener("scroll", () => {
+      const mid = d.scrollLeft + d.clientWidth / 2; let best = null, bd = 1e9;
+      d.querySelectorAll(".dn").forEach(b => { const c = b.offsetLeft + b.offsetWidth / 2, dd = Math.abs(c - mid); if (dd < bd) { bd = dd; best = b; } });
+      d.querySelectorAll(".dn").forEach(b => b.classList.toggle("on", b === best));
+      clearTimeout(t); t = setTimeout(() => { const i = +best.dataset.i, s = S[d.dataset.id];
+        if (d.dataset.key === "note") { if (NOTES[i] - OFF !== s.recite) { s.recite = NOTES[i] - OFF; draw(d.dataset.id); } }
+        else if (i !== s.pace) { s.pace = i; draw(d.dataset.id); } }, 160);
+    });
+    d.addEventListener("click", e => { const b = e.target.closest(".dn"); if (b) d.scrollTo({ left: b.offsetLeft - (d.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); });
+    let drag = null;
+    d.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; drag = { x: e.clientX, l: d.scrollLeft }; d.style.scrollSnapType = "none"; });
+    addEventListener("pointermove", e => { if (drag) d.scrollLeft = drag.l - (e.clientX - drag.x); });
+    addEventListener("pointerup", () => { if (!drag) return; drag = null; d.style.scrollSnapType = "";
+      const b = d.querySelector(".dn.on"); if (b) d.scrollTo({ left: b.offsetLeft - (d.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); });
+  });
+}
+
+// ---- the list of switches ----
+const TOGS = [
+  ["pipe", "Pipe organ", "off: the fuller church organ"],
+  ["harp", "Harp", "over the drone, at each half-verse"],
+  ["inton", "Intonation", "the rising opening, first verse"],
+  ["gloria", "Gloria Patri", "“Glory be…” after the psalm"],
+  ["commas", "Pause at commas", "a short breath"],
+  ["follow", "Follow along", "keep the sung line in view"],
+  ["dark", "Dark mode", ""]];
+const isOn = (id, k) => k === "pipe" || k === "dark" ? S[id][k] : S[id].on[k];
+function flip(id, k) {
+  const s = S[id]; if (k === "pipe" || k === "dark") s[k] = !s[k]; else s.on[k] = !s.on[k];
+  if (k === "dark") { document.documentElement.dataset.theme = s.dark ? "dark" : "light"; Object.keys(S).forEach(x => { S[x].dark = s.dark; draw(x); }); return; }
+  draw(id);
+}
+const switches = (id, skip = []) => `<div class="box">` + TOGS.filter(t => !skip.includes(t[0])).map(([k, n, h]) =>
+  `<div class="tog"><span>${n}${h ? `<small>${h}</small>` : ""}</span><button class="sw ${isOn(id, k) ? "on" : ""}" onclick="flip('${id}','${k}')"></button></div>`).join("") + `</div>`;
+const startLine = id => { const s = S[id]; return `<div class="sub">starts on <b>${nn(s.recite + OFF)}</b> · this tone spans ${nn(s.recite - 5)}–${nn(s.recite + 3)} · <span style="color:var(--faint)">●</span> your voice’s usual</div>`; };
+const support = `<div class="support"><p>Sarum Schola is free. If it’s helped you, please consider a donation.</p><a>Support this app</a></div>`;
+
+// ---- organ pictures ----
+const PIPES = `<svg viewBox="0 0 90 70"><g fill="none" stroke="currentColor" stroke-width="1.6">${[0,1,2,3,4].map(i => { const h = 44 - Math.abs(i - 2) * 9, x = 18 + i * 13;
+  return `<path d="M${x - 4} ${62 - h}h8v${h - 14}l-4 6-4-6z"/><path d="M${x - 2} ${62 - 14}l2 4 2-4"/><path d="M${x} ${62 - 8}v8"/>`; }).join("")}<path d="M8 62h74"/></g></svg>`;
+const CASE = `<svg viewBox="0 0 90 70"><g fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 64V24l12-10 12 10v40M56 64V24l12-10 12 10v40M34 64V30l11-12 11 12v34M8 64h74"/>
+  ${[14, 19, 24, 29, 60, 65, 70, 75].map(x => `<path d="M${x} 58V30"/>`).join("")}${[39, 45, 51].map(x => `<path d="M${x} 58V26"/>`).join("")}</g></svg>`;
+const PIPE_ICON = `<svg viewBox="0 0 22 18"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5 2v11l-2 3M11 1v12l-2 3M17 3v10l-2 3"/></g></svg>`;
+const CASE_ICON = `<svg viewBox="0 0 22 18"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 17V6l4-4 4 4v11M12 17V6l4-4 4 4v11M1 17h20"/></g></svg>`;
+
+const pick = (id, v) => `onclick="S['${id}'].pipe=${v}; draw('${id}')"`;
+const organCards = (id, cls = "") => `<div class="cards ${cls}">
+  <button class="card ${S[id].pipe ? "on" : ""}" ${pick(id, true)}><span class="play">▶</span>${PIPES}<span><b>Pipe organ</b><small>soft and clear</small></span></button>
+  <button class="card ${S[id].pipe ? "" : "on"}" ${pick(id, false)}><span class="play">▶</span>${CASE}<span><b>Church organ</b><small>full and warm</small></span></button></div>`;
+const voice = id => `<div class="sec">your voice</div>${arc(id)}<div class="sec" style="margin-top:12px">starting note</div>${noteDial(id)}${startLine(id)}`;
+const speed = id => `<div class="sec">speed</div>${paceDial(id)}`;
+const list = (id, top = "") => `<div class="box">${top}` + TOGS.filter(t => t[0] !== "pipe").map(([k, n, h]) =>
+  `<div class="tog"><span>${n}${h ? `<small>${h}</small>` : ""}</span><button class="sw ${isOn(id, k) ? "on" : ""}" onclick="flip('${id}','${k}')"></button></div>`).join("") + `</div>`;
+const PLACES = [
+  ["A", "Sound first", "The organ cards open the sheet, before the voice: pick what you hear, then how high you sing. It’s the first thing you see, which suits a choice you make once.",
+    id => `<div class="sec" style="margin-top:6px">organ</div>${organCards(id)}${voice(id)}${speed(id)}${list(id)}`],
+  ["B", "With the voice", "Arc, starting note, then the organ, then speed. Everything about how it sounds sits together, and the switches stay at the bottom.",
+    id => `${voice(id)}<div class="sec">organ</div>${organCards(id)}${speed(id)}${list(id)}`],
+  ["C", "Slim, before the switches", "The cards turn into two slim rows, drawing on the left and ▶ on the right, just above the switches. It takes the least height, with the pictures kept small.",
+    id => `${voice(id)}${speed(id)}<div class="sec">organ</div>${organCards(id, "slim")}${list(id)}`],
+  ["D", "Heading the list", "No heading: the two cards sit at the top of the switch list, in the same box. The voice and speed stay above it, as now.",
+    id => `${voice(id)}${speed(id)}${list(id, organCards(id))}`],
+];
+function draw(id) {
+  const el = document.getElementById("ph-" + id), sh = el.querySelector(".sheet"), top = sh ? sh.scrollTop : null;
+  el.innerHTML = `<div class="behind"><div class="brand">SARUM SCHOLA</div></div><div class="scrim"></div>
+    <div class="sheet"><div class="grab"></div><h3>Settings</h3>${PLACES.find(x => x[0] === id)[3](id)}${support}</div>`;
+  const s2 = el.querySelector(".sheet");
+  if (top !== null) s2.scrollTop = top;
+  else { const c = s2.querySelector(".cards"); s2.scrollTop = Math.max(0, c.offsetTop - 200); }
+  wireDials(el);
+}
+document.getElementById("main").innerHTML = PLACES.map(([id, t, p]) => `<div class="idea"><h2><b>${id}</b> ${t}</h2><p>${p}</p><div class="phone" id="ph-${id}"></div></div>`).join("");
+PLACES.forEach(([id]) => { S[id] = STATE(); draw(id); });
+function flipTheme() { const h = document.documentElement; h.dataset.theme = h.dataset.theme === "dark" ? "light" : "dark";
+  Object.keys(S).forEach(x => { S[x].dark = h.dataset.theme === "dark"; draw(x); }); }
+</script>
+</body>
+</html>

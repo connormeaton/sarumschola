@@ -146,6 +146,11 @@ async function browser() {
     check("letting go sings on from where it was dropped", await b.eval(`playing && !document.body.classList.contains("scrubbing") && cursor.v === ${lit.v} && cursor.h === ${lit.h}`));
     await b.eval(`$("playBtn").click()`);
     check("pause stops and clears the highlight", await b.eval(`!playing && !document.querySelector(".n.on")`));
+    await b.eval(`cfg.accomp = "harp"; window.rolls = []; const hr = harpRoll; harpRoll = (at, soft) => { rolls.push(at); hr(at, soft); }; document.querySelector('.verse[data-verse="0"]').click()`);
+    for (let i = 0; i < 50 && !(await b.eval("playing && voice && !!voice.harp")); i++) await sleep(100);
+    for (let i = 0; i < 80 && !(await b.eval("rolls.length > 0")); i++) await sleep(100);
+    check("the harp waits out the opening half-verse (the voice begins alone), then comes in at the next", await b.eval(`rolls.length > 0 && rolls[0] > events[0].at + 1 && events.some(e => e.at === rolls[0] && e.h === 1 && e.s === 0)`));
+    await b.eval(`$("playBtn").click(); cfg.accomp = "drone"; save()`);
     await b.eval(`$("tonePill").click(); document.querySelector('.chip[data-t="2"]').click()`);
     check("choosing Tone II re-renders with the F clef, and is remembered", await b.eval(`$("tonePill").textContent.startsWith("Tone II") && document.querySelector(".verse").className.includes("clef-f3") && JSON.parse(localStorage.sarumschola).tones[cfg.last.unit][0] === "2"`));
     await b.eval(`$("tonePill").click(); document.querySelector('.chip[data-t="8"][data-e="G"]').click()`);

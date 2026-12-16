@@ -1189,7 +1189,7 @@ function schedule() {
     const legatoIn = !!pv && pv.at + pv.dur > e.at - .01, legatoOut = !!nx && nx.at < e.at + e.dur + .01;
     const gap = nx ? nx.at - (e.at + e.dur) : Infinity, tail = legatoOut ? null : !nx ? "final" : nx.v !== e.v ? "end" : nx.h !== e.h ? "breath" : "comma";
     const hold = organ || !!snd().hold;
-    if (voice.harp && e.first && e.s === 0 && e.n === 0) harpRoll(e.at, e.h === 1);   // each half-verse begins on the harp
+    if (voice.harp && schedAt > 0 && e.first && e.s === 0 && e.n === 0) harpRoll(e.at, e.h === 1);   // each half-verse after the first begins on the harp (the voice starts alone)
     const cons = e.first && !hold ? consonant(syl && syl.t) : null;           // how this syllable begins (null: the next note of a neume)
     if (legatoIn && canHold(voice.cur, e.midi, e.at + e.dur)) {                         // same note: keep it sounding
       if (!hold) articulate(voice.cur, e.at, lvl, cons);

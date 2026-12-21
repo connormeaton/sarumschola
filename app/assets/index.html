@@ -6,7 +6,8 @@
 <!-- Content Security Policy: only this app's own files may load or run; nothing is fetched from anywhere else -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Sarum Schola</title>
-<meta name="theme-color" content="#f5ecdc">
+<meta name="theme-color" content="#1b1613">
+<script>try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem("sarumschola") || "{}").theme === "light") ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sarum Schola">
@@ -1618,7 +1619,22 @@ $("darkSw").onclick = () => { cfg.theme = cfg.theme === "dark" ? "light" : "dark
 $("soundChips").onclick = e => { const b = e.target.closest("[data-sound]"); if (!b) return; cfg.sound = b.dataset.sound; changed(); if (!playing) soundNote(startNote(), .7); };
 $("gloriaSw").onclick = () => { cfg.gloria = !cfg.gloria; changed(true); };
 $("intonSw").onclick = () => { cfg.inton = !cfg.inton; changed(true); };
-$("harpSw").onclick = () => { cfg.accomp = cfg.accomp === "both" ? "drone" : "both"; changed(); };
+$("harpSw").onclick = () => { cfg.accomp = cfg.accomp === "both" ? "drone" : "both"; changed(); if (cfg.accomp === "both" && !playing) previewHarp(); };
+// the harp on its own, as it sounds at each half-verse: final, fifth, octave, rolled
+async function previewHarp() {
+  audio();                                               // inside the tap (iPhone)
+  try {
+    const set = await samplesFor("harp"), c = audio();
+    if (playing) return;
+    const fin = cfg.recite - ((unit >= 0 ? FINAL_BELOW[toneOf(unit)[0]] : null) ?? 7), root = fin - 12 >= 40 ? fin - 12 : fin;
+    const lvl = .3 * SOUNDS.harp.gain, keys = Object.keys(set).map(Number), t0 = c.currentTime + .05;
+    [root, root + 7, root + 12].forEach((m, i) => {
+      const k = keys.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a), src = c.createBufferSource(), g = c.createGain();
+      src.buffer = set[k]; src.playbackRate.value = Math.pow(2, (m - k) / 12); g.gain.value = lvl * (1 - i * .15);
+      src.connect(g); g.connect(bus.dry); g.connect(bus.verb); src.start(t0 + i * .13); src.stop(t0 + i * .13 + set[k].duration);
+    });
+  } catch (e) {}
+}
 $("commaSw").onclick = () => { cfg.commas = !cfg.commas; changed(); };
 $("followSw").onclick = () => { cfg.follow = !cfg.follow; save(); renderSettings(); };
 $("pipeBtn").onclick = () => { if (!playing) soundNote(toneRange().start, 1.4); };

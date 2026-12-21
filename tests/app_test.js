@@ -240,6 +240,9 @@ async function browser() {
     await b.open("file://" + path.join(A, "index.html")); await sleep(400);
     check("every time the app opens, Find a psalm starts at Psalm 23 (even after singing another)", await b.eval(`dialN === 23 && document.querySelector("#dial .dn.on")?.dataset.n === "23" && $("findOut").textContent.includes("The Lord is my shepherd") && cfg.last && U[cfg.last.unit].ps === 100`));
     await b.eval(`openUnit(U.findIndex(u => u.ps === 102), {}); 1`); await sleep(300);
+    check("the saved theme is set before the page draws (no light flash): a script in the head, dark unless chosen light", await b.eval(`(() => { const sc = document.head.querySelector("script"); return !!sc && sc.textContent.includes("localStorage") && document.head.innerHTML.indexOf("<script") < document.head.innerHTML.indexOf("<style"); })()`));
+    { await b.eval(`window.__h = 0; const _p = previewHarp; previewHarp = () => { __h++; }; cfg.accomp = "drone"; $("harpSw").click(); $("harpSw").click(); 1`);
+      check("turning the harp on plays it (and turning it off doesn't)", await b.eval(`__h === 1 && cfg.accomp === "drone"`)); }
     check("Psalm 102 starts on its first sung note (B flat, no room for the intonation), and the pill says so", await b.eval(`toneRange().start === noteList({ v: 0, h: 0, s: 0 })[0].midi && toneRange().start % 12 === 10 && $("pipeBtn").textContent.includes("B♭")`));
     // practice › first half: the whole first half, from the first syllable, with the intonation on verse 1
     await b.eval(`openUnit(U.findIndex(u => u.ps === 82), {}); 1`); await sleep(500);

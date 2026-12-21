@@ -111,6 +111,9 @@ async function browser() {
       return !!lbl && lbl.textContent.includes(s.name) && getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase() === SEASON_ACCENT[s.color][document.documentElement.dataset.theme === "dark" ? "dark" : "light"]; })()`));
     check("home: dark, with the stone tracery behind the title and rose R1 in the O, by default", await b.eval(`document.documentElement.dataset.theme === "dark" && $("hdart").className.includes("stone") && $("homeRose").innerHTML === (d => (d.innerHTML = LOGOS.r1[1](), d.innerHTML))(document.createElement("span")) && !document.querySelector(".tryhint")`));
     await b.eval(`renderSettings()`);
+    check("first opening: a note points to the (i) how-to, once", await b.eval(`(() => { delete cfg.howtoHint; document.getElementById("hint")?.remove(); showHint();
+      const h = $("hint"), ok = !!h && h.textContent.includes("how-to") && $("aboutBtn").classList.contains("hinted") && cfg.howtoHint === true;
+      h.remove(); $("aboutBtn").classList.remove("hinted"); showHint(); return ok && !$("hint"); })()`));
     check("no light/dark button on the psalm page (dark mode is in Settings)", await b.eval(`!document.querySelector(".themebtn") && !!$("darkSw")`));
     check("Settings: appearance is just Light and Dark (dark by default); one rose, one header, no color choice", await b.eval(`!!$("darkSw") && $("darkSw").classList.contains("on") && cfg.theme === "dark" && !document.getElementById("headChips") && !document.getElementById("logoChips") && !document.getElementById("colorChips") && Object.keys(LOGOS).join() === "r1" && Object.keys(HEADS).join() === "stone"`));
     await b.eval(`document.querySelector('#langHome [data-lang="la"]').click(); openUnit(U.findIndex(u => u.ps === 23), {})`); await sleep(500);

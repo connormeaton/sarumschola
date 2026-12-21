@@ -119,6 +119,15 @@ try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem(
   #homeView .masthead { flex: 1 1 auto; min-height: calc(170px + env(safe-area-inset-top)); }
   #homeView .wrap { flex: none; width: 100%; padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
   #homeView h2 { margin: 14px 4px 8px; }
+  /* first opening: a little note under the (i) pointing to the how-to videos, shown once */
+  .hint { position: absolute; top: calc(62px + env(safe-area-inset-top)); left: 10px; z-index: 3; white-space: nowrap; padding: 9px 15px 10px; border-radius: 12px;
+          background: var(--ink); color: var(--card); font-size: 17px; line-height: 1.25; box-shadow: 0 8px 22px var(--shadow), 0 2px 6px rgba(0,0,0,.3);
+          opacity: 0; transform: translateY(-6px); transition: opacity .45s ease, transform .45s cubic-bezier(.2,.8,.25,1); pointer-events: none; }
+  .hint::before { content: ""; position: absolute; top: -7px; left: 20px; border: 7px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+  .hint.show { opacity: .96; transform: none; }
+  .hint b { font-weight: 600; }
+  @keyframes hintring { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--glass-g) 0%, transparent); } 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--glass-g) 35%, transparent); } }
+  #aboutBtn.hinted { animation: hintring 1.8s ease-in-out infinite; }
   .iconbtn.corner.left { position: absolute; top: calc(12px + env(safe-area-inset-top)); left: 12px; right: auto; z-index: 1; }
   #aboutSheet .about { padding: 0 6px 10px; text-align: left; font-style: normal; color: var(--ink); font-size: 17.5px; line-height: 1.45; }
   #aboutSheet .about p { margin: 0 0 6px; }
@@ -1677,11 +1686,24 @@ function stopAll() { clearTimeout(contTimer); contTimer = null; if (playing) sto
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!window.Android) stopAll(); } else refreshToday(); });
 
 renderHome();
+// first opening: point to the how-to videos, once; any tap (or a few seconds) puts it away
+function showHint() {
+  if (cfg.howtoHint || unit >= 0) return;
+  cfg.howtoHint = true; save();
+  const h = document.createElement("div"); h.className = "hint"; h.id = "hint"; h.setAttribute("role", "status");
+  h.innerHTML = "New here? Tap <b>ⓘ</b> for the how-to videos";
+  document.querySelector("#homeView .masthead").appendChild(h); $("aboutBtn").classList.add("hinted");
+  const go = () => { h.classList.remove("show"); $("aboutBtn").classList.remove("hinted"); setTimeout(() => h.remove(), 500);
+    clearTimeout(t); removeEventListener("pointerdown", go, true); };
+  const t = setTimeout(go, 9000);
+  setTimeout(() => { h.classList.add("show"); addEventListener("pointerdown", go, true); }, 700);
+}
 // show the page once it is laid out in its fonts (fitHome may tighten it for them), at most a short wait
 function reveal() {
   if (!document.documentElement.classList.contains("boot")) return;
   fitHome(); document.documentElement.classList.remove("boot"); document.documentElement.classList.add("revealed");
   setTimeout(() => document.documentElement.classList.remove("revealed"), 500);
+  showHint();
 }
 Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 1200))])
   .then(() => requestAnimationFrame(() => requestAnimationFrame(reveal)));

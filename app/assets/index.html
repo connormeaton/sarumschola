@@ -865,7 +865,7 @@ function render() {
   showVerses(10);                                  // the first verses now, the rest a few at a time so the page opens at once
   (function more() {
     if (gen !== renderGen || shown >= pointed.length) return;
-    setTimeout(() => { if (gen === renderGen) { showVerses(shown + 8); more(); } }, 16);
+    setTimeout(() => { if (gen === renderGen && unit >= 0) { showVerses(shown + 8); more(); } }, 16);   // (unless gone home meanwhile)
   })();
   const seq = sequence(), k = seq.indexOf(unit);
   const next = seq[k + 1], prev = seq[k - 1];
@@ -1520,8 +1520,12 @@ function toneRange() {
   const notes = [formula(T.med), formula(T.ends[ending] || Object.values(T.ends)[0])]
     .flatMap(f => [...f.inton, f.tenor, ...f.cad]).flatMap(t => t.notes);
   const m = notes.map(n => midiOf(n.p, T.clef, n.flat) + sh);
-  const first = formula(T.med), start = cfg.inton && first.inton.length ? first.inton[0].notes[0] : first.tenor.notes[0];
-  return { lo: Math.min(...m), hi: Math.max(...m), start: midiOf(start.p, T.clef) + sh };
+  // the note the psalm really starts on: its first sung note. A short first half has no room for the rising
+  // intonation (Psalm 102, "Hear my prayer, O Lord", starts straight on its B♭), so the tone's usual opening won't do.
+  let start = null;
+  if (unit >= 0) try { pointUpTo(1); const e = timeline(pointed.slice(0, 1)).ev[0]; if (e) start = midiOf(e.p, T.clef, e.flat) + sh; } catch (e) {}
+  if (start == null) { const first = formula(T.med), n = cfg.inton && first.inton.length ? first.inton[0].notes[0] : first.tenor.notes[0]; start = midiOf(n.p, T.clef) + sh; }
+  return { lo: Math.min(...m), hi: Math.max(...m), start };
 }
 // the voice arc: Bass on the left to Soprano on the right, in the colours of the rose window
 const VCOL = ["--glass-b", "--glass-v", "--s-green", "--glass-g", "--glass-r"];

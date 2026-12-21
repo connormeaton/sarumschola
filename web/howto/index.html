@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How to use Sarum Schola</title>
-<meta name="description" content="How to sing the psalms with Sarum Schola, in five short videos.">
+<meta name="description" content="How to sing the psalms with Sarum Schola, in four short videos.">
 <link rel="icon" href="../icons/icon-192.png"><meta name="theme-color" content="#110d0b">
 <style>
 @font-face { font-family: "EB Garamond"; src: url(../fonts/EBGaramond.ttf); font-weight: 400 800; }
@@ -21,6 +21,8 @@ main { min-height: 100vh; display: grid; grid-template-columns: auto 300px; gap:
 .track { flex: 1; min-height: 0; display: flex; width: 100%; touch-action: pan-x; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .track::-webkit-scrollbar { display: none; }
 .slide { position: relative; flex: none; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.slide video { opacity: 0; transition: opacity .15s; }
+.slide video.live { opacity: 1; }
 .slide img, .slide video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #120e0b; }
 
 .chrome { flex: none; position: relative; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; z-index: 2; }
@@ -44,8 +46,6 @@ main { min-height: 100vh; display: grid; grid-template-columns: auto 300px; gap:
 .ib.pill { width: auto; padding: 0 13px 0 10px; gap: 7px; display: flex; align-items: center; border-radius: 99px; background: rgba(255,255,255,.12);
   font: 500 15px "EB Garamond", serif; white-space: nowrap; filter: none; }
 .ib.pill svg { width: 18px; height: 18px; }
-.tapzone { position: absolute; top: 130px; bottom: 150px; width: 28%; z-index: 1; cursor: pointer; }
-.tapzone.l { left: 0; } .tapzone.r { right: 0; }
 .paused { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
 .paused span { width: 74px; height: 74px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
 .paused svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
@@ -84,7 +84,7 @@ aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--l
   main { padding: 0; display: block; min-height: 0; height: 100%; }
   aside { display: none !important; }
   .stage { width: 100%; }
-  .player { width: 100vw; height: 100vh; height: 100svh; height: 100dvh; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .player { width: 100vw; height: var(--vh, 100svh); aspect-ratio: auto; border-radius: 0; box-shadow: none; }
   .chrome { height: 50px; gap: 8px; padding: 0 4px 0 10px; }
   .bars { gap: 6px; }
   .seg span { display: block; font-size: 12px; }
@@ -107,14 +107,13 @@ aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--l
         </div>
       </div>
       <div class="track" id="track"></div>
-      <div class="tapzone l" id="tapL" aria-hidden="true"></div><div class="tapzone r" id="tapR" aria-hidden="true"></div>
       <div class="paused"><span><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></div>
     </div>
     <button class="nav" id="next" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
   </div>
   <aside>
     <div class="brand">Sarum Schola</div>
-    <div class="lede">How to sing the psalms, in five short steps</div>
+    <div class="lede">How to sing the psalms, in four short steps</div>
     <ol id="list"></ol>
     <div class="foot"><a href="../">Open Sarum Schola ›</a><span>Free · web and Android</span></div>
     <div class="keys"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> pause · <kbd>m</kbd> sound · or swipe</div>
@@ -122,11 +121,10 @@ aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--l
 </main>
 <script>
 const CH = [
-  { f: "1_choose",   n: "I",   k: "Choose", t: "Choose a psalm",    s: "today’s are on the front page" },
-  { f: "2_note",     n: "II",  k: "Note",   t: "Find your note",    s: "tap ♪ for the first note" },
-  { f: "3_sing",     n: "III", k: "Sing",   t: "Sing along",        s: "each syllable lights up" },
-  { f: "4_practise", n: "IV",  k: "Practise", t: "Practise a phrase", s: "loop it, slow it, sing it back" },
-  { f: "5_settings", n: "V",   k: "Settings", t: "Make it yours",     s: "your voice, the organ, the speed" },
+  { f: "1_choose",   n: "I",   k: "Choose",   t: "Choose a psalm",    s: "turn the dial, or tap today’s" },
+  { f: "2_sing",     n: "II",  k: "Sing",     t: "Sing along",        s: "hear your note, then press play" },
+  { f: "3_practise", n: "III", k: "Practise", t: "Practise a phrase", s: "loop it, slow it, sing it back" },
+  { f: "4_settings", n: "IV",  k: "Settings", t: "Make it yours",     s: "your voice, the organ, the speed" },
 ];
 const $ = id => document.getElementById(id), track = $("track"), bars = $("bars"), list = $("list"), player = $("player");
 const ICON = {
@@ -136,7 +134,7 @@ const ICON = {
   on: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
 };
 let cur = -1, muted = true, paused = false;
-const DUR = [21, 15, 25, 40, 31];
+const DUR = [19, 28, 40, 30];
 const fmt = s => `0:${String(s).padStart(2, "0")}`;
 // one player for every chapter (phones only let a player you've tapped play with sound); each slide shows
 // its chapter's title card as a still, so swiping always lands on the title card
@@ -153,13 +151,14 @@ const slides = CH.map((c, i) => {
 });
 const bar = i => bars.children[i].querySelector("b");
 vid.addEventListener("timeupdate", () => { if (cur >= 0 && vid.duration) bar(cur).style.width = (100 * vid.currentTime / vid.duration) + "%"; });
+vid.addEventListener("playing", () => vid.classList.add("live"));
 vid.addEventListener("ended", () => { if (cur + 1 < CH.length) go(cur + 1); else { bar(cur).style.width = "100%"; setPaused(true); } });
 function go(i) { if (i < 0 || i >= CH.length) return; track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); if (i === cur) show(i, true); }
 function show(i, restart) {
   if (i === cur && !restart) return;
   cur = i;
   const c = CH[i];
-  vid.pause(); vid.poster = `chapters/${c.f}.jpg`; vid.src = `chapters/${c.f}.mp4`; vid.muted = muted;
+  vid.pause(); vid.classList.remove("live"); vid.removeAttribute("poster"); vid.src = `chapters/${c.f}.mp4`; vid.muted = muted;
   slides[i].appendChild(vid);
   if (!paused) vid.play().catch(() => {});
   // only the chapter you're on is lit
@@ -174,18 +173,21 @@ function setMuted(m) { muted = m; vid.muted = m; if (!m) vid.removeAttribute("mu
   if (!m && !paused) vid.play().catch(() => {}); }
 let st; track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => show(Math.round(track.scrollLeft / track.clientWidth)), 90); });
 $("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
-$("tapL").onclick = () => go(cur - 1); $("tapR").onclick = () => go(cur + 1);
 $("pp").onclick = () => setPaused(!paused);
 $("mute").onclick = () => setMuted(!muted);
-// hold anywhere on the video to pause, like a story
-track.addEventListener("pointerdown", () => { track._h = setTimeout(() => { track._held = true; setPaused(true); }, 220); });
-["pointerup", "pointercancel", "pointerleave"].forEach(e => track.addEventListener(e, () => { clearTimeout(track._h); if (track._held) { track._held = false; setPaused(false); } }));
-track.addEventListener("click", () => { if (muted) setMuted(false); });
+// a tap on the video plays or pauses it (the first tap, while it's silent, turns the sound on instead)
+let downX = 0, downY = 0;
+track.addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; });
+track.addEventListener("click", e => {
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;          // that was a swipe
+  if (muted) { setMuted(false); if (paused) setPaused(false); } else setPaused(!paused);
+});
 addEventListener("keydown", e => {
   if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1);
   else if (e.key === " ") { e.preventDefault(); setPaused(!paused); } else if (e.key === "m") setMuted(!muted);
 });
-addEventListener("resize", () => track.scrollTo({ left: cur * track.clientWidth }));
+const fitH = () => document.documentElement.style.setProperty("--vh", innerHeight + "px");
+fitH(); addEventListener("resize", () => { fitH(); track.scrollTo({ left: cur * track.clientWidth }); });
 setMuted(true); setPaused(false); show(0);
 </script>
 </body></html>

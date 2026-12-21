@@ -21,7 +21,7 @@ main { min-height: 100vh; display: grid; grid-template-columns: auto 300px; gap:
 .track { flex: 1; min-height: 0; display: flex; width: 100%; touch-action: pan-x; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .track::-webkit-scrollbar { display: none; }
 .slide { position: relative; flex: none; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
-.slide video { width: 100%; height: 100%; object-fit: contain; display: block; background: #120e0b; }
+.slide img, .slide video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #120e0b; }
 
 .chrome { flex: none; position: relative; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; z-index: 2; }
 .bars { flex: 1; display: flex; gap: 5px; }
@@ -72,7 +72,6 @@ aside li small { display: block; font-size: 15px; font-style: italic; color: var
 aside li time { font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
 aside li.on button { background: var(--card); border-color: var(--line); color: var(--ink); }
 aside li.on .n { background: var(--wine); color: #f4ead8; border-color: var(--wine); }
-aside li.done .n { color: var(--gold); }
 aside .foot span { white-space: nowrap; }
 aside .foot { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--faint); font-size: 15px; display: flex; flex-direction: column; gap: 2px; }
 aside .foot a { color: var(--gold); text-decoration: none; }
@@ -135,36 +134,42 @@ const ICON = {
   on: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
 };
 let cur = -1, muted = true, paused = false;
-const fmt = s => isFinite(s) ? `0:${String(Math.round(s)).padStart(2, "0")}` : "";
-const vids = CH.map((c, i) => {
+const DUR = [14, 16, 26, 44];
+const fmt = s => `0:${String(s).padStart(2, "0")}`;
+// one player for every chapter (phones only let a player you've tapped play with sound); each slide shows
+// its chapter's title card as a still, so swiping always lands on the title card
+const vid = document.createElement("video");
+vid.setAttribute("playsinline", ""); vid.setAttribute("muted", ""); vid.muted = true; vid.preload = "auto";
+const slides = CH.map((c, i) => {
   const sl = document.createElement("div"); sl.className = "slide";
-  const v = document.createElement("video"); v.src = `chapters/${c.f}.mp4`; v.poster = `chapters/${c.f}.jpg`; v.muted = true; v.playsInline = true; v.preload = "auto";
-  v.addEventListener("loadedmetadata", () => list.children[i].querySelector("time").textContent = fmt(v.duration));
-  v.addEventListener("timeupdate", () => { if (i === cur) bars.children[i].querySelector("b").style.width = (100 * v.currentTime / v.duration) + "%"; });
-  v.addEventListener("ended", () => { if (i === cur) (i + 1 < CH.length ? go(i + 1) : (bars.children[i].querySelector("b").style.width = "100%", setPaused(true))); });
-  sl.appendChild(v); track.appendChild(sl);
+  sl.innerHTML = `<img src="chapters/${c.f}.jpg" alt="${c.n}. ${c.t}">`; track.appendChild(sl);
   const sg = document.createElement("button"); sg.className = "seg"; sg.innerHTML = `<i><b></b></i><span><em>${c.n}</em> ${c.k}</span>`; sg.onclick = () => go(i); bars.appendChild(sg);
   const li = document.createElement("li");
-  li.innerHTML = `<button><span class="n">${c.n}</span><span><b>${c.t}</b><small>${c.s}</small></span><time></time></button>`;
+  li.innerHTML = `<button><span class="n">${c.n}</span><span><b>${c.t}</b><small>${c.s}</small></span><time>${fmt(DUR[i])}</time></button>`;
   li.firstChild.onclick = () => go(i); list.appendChild(li);
-  return v;
+  return sl;
 });
+const bar = i => bars.children[i].querySelector("b");
+vid.addEventListener("timeupdate", () => { if (cur >= 0 && vid.duration) bar(cur).style.width = (100 * vid.currentTime / vid.duration) + "%"; });
+vid.addEventListener("ended", () => { if (cur + 1 < CH.length) go(cur + 1); else { bar(cur).style.width = "100%"; setPaused(true); } });
 function go(i) { if (i < 0 || i >= CH.length) return; track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); if (i === cur) show(i, true); }
 function show(i, restart) {
   if (i === cur && !restart) return;
   cur = i;
-  vids.forEach((v, k) => {
-    if (k === i) { v.currentTime = 0; v.muted = muted; if (!paused) v.play().catch(() => {}); }
-    else v.pause();
-    bars.children[k].querySelector("b").style.width = k < i ? "100%" : "0"; bars.children[k].classList.toggle("on", k === i);
-    list.children[k].className = k === i ? "on" : k < i ? "done" : "";
-  });
+  const c = CH[i];
+  vid.pause(); vid.poster = `chapters/${c.f}.jpg`; vid.src = `chapters/${c.f}.mp4`; vid.muted = muted;
+  slides[i].appendChild(vid);
+  if (!paused) vid.play().catch(() => {});
+  // only the chapter you're on is lit
+  CH.forEach((_, k) => { bar(k).style.width = "0"; bars.children[k].classList.toggle("on", k === i); list.children[k].className = k === i ? "on" : ""; });
   $("prev").disabled = i === 0; $("next").disabled = i === CH.length - 1;
 }
 function setPaused(p) { paused = p; player.classList.toggle("is-paused", p); $("pp").innerHTML = p ? ICON.play : ICON.pause;
-  $("pp").setAttribute("aria-label", p ? "Play" : "Pause"); const v = vids[cur]; if (!v) return;
-  if (p) v.pause(); else { if (v.ended) v.currentTime = 0; v.play().catch(() => {}); } }
-function setMuted(m) { muted = m; if (vids[cur]) vids[cur].muted = m; $("mute").innerHTML = m ? ICON.off + "<span>Tap for sound</span>" : ICON.on; $("mute").classList.toggle("pill", m); }
+  $("pp").setAttribute("aria-label", p ? "Play" : "Pause"); if (cur < 0) return;
+  if (p) vid.pause(); else { if (vid.ended) vid.currentTime = 0; vid.play().catch(() => {}); } }
+function setMuted(m) { muted = m; vid.muted = m; if (!m) vid.removeAttribute("muted");
+  $("mute").innerHTML = m ? ICON.off + "<span>Tap for sound</span>" : ICON.on; $("mute").classList.toggle("pill", m);
+  if (!m && !paused) vid.play().catch(() => {}); }
 let st; track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => show(Math.round(track.scrollLeft / track.clientWidth)), 90); });
 $("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
 $("tapL").onclick = () => go(cur - 1); $("tapR").onclick = () => go(cur + 1);
@@ -179,6 +184,6 @@ addEventListener("keydown", e => {
   else if (e.key === " ") { e.preventDefault(); setPaused(!paused); } else if (e.key === "m") setMuted(!muted);
 });
 addEventListener("resize", () => track.scrollTo({ left: cur * track.clientWidth }));
-show(0); setMuted(true); setPaused(false);
+setMuted(true); setPaused(false); show(0);
 </script>
 </body></html>

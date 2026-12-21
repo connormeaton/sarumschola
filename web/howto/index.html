@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>How to use Sarum Schola</title>
+<meta name="description" content="How to sing the psalms with Sarum Schola, in four short videos.">
+<link rel="icon" href="../icons/icon-192.png"><meta name="theme-color" content="#110d0b">
+<style>
+@font-face { font-family: "EB Garamond"; src: url(../fonts/EBGaramond.ttf); font-weight: 400 800; }
+@font-face { font-family: "EB Garamond"; src: url(../fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
+@font-face { font-family: "Cinzel Decorative"; src: url(../fonts/CinzelDecorative-Regular.ttf); }
+:root { --bg: #110d0b; --ink: #f1e4cd; --soft: #a8977f; --faint: #6f6152; --gold: #d8b45c; --wine: #7b2f3a; --card: #1c1612; --line: #2e251f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: radial-gradient(120% 80% at 50% 0%, #241c17 0%, var(--bg) 60%) fixed; color: var(--ink);
+  font-family: "EB Garamond", Georgia, serif; -webkit-font-smoothing: antialiased; }
+main { min-height: 100vh; display: grid; grid-template-columns: auto 300px; gap: 56px; align-items: center; justify-content: center; padding: 32px 24px; }
+@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 26px; padding: 0 0 32px; } }
+
+/* the player */
+.stage { position: relative; display: flex; align-items: center; gap: 18px; }
+.player { position: relative; height: min(90vh, 820px); aspect-ratio: 390 / 890; border-radius: 28px; overflow: hidden; background: #0b0807; display: flex; flex-direction: column;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px rgba(0,0,0,.65), 0 8px 24px rgba(0,0,0,.4); isolation: isolate; }
+.track { flex: 1; min-height: 0; display: flex; width: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.track::-webkit-scrollbar { display: none; }
+.slide { position: relative; flex: none; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.slide video { width: 100%; height: 100%; object-fit: contain; display: block; background: #120e0b; }
+
+.chrome { flex: none; position: relative; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; z-index: 2; }
+.bars { flex: 1; display: flex; gap: 5px; }
+.seg { flex: 1; min-width: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.seg span { display: none; font-size: 13.5px; line-height: 1; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .25s; }
+.seg span em { font: normal 12px "Cinzel Decorative", serif; color: inherit; }
+.seg.on span { color: #fff; } .seg.on span em { color: var(--gold); }
+.seg i { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.28); overflow: hidden; }
+.seg i b { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; }
+.controls { display: flex; gap: 2px; }
+.ib { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.ib:hover { background: rgba(255,255,255,.12); }
+.ib svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib svg .f { fill: currentColor; stroke: none; }
+.hint { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); padding: 8px 16px; z-index: 3; border-radius: 99px; background: rgba(0,0,0,.72);
+  color: #fff; font-size: 15px; letter-spacing: .02em; white-space: nowrap; pointer-events: auto; cursor: pointer; border: 1px solid rgba(255,255,255,.16);
+  display: flex; align-items: center; gap: 8px; transition: opacity .4s; backdrop-filter: blur(6px); }
+.hint svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib.pill { width: auto; padding: 0 13px 0 10px; gap: 7px; display: flex; align-items: center; border-radius: 99px; background: rgba(255,255,255,.12);
+  font: 500 15px "EB Garamond", serif; white-space: nowrap; filter: none; }
+.ib.pill svg { width: 18px; height: 18px; }
+.tapzone { position: absolute; top: 130px; bottom: 150px; width: 28%; z-index: 1; cursor: pointer; }
+.tapzone.l { left: 0; } .tapzone.r { right: 0; }
+.paused { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
+.paused span { width: 74px; height: 74px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
+.paused svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+.player.is-paused .paused { opacity: 1; }
+
+.nav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center;
+  cursor: pointer; transition: background .2s, opacity .2s, border-color .2s; }
+.nav:hover { border-color: var(--gold); }
+.nav:disabled { opacity: .25; cursor: default; border-color: var(--line); }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 820px) { .nav { display: none; } }
+
+/* the chapter list */
+aside .brand { font-family: "Cinzel Decorative", serif; font-size: 30px; letter-spacing: .03em; line-height: 1.05; }
+aside .lede { font-style: italic; color: var(--soft); font-size: 19px; margin: 6px 0 26px; }
+aside ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+aside li button { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; text-align: left; padding: 10px 12px 10px 10px;
+  border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--soft); font: inherit; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+aside li button:hover { background: rgba(255,255,255,.03); }
+aside li .n { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 18px "Cinzel Decorative", serif; background: var(--card);
+  color: var(--faint); border: 1px solid var(--line); transition: background .25s, color .25s, border-color .25s; }
+aside li b { display: block; font-size: 19px; font-weight: 600; color: inherit; }
+aside li small { display: block; font-size: 15px; font-style: italic; color: var(--faint); margin-top: 1px; }
+aside li time { font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
+aside li.on button { background: var(--card); border-color: var(--line); color: var(--ink); }
+aside li.on .n { background: var(--wine); color: #f4ead8; border-color: var(--wine); }
+aside li.done .n { color: var(--gold); }
+aside .foot span { white-space: nowrap; }
+aside .foot { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--faint); font-size: 15px; display: flex; flex-direction: column; gap: 2px; }
+aside .foot a { color: var(--gold); text-decoration: none; }
+aside .keys { color: var(--faint); font-size: 13.5px; margin-top: 10px; }
+aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; color: var(--soft); }
+@media (max-width: 820px) { aside { width: min(94vw, 420px); } aside .brand { font-size: 24px; text-align: center; } aside .lede { text-align: center; margin-bottom: 14px; } aside .keys { display: none; } }
+/* phones: one screen, no scrolling — the player fills it; the chapters are the labelled segments along the top */
+@media (max-width: 820px) {
+  main { padding: 0; display: block; }
+  aside { display: none !important; }
+  .stage { width: 100%; }
+  .player { width: 100vw; height: 100vh; height: 100svh; height: 100dvh; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .chrome { height: 50px; gap: 8px; padding: 0 4px 0 10px; }
+  .bars { gap: 6px; }
+  .seg span { display: block; font-size: 13px; }
+  #pp { display: none; }
+  .ib.pill span { display: none; }
+  .ib.pill { padding: 0 9px; }
+}
+</style></head>
+<body>
+<main>
+  <div class="stage">
+    <button class="nav" id="prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="player" id="player">
+      <div class="chrome">
+        <div class="bars" id="bars"></div>
+        <div class="controls">
+          <button class="ib" id="pp" aria-label="Pause"></button>
+          <button class="ib" id="mute" aria-label="Sound"></button>
+        </div>
+      </div>
+      <div class="track" id="track"></div>
+      <div class="tapzone l" id="tapL" aria-hidden="true"></div><div class="tapzone r" id="tapR" aria-hidden="true"></div>
+      <div class="paused"><span><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></div>
+    </div>
+    <button class="nav" id="next" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <aside>
+    <div class="brand">Sarum Schola</div>
+    <div class="lede">How to sing the psalms, in four short steps</div>
+    <ol id="list"></ol>
+    <div class="foot"><a href="../">Open Sarum Schola ›</a><span>Free · web and Android</span></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> pause · <kbd>m</kbd> sound · or swipe</div>
+  </aside>
+</main>
+<script>
+const CH = [
+  { f: "1_choose",   n: "I",   k: "Choose", t: "Choose a psalm",    s: "today’s are on the front page" },
+  { f: "2_note",     n: "II",  k: "Note",   t: "Find your note",    s: "tap ♪ for the first note" },
+  { f: "3_sing",     n: "III", k: "Sing",   t: "Sing along",        s: "each syllable lights up" },
+  { f: "4_practise", n: "IV",  k: "Practise", t: "Practise a phrase", s: "loop it, slow it, sing it back" },
+];
+const $ = id => document.getElementById(id), track = $("track"), bars = $("bars"), list = $("list"), player = $("player");
+const ICON = {
+  pause: '<svg viewBox="0 0 24 24"><path class="f" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path class="f" d="M7 4.5v15l13-7.5z"/></svg>',
+  off: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  on: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+};
+let cur = -1, muted = true, paused = false;
+const fmt = s => isFinite(s) ? `0:${String(Math.round(s)).padStart(2, "0")}` : "";
+const vids = CH.map((c, i) => {
+  const sl = document.createElement("div"); sl.className = "slide";
+  const v = document.createElement("video"); v.src = `chapters/${c.f}.mp4`; v.poster = `chapters/${c.f}.jpg`; v.muted = true; v.playsInline = true; v.preload = "auto";
+  v.addEventListener("loadedmetadata", () => list.children[i].querySelector("time").textContent = fmt(v.duration));
+  v.addEventListener("timeupdate", () => { if (i === cur) bars.children[i].querySelector("b").style.width = (100 * v.currentTime / v.duration) + "%"; });
+  v.addEventListener("ended", () => { if (i === cur) (i + 1 < CH.length ? go(i + 1) : (bars.children[i].querySelector("b").style.width = "100%", setPaused(true))); });
+  sl.appendChild(v); track.appendChild(sl);
+  const sg = document.createElement("button"); sg.className = "seg"; sg.innerHTML = `<i><b></b></i><span><em>${c.n}</em> ${c.k}</span>`; sg.onclick = () => go(i); bars.appendChild(sg);
+  const li = document.createElement("li");
+  li.innerHTML = `<button><span class="n">${c.n}</span><span><b>${c.t}</b><small>${c.s}</small></span><time></time></button>`;
+  li.firstChild.onclick = () => go(i); list.appendChild(li);
+  return v;
+});
+function go(i) { if (i < 0 || i >= CH.length) return; track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); if (i === cur) show(i, true); }
+function show(i, restart) {
+  if (i === cur && !restart) return;
+  cur = i;
+  vids.forEach((v, k) => {
+    if (k === i) { v.currentTime = 0; v.muted = muted; if (!paused) v.play().catch(() => {}); }
+    else v.pause();
+    bars.children[k].querySelector("b").style.width = k < i ? "100%" : "0"; bars.children[k].classList.toggle("on", k === i);
+    list.children[k].className = k === i ? "on" : k < i ? "done" : "";
+  });
+  $("prev").disabled = i === 0; $("next").disabled = i === CH.length - 1;
+}
+function setPaused(p) { paused = p; player.classList.toggle("is-paused", p); $("pp").innerHTML = p ? ICON.play : ICON.pause;
+  $("pp").setAttribute("aria-label", p ? "Play" : "Pause"); const v = vids[cur]; if (!v) return;
+  if (p) v.pause(); else { if (v.ended) v.currentTime = 0; v.play().catch(() => {}); } }
+function setMuted(m) { muted = m; if (vids[cur]) vids[cur].muted = m; $("mute").innerHTML = m ? ICON.off + "<span>Tap for sound</span>" : ICON.on; $("mute").classList.toggle("pill", m); }
+let st; track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => show(Math.round(track.scrollLeft / track.clientWidth)), 90); });
+$("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
+$("tapL").onclick = () => go(cur - 1); $("tapR").onclick = () => go(cur + 1);
+$("pp").onclick = () => setPaused(!paused);
+$("mute").onclick = () => setMuted(!muted);
+// hold anywhere on the video to pause, like a story
+track.addEventListener("pointerdown", () => { track._h = setTimeout(() => { track._held = true; setPaused(true); }, 220); });
+["pointerup", "pointercancel", "pointerleave"].forEach(e => track.addEventListener(e, () => { clearTimeout(track._h); if (track._held) { track._held = false; setPaused(false); } }));
+track.addEventListener("click", () => { if (muted) setMuted(false); });
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1);
+  else if (e.key === " ") { e.preventDefault(); setPaused(!paused); } else if (e.key === "m") setMuted(!muted);
+});
+addEventListener("resize", () => track.scrollTo({ left: cur * track.clientWidth }));
+show(0); setMuted(true); setPaused(false);
+</script>
+</body></html>

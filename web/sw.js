@@ -17,6 +17,7 @@ self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
+  if (url.pathname.includes("/howto/")) return;              // the how-to videos page: not part of the app, never cached as it
   const fresh = req.mode === "navigate" || /\.(js|html)$/.test(url.pathname);
   if (fresh) {
     const key = req.mode === "navigate" ? "index.html" : req;

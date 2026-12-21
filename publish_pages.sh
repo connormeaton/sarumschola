@@ -13,6 +13,8 @@ cp app/assets/samples/*.js "$OUT/samples/"
 cp app/assets/fonts/*.ttf app/assets/fonts/OFL*.txt "$OUT/fonts/"
 cp web/manifest.webmanifest "$OUT/"
 cp web/icons/*.png "$OUT/icons/"
+# the how-to videos (a page of its own, not part of the offline app)
+cp -R web/howto "$OUT/howto"
 # New cache name each publish so phones drop old cached files
 sed "s/const CACHE = \"schola-[^\"]*\";/const CACHE = \"schola-$(date +%Y%m%d%H%M%S)\";/" web/sw.js > "$OUT/sw.js"
 touch "$OUT/.nojekyll"

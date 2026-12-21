@@ -191,7 +191,13 @@ addEventListener("keydown", e => {
   else if (e.key === " ") { e.preventDefault(); setPaused(!paused); } else if (e.key === "m") setMuted(!muted);
 });
 const fitH = () => document.documentElement.style.setProperty("--vh", innerHeight + "px");
-fitH(); addEventListener("resize", () => { fitH(); track.scrollTo({ left: cur * track.clientWidth }); });
+// the play button sits on the title card between the title and the wordmark: three-quarters down the picture
+// (the clip is fitted inside the slide, so find where the picture actually is)
+function placePlay() {
+  const p = player.getBoundingClientRect(), t = track.getBoundingClientRect(), vh = Math.min(t.height, t.width * 2532 / 1170);
+  document.querySelector(".paused span").style.top = (t.top - p.top + (t.height - vh) / 2 + vh * .745) + "px";
+}
+fitH(); placePlay(); addEventListener("resize", () => { fitH(); placePlay(); track.scrollTo({ left: cur * track.clientWidth }); });
 setMuted(false); show(0);
 </script>
 </body></html>

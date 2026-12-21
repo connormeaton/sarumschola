@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>How to use Sarum Schola</title>
-<meta name="description" content="How to sing the psalms with Sarum Schola, in four short videos.">
+<meta name="description" content="How to sing the psalms with Sarum Schola, in five short videos.">
 <link rel="icon" href="../icons/icon-192.png"><meta name="theme-color" content="#110d0b">
 <style>
 @font-face { font-family: "EB Garamond"; src: url(../fonts/EBGaramond.ttf); font-weight: 400 800; }
@@ -87,7 +87,8 @@ aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--l
   .player { width: 100vw; height: 100vh; height: 100svh; height: 100dvh; aspect-ratio: auto; border-radius: 0; box-shadow: none; }
   .chrome { height: 50px; gap: 8px; padding: 0 4px 0 10px; }
   .bars { gap: 6px; }
-  .seg span { display: block; font-size: 13px; }
+  .seg span { display: block; font-size: 12px; }
+  .bars { gap: 5px; }
   #pp { display: none; }
   .ib.pill span { display: none; }
   .ib.pill { padding: 0 9px; }
@@ -113,7 +114,7 @@ aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--l
   </div>
   <aside>
     <div class="brand">Sarum Schola</div>
-    <div class="lede">How to sing the psalms, in four short steps</div>
+    <div class="lede">How to sing the psalms, in five short steps</div>
     <ol id="list"></ol>
     <div class="foot"><a href="../">Open Sarum Schola ›</a><span>Free · web and Android</span></div>
     <div class="keys"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> pause · <kbd>m</kbd> sound · or swipe</div>
@@ -125,6 +126,7 @@ const CH = [
   { f: "2_note",     n: "II",  k: "Note",   t: "Find your note",    s: "tap ♪ for the first note" },
   { f: "3_sing",     n: "III", k: "Sing",   t: "Sing along",        s: "each syllable lights up" },
   { f: "4_practise", n: "IV",  k: "Practise", t: "Practise a phrase", s: "loop it, slow it, sing it back" },
+  { f: "5_settings", n: "V",   k: "Settings", t: "Make it yours",     s: "your voice, the organ, the speed" },
 ];
 const $ = id => document.getElementById(id), track = $("track"), bars = $("bars"), list = $("list"), player = $("player");
 const ICON = {
@@ -134,7 +136,7 @@ const ICON = {
   on: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
 };
 let cur = -1, muted = true, paused = false;
-const DUR = [14, 16, 26, 44];
+const DUR = [21, 15, 25, 40, 31];
 const fmt = s => `0:${String(s).padStart(2, "0")}`;
 // one player for every chapter (phones only let a player you've tapped play with sound); each slide shows
 // its chapter's title card as a still, so swiping always lands on the title card

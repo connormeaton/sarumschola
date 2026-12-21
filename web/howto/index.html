@@ -25,7 +25,8 @@ main { min-height: 100vh; display: grid; grid-template-columns: auto 300px; gap:
 .slide video.live { opacity: 1; }
 .slide img, .slide video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #120e0b; }
 
-.chrome { flex: none; position: relative; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 6px 0 14px; z-index: 2; }
+.chrome { flex: none; position: relative; height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 2px; z-index: 2; }
+.ib.home { flex: none; margin-right: -2px; }
 .bars { flex: 1; display: flex; gap: 5px; }
 .seg { flex: 1; min-width: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 5px; text-align: left; }
 .seg span { display: none; font-size: 13.5px; line-height: 1; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .25s; }
@@ -47,8 +48,8 @@ main { min-height: 100vh; display: grid; grid-template-columns: auto 300px; gap:
   font: 500 15px "EB Garamond", serif; white-space: nowrap; filter: none; }
 .ib.pill svg { width: 18px; height: 18px; }
 .paused { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .2s; z-index: 2; }
-.paused span { width: 74px; height: 74px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; }
-.paused svg { width: 30px; height: 30px; fill: #fff; margin-left: 4px; }
+.paused span { position: absolute; left: 50%; top: 68%; transform: translate(-50%, -50%); width: 86px; height: 86px; border-radius: 50%; background: rgba(0,0,0,.5); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(216,180,92,.85), 0 8px 30px rgba(0,0,0,.5); backdrop-filter: blur(4px); }
+.paused svg { width: 34px; height: 34px; fill: #f4ead8; margin-left: 5px; }
 .player.is-paused .paused { opacity: 1; }
 
 .nav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center;
@@ -85,7 +86,7 @@ aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--l
   aside { display: none !important; }
   .stage { width: 100%; }
   .player { width: 100vw; height: var(--vh, 100svh); aspect-ratio: auto; border-radius: 0; box-shadow: none; }
-  .chrome { height: 50px; gap: 8px; padding: 0 4px 0 10px; }
+  .chrome { height: 50px; gap: 6px; padding: 0 4px 0 0; }
   .bars { gap: 6px; }
   .seg span { display: block; font-size: 12px; }
   .bars { gap: 5px; }
@@ -100,6 +101,7 @@ aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--l
     <button class="nav" id="prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
     <div class="player" id="player">
       <div class="chrome">
+        <a class="ib home" href="../" aria-label="Back to Sarum Schola"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
         <div class="bars" id="bars"></div>
         <div class="controls">
           <button class="ib" id="pp" aria-label="Pause"></button>
@@ -133,13 +135,13 @@ const ICON = {
   off: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
   on: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
 };
-let cur = -1, muted = true, paused = false;
-const DUR = [19, 28, 40, 30];
+let cur = -1, muted = false, paused = true, following = false;
+const DUR = [16, 29, 40, 41];
 const fmt = s => `0:${String(s).padStart(2, "0")}`;
 // one player for every chapter (phones only let a player you've tapped play with sound); each slide shows
 // its chapter's title card as a still, so swiping always lands on the title card
 const vid = document.createElement("video");
-vid.setAttribute("playsinline", ""); vid.setAttribute("muted", ""); vid.muted = true; vid.preload = "auto";
+vid.setAttribute("playsinline", ""); vid.preload = "auto";
 const slides = CH.map((c, i) => {
   const sl = document.createElement("div"); sl.className = "slide";
   sl.innerHTML = `<img src="chapters/${c.f}.jpg" alt="${c.n}. ${c.t}">`; track.appendChild(sl);
@@ -152,15 +154,18 @@ const slides = CH.map((c, i) => {
 const bar = i => bars.children[i].querySelector("b");
 vid.addEventListener("timeupdate", () => { if (cur >= 0 && vid.duration) bar(cur).style.width = (100 * vid.currentTime / vid.duration) + "%"; });
 vid.addEventListener("playing", () => vid.classList.add("live"));
-vid.addEventListener("ended", () => { if (cur + 1 < CH.length) go(cur + 1); else { bar(cur).style.width = "100%"; setPaused(true); } });
+vid.addEventListener("ended", () => { if (cur + 1 < CH.length) { following = true; go(cur + 1); } else { bar(cur).style.width = "100%"; setPaused(true); } });
 function go(i) { if (i < 0 || i >= CH.length) return; track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); if (i === cur) show(i, true); }
 function show(i, restart) {
   if (i === cur && !restart) return;
   cur = i;
+  // landed here by choice: wait on the title card with the play button showing; carried on from the last chapter: keep playing
+  paused = !following; following = false;
+  player.classList.toggle("is-paused", paused); $("pp").innerHTML = paused ? ICON.play : ICON.pause;
   const c = CH[i];
   vid.pause(); vid.classList.remove("live"); vid.removeAttribute("poster"); vid.src = `chapters/${c.f}.mp4`; vid.muted = muted;
   slides[i].appendChild(vid);
-  if (!paused) vid.play().catch(() => {});
+  if (!paused) vid.play().catch(() => setPaused(true));
   // only the chapter you're on is lit
   CH.forEach((_, k) => { bar(k).style.width = "0"; bars.children[k].classList.toggle("on", k === i); list.children[k].className = k === i ? "on" : ""; });
   $("prev").disabled = i === 0; $("next").disabled = i === CH.length - 1;
@@ -168,9 +173,8 @@ function show(i, restart) {
 function setPaused(p) { paused = p; player.classList.toggle("is-paused", p); $("pp").innerHTML = p ? ICON.play : ICON.pause;
   $("pp").setAttribute("aria-label", p ? "Play" : "Pause"); if (cur < 0) return;
   if (p) vid.pause(); else { if (vid.ended) vid.currentTime = 0; vid.play().catch(() => {}); } }
-function setMuted(m) { muted = m; vid.muted = m; if (!m) vid.removeAttribute("muted");
-  $("mute").innerHTML = m ? ICON.off + "<span>Tap for sound</span>" : ICON.on; $("mute").classList.toggle("pill", m);
-  if (!m && !paused) vid.play().catch(() => {}); }
+function setMuted(m) { muted = m; vid.muted = m; if (m) vid.setAttribute("muted", ""); else vid.removeAttribute("muted");
+  $("mute").innerHTML = m ? ICON.off : ICON.on; }
 let st; track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => show(Math.round(track.scrollLeft / track.clientWidth)), 90); });
 $("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
 $("pp").onclick = () => setPaused(!paused);
@@ -180,7 +184,7 @@ let downX = 0, downY = 0;
 track.addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; });
 track.addEventListener("click", e => {
   if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;          // that was a swipe
-  if (muted) { setMuted(false); if (paused) setPaused(false); } else setPaused(!paused);
+  setPaused(!paused);
 });
 addEventListener("keydown", e => {
   if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1);
@@ -188,6 +192,6 @@ addEventListener("keydown", e => {
 });
 const fitH = () => document.documentElement.style.setProperty("--vh", innerHeight + "px");
 fitH(); addEventListener("resize", () => { fitH(); track.scrollTo({ left: cur * track.clientWidth }); });
-setMuted(true); setPaused(false); show(0);
+setMuted(false); show(0);
 </script>
 </body></html>

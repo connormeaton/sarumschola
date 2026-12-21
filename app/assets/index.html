@@ -128,6 +128,7 @@
   #aboutSheet .about .lead { text-wrap: balance; font-size: 19px; text-align: center; margin: 0 6px 14px; color: var(--ink); }
   #aboutSheet h4 { font-weight: 500; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 18px 0 8px; }
   #aboutSheet ul { list-style: none; margin: 0; padding: 0; }
+  #aboutSheet .vidlink { display: inline-block; margin: 0 0 6px; color: var(--accent); text-decoration: none; font-weight: 500; }
   #aboutSheet li { display: flex; gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--rule); }
   #aboutSheet li:first-child { border-top: none; }
   #aboutSheet li { align-items: flex-start; }
@@ -348,6 +349,8 @@
   .tog + .tog { border-top: 1px solid var(--rule); }
   .tog[hidden] + .tog, .tog:first-child { border-top: none; }
   .tog small { display: block; color: var(--faint); font-style: italic; font-size: 13.5px; }
+  .togbtn { width: 100%; border: 0; border-top: 1px solid var(--rule); background: none; color: inherit; font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
+  .togbtn b { font-weight: 400; font-size: 22px; color: var(--faint); }
   .sw { width: 48px; height: 28px; border-radius: 14px; border: 1px solid var(--faint); background: var(--card); position: relative; flex: none; padding: 0; }
   .sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--faint); transition: left .15s; }
   .sw.on { background: var(--accent); border-color: var(--accent); } .sw.on::after { left: 23px; background: var(--card); }
@@ -369,7 +372,7 @@
 <div id="homeView">
   <div class="masthead">
     <button class="iconbtn corner" id="homeSetBtn" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
-    <button class="iconbtn corner left" id="aboutBtn" aria-label="About Sarum Schola"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
+    <button class="iconbtn corner left" id="aboutBtn" aria-label="How to use Sarum Schola"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg></button>
     <div class="hdart" id="hdart" aria-hidden="true"></div>
     <div class="hdtext">
       <h1 aria-label="Sarum Schola">Sarum <span class="word">Sch<span class="rose" id="homeRose"></span>la</span></h1>
@@ -439,6 +442,7 @@
     <div class="tog"><span>Follow along<small>keep the sung line in view</small></span><button class="sw" id="followSw" aria-label="Follow along"></button></div>
     <div class="tog" id="latinRow"><span>Latin<small>the Vulgate, not Coverdale’s English</small></span><button class="sw" id="latinSw" aria-label="Latin"></button></div>
     <div class="tog"><span>Dark mode</span><button class="sw" id="darkSw" aria-label="Dark mode"></button></div>
+    <button class="tog togbtn" id="aboutRow"><span>About Sarum Schola<small>how to use it, the month of psalms, thanks</small></span><b>›</b></button>
   </div>
   <div class="support" id="support2">
     <p>Sarum Schola is free. If it’s helped you, please consider a donation.</p>
@@ -449,6 +453,7 @@
   <div class="about">
     <p class="lead">For over a thousand years, the Church has sung the psalms in Gregorian chant. Now you can carry on the tradition.</p>
     <h4>How to use it</h4>
+    <a class="vidlink" href="https://eatonconnor.com/sarumschola/howto/" target="_blank" rel="noopener">Watch the how-to videos ›</a>
     <ul>
       <li><b><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" class="f"/></svg></b><span>Press play on <i>Morning</i> or <i>Evening Prayer</i> to sing today’s psalms. For any other psalm, turn the dial.</span></li>
       <li><b><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></b><span>Each syllable lights up as it’s sung, so you can follow along.</span></li>
@@ -614,7 +619,11 @@ $("calSheet").addEventListener("click", e => {
   const c = e.target.closest("[data-cal]"); if (c) { calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth() + +c.dataset.cal, 1); renderCal(); return; }
   const d = e.target.closest("[data-day]"); if (d) { homeDay = +d.dataset.day; renderToday(); renderCal(); setTimeout(closeSheets, 160); }
 });
-$("aboutBtn").onclick = () => openSheet("aboutSheet");
+// ⓘ: the how-to videos (on the website; in the Android app they open in the phone's browser). Offline, the About page.
+const HOWTO_URL = "https://eatonconnor.com/sarumschola/howto/";
+function openHowto() { location.href = window.Android || location.protocol === "file:" ? HOWTO_URL : "howto/"; }
+$("aboutBtn").onclick = () => navigator.onLine === false ? openSheet("aboutSheet") : openHowto();
+$("aboutRow").onclick = () => openSheet("aboutSheet");
 // make the home page exactly the visible height (100vh on Android counts the hidden toolbar), then tighten it a step
 // at a time until nothing scrolls: screens, browser bars and the system font size all differ
 const FITS = ["fit1", "fit2", "fit3", "fit4"];

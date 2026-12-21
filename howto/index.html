@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>How to use Sarum Schola</title>
+<script>if (location.protocol === "http:" && /(^|\.)eatonconnor\.com$/.test(location.hostname)) location.replace("https:" + location.href.slice(5));   // always the secure address</script>
+<meta name="description" content="How to sing the psalms with Sarum Schola, in four short videos.">
+<link rel="icon" href="../icons/icon-192.png"><meta name="theme-color" content="#110d0b">
+<style>
+@font-face { font-family: "EB Garamond"; src: url(../fonts/EBGaramond.ttf); font-weight: 400 800; }
+@font-face { font-family: "EB Garamond"; src: url(../fonts/EBGaramond-Italic.ttf); font-weight: 400 800; font-style: italic; }
+@font-face { font-family: "Cinzel Decorative"; src: url(../fonts/CinzelDecorative-Regular.ttf); }
+:root { --bg: #110d0b; --ink: #f1e4cd; --soft: #a8977f; --faint: #6f6152; --gold: #d8b45c; --wine: #7b2f3a; --card: #1c1612; --line: #2e251f; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: radial-gradient(120% 80% at 50% 0%, #241c17 0%, var(--bg) 60%) fixed; color: var(--ink);
+  font-family: "EB Garamond", Georgia, serif; -webkit-font-smoothing: antialiased; }
+main { min-height: 100vh; display: grid; grid-template-columns: auto 300px; gap: 56px; align-items: center; justify-content: center; padding: 32px 24px; }
+@media (max-width: 820px) { main { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 26px; padding: 0 0 32px; } }
+
+/* the player */
+.stage { position: relative; display: flex; align-items: center; gap: 18px; }
+.player { position: relative; height: min(90vh, 820px); aspect-ratio: 390 / 890; border-radius: 28px; overflow: hidden; background: #0b0807; display: flex; flex-direction: column;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.07), 0 30px 80px rgba(0,0,0,.65), 0 8px 24px rgba(0,0,0,.4); isolation: isolate; }
+.track { flex: 1; min-height: 0; display: flex; width: 100%; touch-action: pan-x; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.track::-webkit-scrollbar { display: none; }
+.slide { position: relative; flex: none; width: 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; }
+.slide video { opacity: 0; transition: opacity .3s ease; }
+.slide video.live { opacity: 1; }
+.slide img, .slide video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; background: #120e0b; }
+
+.chrome { flex: none; position: relative; height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 6px 0 2px; z-index: 2; }
+.ib.home { flex: none; margin-right: -2px; }
+.bars { flex: 1; display: flex; gap: 5px; }
+.seg { flex: 1; min-width: 0; border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 5px; text-align: left; }
+.seg span { display: none; font-size: 13.5px; line-height: 1; color: rgba(255,255,255,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color .25s; }
+.seg span em { font: normal 12px "Cinzel Decorative", serif; color: inherit; }
+.seg.on span { color: #fff; } .seg.on span em { color: var(--gold); }
+.seg i { display: block; height: 3px; border-radius: 3px; background: rgba(255,255,255,.28); overflow: hidden; }
+.seg i b { display: block; height: 100%; width: 0; background: #fff; border-radius: 3px; }
+.controls { display: flex; gap: 2px; }
+.ib { width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: #fff; display: grid; place-items: center; cursor: pointer;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,.6)); }
+.ib:hover { background: rgba(255,255,255,.12); }
+.ib svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib svg .f { fill: currentColor; stroke: none; }
+.hint { position: absolute; left: 50%; top: 58px; transform: translateX(-50%); padding: 8px 16px; z-index: 3; border-radius: 99px; background: rgba(0,0,0,.72);
+  color: #fff; font-size: 15px; letter-spacing: .02em; white-space: nowrap; pointer-events: auto; cursor: pointer; border: 1px solid rgba(255,255,255,.16);
+  display: flex; align-items: center; gap: 8px; transition: opacity .4s; backdrop-filter: blur(6px); }
+.hint svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ib.pill { width: auto; padding: 0 13px 0 10px; gap: 7px; display: flex; align-items: center; border-radius: 99px; background: rgba(255,255,255,.12);
+  font: 500 15px "EB Garamond", serif; white-space: nowrap; filter: none; }
+.ib.pill svg { width: 18px; height: 18px; }
+.paused { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .35s ease; z-index: 2; }
+.paused span { position: absolute; left: 50%; top: calc(50% + 24px); transform: translate(-50%, -50%); width: 74px; height: 74px; border-radius: 50%; background: rgba(0,0,0,.5); display: grid; place-items: center; box-shadow: 0 0 0 2px rgba(216,180,92,.85), 0 8px 30px rgba(0,0,0,.5); backdrop-filter: blur(4px); }
+.paused svg { width: 29px; height: 29px; fill: #f4ead8; margin-left: 4px; }
+.player.is-paused .paused { opacity: 1; }
+
+.nav { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--card); color: var(--ink); display: grid; place-items: center;
+  cursor: pointer; transition: background .2s, opacity .2s, border-color .2s; }
+.nav:hover { border-color: var(--gold); }
+.nav:disabled { opacity: .25; cursor: default; border-color: var(--line); }
+.nav svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 820px) { .nav { display: none; } }
+
+/* the chapter list */
+aside .brand { font-family: "Cinzel Decorative", serif; font-size: 30px; letter-spacing: .03em; line-height: 1.05; }
+aside .lede { font-style: italic; color: var(--soft); font-size: 19px; margin: 6px 0 26px; }
+aside ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+aside li button { width: 100%; display: grid; grid-template-columns: 44px 1fr auto; gap: 14px; align-items: center; text-align: left; padding: 10px 12px 10px 10px;
+  border-radius: 14px; border: 1px solid transparent; background: transparent; color: var(--soft); font: inherit; cursor: pointer; transition: background .25s, border-color .25s, color .25s; }
+aside li button:hover { background: rgba(255,255,255,.03); }
+aside li .n { width: 44px; height: 44px; border-radius: 10px; display: grid; place-items: center; font: 18px "Cinzel Decorative", serif; background: var(--card);
+  color: var(--faint); border: 1px solid var(--line); transition: background .25s, color .25s, border-color .25s; }
+aside li b { display: block; font-size: 19px; font-weight: 600; color: inherit; }
+aside li small { display: block; font-size: 15px; font-style: italic; color: var(--faint); margin-top: 1px; }
+aside li time { font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
+aside li.on button { background: var(--card); border-color: var(--line); color: var(--ink); }
+aside li.on .n { background: var(--wine); color: #f4ead8; border-color: var(--wine); }
+aside .foot span { white-space: nowrap; }
+aside .foot { margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--faint); font-size: 15px; display: flex; flex-direction: column; gap: 2px; }
+aside .foot a { color: var(--gold); text-decoration: none; }
+aside .keys { color: var(--faint); font-size: 13.5px; margin-top: 10px; }
+aside kbd { font: 12px ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 1px 5px; color: var(--soft); }
+@media (max-width: 820px) { aside { width: min(94vw, 420px); } aside .brand { font-size: 24px; text-align: center; } aside .lede { text-align: center; margin-bottom: 14px; } aside .keys { display: none; } }
+/* phones: one screen, no scrolling — the player fills it; the chapters are the labelled segments along the top */
+@media (max-width: 820px) {
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; position: fixed; inset: 0; width: 100%; }
+  main { padding: 0; display: block; min-height: 0; height: 100%; }
+  aside { display: none !important; }
+  .stage { width: 100%; }
+  .player { width: 100vw; height: var(--vh, 100svh); aspect-ratio: auto; border-radius: 0; box-shadow: none; }
+  .chrome { height: 50px; gap: 6px; padding: 0 4px 0 0; }
+  .bars { gap: 6px; }
+  .seg span { display: block; font-size: 12px; }
+  .bars { gap: 5px; }
+  #pp { display: none; }
+  .ib.pill span { display: none; }
+  .ib.pill { padding: 0 9px; }
+}
+</style></head>
+<body>
+<main>
+  <div class="stage">
+    <button class="nav" id="prev" aria-label="Previous chapter"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="player" id="player">
+      <div class="chrome">
+        <a class="ib home" href="../" aria-label="Back to Sarum Schola"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></a>
+        <div class="bars" id="bars"></div>
+        <div class="controls">
+          <button class="ib" id="pp" aria-label="Pause"></button>
+          <button class="ib" id="mute" aria-label="Sound"></button>
+        </div>
+      </div>
+      <div class="track" id="track"></div>
+      <div class="paused"><span><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span></div>
+    </div>
+    <button class="nav" id="next" aria-label="Next chapter"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <aside>
+    <div class="brand">Sarum Schola</div>
+    <div class="lede">How to sing the psalms, in four short steps</div>
+    <ol id="list"></ol>
+    <div class="foot"><a href="../">Open Sarum Schola ›</a><span>Free · web and Android</span></div>
+    <div class="keys"><kbd>←</kbd> <kbd>→</kbd> chapters · <kbd>space</kbd> pause · <kbd>m</kbd> sound · or swipe</div>
+  </aside>
+</main>
+<script>
+const CH = [
+  { f: "1_choose",   n: "I",   k: "Choose",   t: "Choose a psalm",    s: "turn the dial, or tap today’s" },
+  { f: "2_sing",     n: "II",  k: "Sing",     t: "Sing along",        s: "hear your note, then press play" },
+  { f: "3_practice", n: "III", k: "Practice", t: "Practice a phrase", s: "loop it, slow it down" },
+  { f: "4_settings", n: "IV",  k: "Settings", t: "Make it yours",     s: "your voice, the organ, the speed" },
+];
+const $ = id => document.getElementById(id), track = $("track"), bars = $("bars"), list = $("list"), player = $("player");
+const ICON = {
+  pause: '<svg viewBox="0 0 24 24"><path class="f" d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path class="f" d="M7 4.5v15l13-7.5z"/></svg>',
+  off: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>',
+  on: '<svg viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>',
+};
+let cur = -1, muted = false, paused = true, following = false;
+const DUR = [18, 35, 39, 46];
+const fmt = s => `0:${String(s).padStart(2, "0")}`;
+// one player for every chapter (phones only let a player you've tapped play with sound); each slide shows
+// its chapter's title card as a still, so swiping always lands on the title card
+const vid = document.createElement("video");
+vid.setAttribute("playsinline", ""); vid.preload = "auto";
+const slides = CH.map((c, i) => {
+  const sl = document.createElement("div"); sl.className = "slide";
+  sl.innerHTML = `<img src="chapters/${c.f}.jpg" alt="${c.n}. ${c.t}">`; track.appendChild(sl);
+  const sg = document.createElement("button"); sg.className = "seg"; sg.innerHTML = `<i><b></b></i><span><em>${c.n}</em> ${c.k}</span>`; sg.onclick = () => go(i); bars.appendChild(sg);
+  const li = document.createElement("li");
+  li.innerHTML = `<button><span class="n">${c.n}</span><span><b>${c.t}</b><small>${c.s}</small></span><time>${fmt(DUR[i])}</time></button>`;
+  li.firstChild.onclick = () => go(i); list.appendChild(li);
+  return sl;
+});
+const bar = i => bars.children[i].querySelector("b");
+vid.addEventListener("timeupdate", () => { if (cur >= 0 && vid.duration) bar(cur).style.width = (100 * vid.currentTime / vid.duration) + "%"; });
+vid.addEventListener("playing", () => vid.classList.add("live"));
+vid.addEventListener("ended", () => { if (cur + 1 < CH.length) { following = true; go(cur + 1); } else { bar(cur).style.width = "100%"; setPaused(true); } });
+function go(i) { if (i < 0 || i >= CH.length) return; track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); if (i === cur) show(i, true); }
+function show(i, restart) {
+  if (i === cur && !restart) return;
+  cur = i;
+  // landed here by choice: wait on the title card with the play button showing; carried on from the last chapter: keep playing
+  paused = !following; following = false;
+  player.classList.toggle("is-paused", paused); $("pp").innerHTML = paused ? ICON.play : ICON.pause;
+  const c = CH[i];
+  vid.pause(); vid.classList.remove("live"); vid.removeAttribute("poster"); vid.src = `chapters/${c.f}.mp4`; vid.muted = muted;
+  slides[i].appendChild(vid);
+  if (!paused) vid.play().catch(() => setPaused(true));
+  // only the chapter you're on is lit
+  CH.forEach((_, k) => { bar(k).style.width = "0"; bars.children[k].classList.toggle("on", k === i); list.children[k].className = k === i ? "on" : ""; });
+  $("prev").disabled = i === 0; $("next").disabled = i === CH.length - 1;
+}
+function setPaused(p) { paused = p; player.classList.toggle("is-paused", p); $("pp").innerHTML = p ? ICON.play : ICON.pause;
+  $("pp").setAttribute("aria-label", p ? "Play" : "Pause"); if (cur < 0) return;
+  if (p) vid.pause(); else { if (vid.ended) vid.currentTime = 0; vid.play().catch(() => {}); } }
+function setMuted(m) { muted = m; vid.muted = m; if (m) vid.setAttribute("muted", ""); else vid.removeAttribute("muted");
+  $("mute").innerHTML = m ? ICON.off : ICON.on; }
+let st; track.addEventListener("scroll", () => { clearTimeout(st); st = setTimeout(() => show(Math.round(track.scrollLeft / track.clientWidth)), 90); });
+$("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
+$("pp").onclick = () => setPaused(!paused);
+$("mute").onclick = () => setMuted(!muted);
+// a tap on the video plays or pauses it (the first tap, while it's silent, turns the sound on instead)
+let downX = 0, downY = 0;
+track.addEventListener("pointerdown", e => { downX = e.clientX; downY = e.clientY; });
+track.addEventListener("click", e => {
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 10) return;          // that was a swipe
+  setPaused(!paused);
+});
+addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1);
+  else if (e.key === " ") { e.preventDefault(); setPaused(!paused); } else if (e.key === "m") setMuted(!muted);
+});
+const fitH = () => document.documentElement.style.setProperty("--vh", innerHeight + "px");
+// the play button sits on the title card between the title and the wordmark: three-quarters down the picture
+// (the clip is fitted inside the slide, so find where the picture actually is)
+function placePlay() {
+  const p = player.getBoundingClientRect(), t = track.getBoundingClientRect(), vh = Math.min(t.height, t.width * 2532 / 1170);
+  document.querySelector(".paused span").style.top = (t.top - p.top + (t.height - vh) / 2 + vh * .745) + "px";
+}
+fitH(); placePlay(); addEventListener("resize", () => { fitH(); placePlay(); track.scrollTo({ left: cur * track.clientWidth }); });
+setMuted(false); show(0);
+</script>
+</body></html>

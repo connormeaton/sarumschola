@@ -3,7 +3,7 @@
 
 Text: Lynda M. Howell's transcription of the 1662 Book of Common Prayer (eskimo.com/~lhowell/bcp1662),
 saved in tools/sources/p1.html … p5.html.
-Stress and syllable counts: the CMU Pronouncing Dictionary (tools/sources/cmudict.dict, BSD licence).
+Stress and syllable counts: the CMU Pronouncing Dictionary (tools/sources/cmudict.dict, BSD license).
 Where syllable breaks go inside a word: pyphen's hyphenation patterns when they agree with the CMU count,
 otherwise a simple vowel-group rule.
 

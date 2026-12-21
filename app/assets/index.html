@@ -7,7 +7,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Sarum Schola</title>
 <meta name="theme-color" content="#1b1613">
-<script>try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem("sarumschola") || "{}").theme === "light") ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
+<link rel="preload" href="fonts/EBGaramond.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="fonts/CinzelDecorative-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<script>document.documentElement.classList.add("boot"); setTimeout(() => document.documentElement.classList.remove("boot"), 3000);   // hidden until the home page is laid out (see reveal())
+try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem("sarumschola") || "{}").theme === "light") ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sarum Schola">
@@ -30,6 +33,10 @@
           --glass-r: #d0384d; --glass-b: #4a72c4; --glass-g: #e8b947; --glass-v: #8a5fb3; --lead: #0d0a08; color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-padding-top: 146px; touch-action: manipulation; }   /* no double-tap zoom on the buttons */
+  /* opening: the page stays on its background until the home page is laid out and its fonts are in, then fades in */
+  html.boot body > * { visibility: hidden; }
+  @keyframes reveal { from { opacity: 0; } }
+  html.revealed body > * { animation: reveal .35s ease-out; }
   html.home { overscroll-behavior: none; }                        /* the home page fits the screen: no bounce */
   body { margin: 0; color: var(--ink); line-height: 1.4;
          background: linear-gradient(180deg, var(--paper) 0%, var(--deep) 100%) fixed;
@@ -43,7 +50,7 @@
   .masthead h1 { font-family: "Cinzel Decorative", "EB Garamond", serif; font-weight: 400; font-size: 44px; letter-spacing: .06em; margin: 0; line-height: 1.1; }
   .masthead p { margin: 4px 0 0; color: var(--soft); font-style: italic; }
   .datebtn .season { font-style: italic; white-space: nowrap; }
-  /* the season colours (see season.js): white is shown as gold */
+  /* the season colors (see season.js): white is shown as gold */
   :root { --s-violet:#6b4a8f; --s-white:#9a7322; --s-green:#4f6d43; --s-red:#a8392b; }
   html[data-theme="dark"] { --s-violet:#a98bc9; --s-white:#d6aa5e; --s-green:#8fae79; --s-red:#d65a45; }
   .masthead .cross { color: var(--accent); font-size: 20px; }
@@ -275,10 +282,6 @@
   .prico svg { width: 38px; height: 38px; padding: 9px; border-radius: 50%; border: 1px solid var(--faint); stroke: var(--accent); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .prico span { font-size: 12.5px; color: var(--soft); white-space: nowrap; }
   .prico.on svg { background: var(--accent); border-color: var(--accent); stroke: var(--card); }
-  .prturn { display: none; gap: 8px; margin-top: 10px; }
-  body.echo.playing .prturn { display: flex; }
-  .prturn span { flex: 1; text-align: center; border-radius: 12px; padding: 7px 0; font-size: 16px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--soft); transition: all .25s; }
-  body:not(.yourturn) .prturn .lis, body.yourturn .prturn .you { background: var(--accent); color: var(--card); }
   body.practice #practiceBtn .iconbtn { background: var(--accent); border-color: var(--accent); }
   body.practice #practiceBtn .iconbtn svg { stroke: var(--card); }
   /* the passage on the score: gold, the rest faded back; round handles at each end to drag */
@@ -287,7 +290,6 @@
                      background: color-mix(in srgb, var(--glass-g) 16%, transparent); z-index: -1; }
   .syl.sela::before { border-radius: 7px 0 0 7px; } .syl.selb::before { border-radius: 0 7px 7px 0; } .syl.sela.selb::before { border-radius: 7px; }
   .syl.sel.on .tx { background: var(--accent); }
-  body.yourturn .syl.sel.on .tx { background: var(--glass-g); color: var(--deep); }
   .hdl { position: absolute; bottom: -12px; width: 26px; height: 26px; display: grid; place-items: center; touch-action: none; cursor: ew-resize; z-index: 3; }
   .hdl::after { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--glass-g); box-shadow: 0 0 0 3px var(--paper); }
   .hdl.a { left: -10px; } .hdl.b { right: -10px; }
@@ -412,20 +414,18 @@
 <div id="practice">
   <div class="prtop"><div id="prSel"></div>
     <div class="prring" id="prRing" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle cx="20" cy="20" r="16" class="fill" id="prArc"/></svg><span id="prReps"></span></div>
-    <button class="prx" id="prClose" aria-label="Stop practising"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <button class="prx" id="prClose" aria-label="Stop practicing"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div class="prseg"><button data-part="verse">Verse</button><button data-part="med">First half</button><button data-part="end">Ending</button></div>
   <div class="prrow">
     <div class="prpace"><span class="prl">pace</span><div class="prtrack"><i id="prFill"></i><button data-rate="0" aria-label="half pace"><b></b><span>½</span></button><button data-rate="1" aria-label="three-quarter pace"><b></b><span>¾</span></button><button data-rate="2" aria-label="full pace"><b></b><span>full</span></button></div></div>
     <button class="prico" id="prLoop" aria-label="Repeat"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg><span>repeat</span></button>
-    <button class="prico" id="prEcho" aria-label="Listen, then you"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>your turn</span></button>
   </div>
-  <div class="prturn" id="prTurn"><span class="lis">Listen</span><span class="you">Your turn: sing it back</span></div>
 </div>
 </div>
 <div id="player"><div class="row">
-  <button class="small" id="practiceBtn"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></div><span>practise</span></button>
+  <button class="small" id="practiceBtn"><div class="iconbtn"><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></div><span>practice</span></button>
   <button class="play" id="playBtn" aria-label="Play"><svg viewBox="0 0 24 24"><path class="tri" d="M7 4.5v15l13-7.5z"/><path class="pause" d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z"/></svg></button>
-  <span class="small" aria-hidden="true"></span>   <!-- empty slot, mirroring "practise", so play stays centred -->
+  <span class="small" aria-hidden="true"></span>   <!-- empty slot, mirroring "practice", so play stays centered -->
 </div></div>
 
 <div class="scrim" id="scrim"></div>
@@ -459,7 +459,7 @@
       <li><b><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z" class="f"/></svg></b><span>Press play on <i>Morning</i> or <i>Evening Prayer</i> to sing today’s psalms. For any other psalm, turn the dial.</span></li>
       <li><b><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg></b><span>Each syllable lights up as it’s sung, so you can follow along.</span></li>
       <li><b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" class="f"/><circle cx="12" cy="12" r="7.5"/></svg></b><span>Tap a verse to start from there. You can also drag the lit word back or forward.</span></li>
-      <li><b><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></b><span><i>Practise</i> plays a bit of a verse over and over, slower if you like. Drag the gold dots to choose which bit. Turn on <i>your turn</i> and it leaves a gap for you to sing it back.</span></li>
+      <li><b><svg viewBox="0 0 24 24"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></b><span><i>Practice</i> plays a bit of a verse over and over, slower if you like. Drag the gold dots to choose which bit.</span></li>
       <li><b><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></b><span>Settings is where you pick your voice, the organ and the speed.</span></li>
     </ul>
     <h4>A month of psalms</h4>
@@ -495,9 +495,10 @@ const KEY = "sarumschola";
 const SPEEDS = [["half speed", .5], ["¾ speed", .75], ["full speed", 1]];
 // Where "Support this app" goes. Leave empty to hide the button.
 const SUPPORT_URL = "https://paypal.me/connormeaton";
-let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, pecho: false, commas: true, theme: "dark", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
+let cfg = Object.assign({ recite: 57, speed: 2, gloria: true, inton: true, follow: true, tones: {}, sound: "pipe", prate: 1, ploop: true, commas: true, theme: "dark", accomp: "drone", lang: "en", logo: "r1", head: "stone" },
                         (() => { try { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } })());
 const save = () => localStorage.setItem(KEY, JSON.stringify(cfg));
+delete cfg.pecho;                                                // "your turn" (sing it back) was retired
 if ("drone" in cfg) { cfg.accomp = cfg.drone ? "drone" : "none"; delete cfg.drone; }   // the drone switch became a choice
 cfg.accomp = ["harp", "both"].includes(cfg.accomp) ? "both" : "drone";                  // the drone always sounds; the harp is a switch
 if (!["pipe", "organ"].includes(cfg.sound)) cfg.sound = "pipe";                          // the solo voices are no longer offered   // sounds that have been retired
@@ -505,7 +506,7 @@ if (!["en", "la"].includes(cfg.lang)) cfg.lang = "en";
 if (!cfg.speeds3) { cfg.speed = [0, 1, 2, 2, 2][cfg.speed] ?? 2; cfg.speeds3 = true; }   // five paces became three, none faster than steady
 if (!(cfg.speed >= 0 && cfg.speed < 3)) cfg.speed = 2;
 if (!["light", "dark"].includes(cfg.theme)) cfg.theme = "dark";   // light or dark only ("match device" was retired)
-delete cfg.colour;                                                // the colour always follows the season
+delete cfg.colour;                                                // the color always follows the season
 cfg.logo = "r1"; cfg.head = "stone";                              // one rose, one header
 if (!cfg.look2) { cfg.look2 = true; cfg.theme = "dark"; cfg.logo = "r1"; cfg.head = "stone"; save(); }   // the chosen look: dark, rose R1, stone tracery
 const LANGS = [["en", "English · 1662"], ["la", "Latin · Vulgate"]];
@@ -521,10 +522,10 @@ function applyTheme() {
   applySeason();
   if (staffReady) drawStaff();
 }
-// the accent always takes the colour of today's liturgical season
+// the accent always takes the color of today's liturgical season
 function applySeason() {
   const dark = document.documentElement.dataset.theme === "dark";
-  document.documentElement.style.setProperty("--accent", SEASON_ACCENT[seasonOf(new Date()).colour][dark ? "dark" : "light"]);
+  document.documentElement.style.setProperty("--accent", SEASON_ACCENT[seasonOf(new Date()).color][dark ? "dark" : "light"]);
 }
 applyTheme();
 
@@ -562,7 +563,7 @@ function renderToday() {
   const t = todayOffice(homeDay ? d : now);
   const date = d.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long" });
   $("dayHead").textContent = ["Yesterday", "Today", "Tomorrow"][homeDay + 1] || d.toLocaleDateString(undefined, { weekday: "long" });
-  $("today").innerHTML = `<div class="date">${homeDay ? `<button class="calbtn" data-step="0" aria-label="Back to today">${todayIcon(now.getDate())}</button>` : `<span class="calbtn" style="visibility:hidden"></span>`}<button class="datebtn" data-calopen>${date}<span class="season" style="color:var(--s-${seasonOf(d).colour})"> · ${seasonOf(d).name}</span></button>` +
+  $("today").innerHTML = `<div class="date">${homeDay ? `<button class="calbtn" data-step="0" aria-label="Back to today">${todayIcon(now.getDate())}</button>` : `<span class="calbtn" style="visibility:hidden"></span>`}<button class="datebtn" data-calopen>${date}<span class="season" style="color:var(--s-${seasonOf(d).color})"> · ${seasonOf(d).name}</span></button>` +
     `<button class="calbtn" data-calopen aria-label="Choose a day"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><circle cx="12" cy="15" r="1.3" fill="currentColor" stroke="none" style="fill:var(--accent)"/></svg></button></div>` +
     ["M", "E"].map(o => {
       const k = officeIndex(t.day, o);
@@ -675,7 +676,7 @@ function openUnit(u, context) {
   render();
   window.scrollTo(0, 0);
 }
-// A rose window: twelve foiled lights round a six-petalled centre, leaded and set in a stone ring.
+// A rose window: twelve foiled lights round a six-petalled center, leaded and set in a stone ring.
 function roseWindow() {
   const P = (r, a) => [r * Math.cos(a * Math.PI / 180), r * Math.sin(a * Math.PI / 180)].map(v => v.toFixed(2));
   let glass = `<circle r="47" class="glass-b"/>`, lead = "";
@@ -874,7 +875,7 @@ function render() {
     (next != null ? `<button class="main" data-go="${next}">${unitTitle(next)} ›</button>` : `<button data-home="1">Back to the psalter</button>`);
   cursor = { v: 0, h: 0, s: 0 };
   renderPipe();
-  // practising: a re-draw of the same psalm (tone, Gloria, intonation…) keeps the passage, if it still exists
+  // practicing: a re-draw of the same psalm (tone, Gloria, intonation…) keeps the passage, if it still exists
   const key = unit + cfg.lang, old = renderedAs === key ? sel : null; renderedAs = key;
   if (practice) {
     sel = null; pending = false;
@@ -1045,7 +1046,7 @@ function samplesFor(key) {
 // The recordings are three seconds of steady tone. To let a note sustain and ring away for as long as it needs, each
 // gets a loop: its last stretch is cross-faded into the sound just before the loop's start, so the jump back is seamless.
 const XF = .3;
-// bring every recording to the same loudness, so moving to a note from a neighbouring recording doesn't jump out
+// bring every recording to the same loudness, so moving to a note from a neighboring recording doesn't jump out
 function level(buf) {
   const r = buf.sampleRate, a = Math.round(.5 * r), b = Math.round((buf.duration - .2) * r);
   let q = 0, n = 0;
@@ -1089,11 +1090,11 @@ function beginNote(set, m, at, lvl, legatoIn, avoid, fromM, cons) {
   if (legatoIn && cons) {                                           // a new syllable on a new note opens from its consonant
     f.frequency.setValueAtTime(MOUTH[cons].hz, t0); f.frequency.setTargetAtTime(OPEN, at, .045);
   }
-  // a second singer: the neighbouring recording, a few cents off and a hair late, a little quieter: two voices, not one
+  // a second singer: the neighboring recording, a few cents off and a hair late, a little quieter: two voices, not one
   src.connect(f); f.connect(g); g.connect(bus.dry); g.connect(bus.verb);
   src.start(Math.max(c.currentTime, t0), OFFSET);
-  // a choir, not a soloist: more singers on neighbouring recordings, each a few cents off and a hair late,
-  // standing a little apart (left, right, centre) as across a chancel
+  // a choir, not a soloist: more singers on neighboring recordings, each a few cents off and a hair late,
+  // standing a little apart (left, right, center) as across a chancel
   const all = [src];
   if (snd().second) {
     const pan = (node, x) => { const p = c.createStereoPanner(); p.pan.value = x; node.disconnect(); node.connect(p); p.connect(f); };
@@ -1178,16 +1179,16 @@ async function start(list, loop) {
   audio(); keepAwake(true);                               // both inside the tap (iPhone needs that)
   document.body.classList.add("loading");
   let set;
-  const wantHarp = !practice && (cfg.accomp === "harp" || cfg.accomp === "both");   // practising: no harp (the setting is kept)
+  const wantHarp = !practice && (cfg.accomp === "harp" || cfg.accomp === "both");   // practicing: no harp (the setting is kept)
   let harp = null;
   try { [set, harp] = await Promise.all([samplesFor(cfg.sound), wantHarp ? samplesFor("harp") : null]); }
   catch (e) { document.body.classList.remove("loading"); keepAwake(false); toast("Couldn't load the sound"); return; }
   document.body.classList.remove("loading");
   if (token !== startToken) return;                          // stopped (or restarted) while loading
   const c0 = ac, t0 = c0.currentTime + 0.12;
-  base = list; looping = loop; reps = 1; echo = practice && cfg.pecho;
+  base = list; looping = loop; reps = 1;
   events = []; queuePass(t0);
-  document.body.classList.toggle("echo", echo); document.body.classList.remove("yourturn");
+  
   bus.wet.gain.value = snd().wet;
   voice = { set, gain: snd().gain, srcs: [], cur: null };
   evAt = 0; schedAt = 0; playing = true; lastRow = -1;
@@ -1199,26 +1200,22 @@ async function start(list, loop) {
   raf = requestAnimationFrame(follow);
   showReps();
 }
-// one time through the passage from t0 (and, listening-then-you, the same again in silence for the singer)
-let echo = false;
+// one time through the passage from t0
 function queuePass(t0) {
   const len = base[base.length - 1].t + base[base.length - 1].d;
   base.forEach(e => events.push(Object.assign({}, e, { at: t0 + e.t * beat(), dur: e.d * beat(), cyc: 0, len })));
-  if (echo) { const t1 = t0 + (len + 1.6) * beat();
-    base.forEach(e => events.push(Object.assign({}, e, { at: t1 + e.t * beat(), dur: e.d * beat(), silent: true, cyc: 1, len }))); }
 }
 // put the next second or so of notes on the audio clock
 function schedule() {
   if (!voice) return;
   const c = ac, horizon = c.currentTime + 1.2;
-  if (looping && schedAt >= events.length - 1) {            // practising: queue the passage again after a breath
+  if (looping && schedAt >= events.length - 1) {            // practicing: queue the passage again after a breath
     const last = events[events.length - 1];
     queuePass(last.at + last.dur + 1.6 * beat());
   }
   while (schedAt < events.length && events[schedAt].at < horizon) {
     const e = events[schedAt];
-    if (e.silent) { schedAt++; continue; }                     // the singer's turn: the notes light, nothing sounds
-    const nx0 = events[schedAt + 1], nx = nx0 && !nx0.silent ? nx0 : null, pv0 = events[schedAt - 1], pv = pv0 && !pv0.silent ? pv0 : null;
+    const nx = events[schedAt + 1], pv = events[schedAt - 1];
     const syl = pointed[e.v] && pointed[e.v][e.h ? "term" : "med"][e.s];
     const organ = !!snd().organ;
     const lvl = .3 * voice.gain * (organ || (syl && syl.stress) ? 1 : .82);
@@ -1238,7 +1235,7 @@ function schedule() {
     }
     const held = legatoOut && canHold(voice.cur, nx.midi, nx.at + nx.dur);
     if (!held) endNote(voice.cur, e.at + e.dur, { legatoOut, tail });
-    if (!nx0 && !looping) endDrone(e.at + e.dur + .3);              // the drone dies away with the last note
+    if (!nx && !looping) endDrone(e.at + e.dur + .3);              // the drone dies away with the last note
     if (voice.srcs.length > 12) voice.srcs.shift();
     schedAt++;
   }
@@ -1250,12 +1247,11 @@ function follow() {
   const now = ac.currentTime - (ac.outputLatency || 0);
   while (evAt + 1 < events.length && events[evAt + 1].at <= now) {
     evAt++;
-    if (looping && events[evAt].t === 0 && !events[evAt].silent && evAt > 0) { reps++; showReps(); }
+    if (looping && events[evAt].t === 0 && evAt > 0) { reps++; showReps(); }
   }
   const e = events[evAt];
   if (e && practice) {
-    document.body.classList.toggle("yourturn", !!e.silent);
-    const f = ((e.cyc || 0) + Math.min(1, (e.t + Math.max(0, Math.min(e.d, (now - e.at) / beat()))) / e.len)) / (echo ? 2 : 1);
+    const f = ((e.cyc || 0) + Math.min(1, (e.t + Math.max(0, Math.min(e.d, (now - e.at) / beat()))) / e.len));
     const arc = $("prArc"); if (arc) arc.style.strokeDashoffset = (100.5 * (1 - f)).toFixed(1);
   }
   if (e && e.at <= now) mark(e);
@@ -1341,13 +1337,13 @@ function stop(quiet) {
   lastNote = null;
   if (lastCell) { lastCell.classList.remove("on"); lastCell = null; }
   playing = false; looping = false;
-  document.body.classList.remove("playing", "yourturn");
+  document.body.classList.remove("playing");
   if (!quiet) { keepAwake(false); if (unmuteEl) unmuteEl.pause(); }   // nothing left "playing" on the lock screen
   showReps();
 }
 function finished() {
   stop();
-  if (practice) return;                                     // a practised passage just ends; the selection stays
+  if (practice) return;                                     // a practiced passage just ends; the selection stays
   document.querySelectorAll(".verse.cur").forEach(x => x.classList.remove("cur"));
   cursor = { v: 0, h: 0, s: 0 };
   const seq = sequence(), next = seq[seq.indexOf(unit) + 1];
@@ -1433,8 +1429,7 @@ function renderPractice() {
   document.querySelectorAll("#practice [data-rate]").forEach(b => { b.classList.toggle("on", +b.dataset.rate === cfg.prate); b.classList.toggle("done", +b.dataset.rate < cfg.prate); });
   $("prFill").style.width = `calc((100% - 18px) * ${cfg.prate / 2})`;
   $("prLoop").classList.toggle("on", cfg.ploop);
-  $("prEcho").classList.toggle("on", cfg.pecho);
-  $("prRing").classList.toggle("on", cfg.ploop || cfg.pecho);
+  $("prRing").classList.toggle("on", cfg.ploop);
 }
 function showReps() { const r = $("prReps"); if (r) r.textContent = playing ? `${reps}×` : ""; }
 function playPart() {
@@ -1528,7 +1523,7 @@ function toneRange() {
   if (start == null) { const first = formula(T.med), n = cfg.inton && first.inton.length ? first.inton[0].notes[0] : first.tenor.notes[0]; start = midiOf(n.p, T.clef) + sh; }
   return { lo: Math.min(...m), hi: Math.max(...m), start };
 }
-// the voice arc: Bass on the left to Soprano on the right, in the colours of the rose window
+// the voice arc: Bass on the left to Soprano on the right, in the colors of the rose window
 const VCOL = ["--glass-b", "--glass-v", "--s-green", "--glass-g", "--glass-r"];
 const myVoice = () => VOICES.reduce((b, v, i) => Math.abs(v[1] - cfg.recite) < Math.abs(VOICES[b][1] - cfg.recite) ? i : b, 0);
 function voiceArc() {
@@ -1549,11 +1544,11 @@ function voiceArc() {
   return `<svg width="328" height="${CY + 6}" viewBox="0 0 328 ${CY + 6}">${g}</svg>`;
 }
 // a ribbon dial like the home page's: the cell under the gold marker is chosen
-const centreOn = (d, b, smooth) => d.scrollTo({ left: b.offsetLeft - (d.clientWidth - b.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
+const centerOn = (d, b, smooth) => d.scrollTo({ left: b.offsetLeft - (d.clientWidth - b.offsetWidth) / 2, behavior: smooth ? "smooth" : "auto" });
 function fillDial(d, cells, onPick) {        // cells: [html, value, on, mark]
   d.innerHTML = cells.map(([h, v, on, mark]) => `<button class="dn ${on ? "on" : ""} ${mark ? "mark" : ""}" data-v="${v}"><i class="dv">${h}</i></button>`).join("");
   d.onPick = onPick;
-  const on = d.querySelector(".dn.on"); if (on) { d.dataset.quiet = 1; centreOn(d, on); requestAnimationFrame(() => { centreOn(d, on); delete d.dataset.quiet; }); }
+  const on = d.querySelector(".dn.on"); if (on) { d.dataset.quiet = 1; centerOn(d, on); requestAnimationFrame(() => { centerOn(d, on); delete d.dataset.quiet; }); }
 }
 function wireDial(d) {
   let t;
@@ -1647,7 +1642,6 @@ $("practice").addEventListener("click", e => {
   if (b.dataset.part) { selectVerse(sel ? sel.a.v : cursor.v, b.dataset.part); playPart(); }
   else if (b.dataset.rate) { cfg.prate = +b.dataset.rate; save(); renderPractice(); if (playing) playPart(); }
   else if (b.id === "prLoop") { cfg.ploop = !cfg.ploop; save(); renderPractice(); if (playing) playPart(); }
-  else if (b.id === "prEcho") { cfg.pecho = !cfg.pecho; save(); renderPractice(); if (playing) playPart(); else toast(cfg.pecho ? "Listen, then sing it back" : "Singing along"); }
 });
 // drag a gold handle along the score to move where the passage starts or ends
 { let drag = null;
@@ -1690,6 +1684,14 @@ function stopAll() { clearTimeout(contTimer); contTimer = null; if (playing) sto
 document.addEventListener("visibilitychange", () => { if (document.hidden) { if (!window.Android) stopAll(); } else refreshToday(); });
 
 renderHome();
+// show the page once it is laid out in its fonts (fitHome may tighten it for them), at most a short wait
+function reveal() {
+  if (!document.documentElement.classList.contains("boot")) return;
+  fitHome(); document.documentElement.classList.remove("boot"); document.documentElement.classList.add("revealed");
+  setTimeout(() => document.documentElement.classList.remove("revealed"), 500);
+}
+Promise.race([document.fonts?.ready || Promise.resolve(), new Promise(r => setTimeout(r, 1200))])
+  .then(() => requestAnimationFrame(() => requestAnimationFrame(reveal)));
 { // a link straight to a psalm: #u=22 (unit), optionally &o=7 (office)
   const m = location.hash.match(/u=(\d+)(?:&o=(\d+))?/);
   const okOffice = m && m[2] && PSALTER.days[+m[2]] && PSALTER.days[+m[2]][2].includes(+m[1]);

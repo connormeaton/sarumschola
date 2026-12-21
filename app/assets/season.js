@@ -1,4 +1,4 @@
-// The liturgical seasons and their colours, as shared by the Roman Catholic calendar and Anglican Common Worship.
+// The liturgical seasons and their colors, as shared by the Roman Catholic calendar and Anglican Common Worship.
 // Seasons only (no feasts):
 //   Advent         Advent Sunday – Dec 24            violet
 //   Christmas      Dec 25 – the Baptism of the Lord   white
@@ -23,21 +23,21 @@ const weekday = n => ((n % 7) + 7 + 4) % 7;                 // 0 = Sunday (day 0
 const adventSunday = y => { const x = dayNum(y, 12, 25); return x - (weekday(x) || 7) - 21; };   // the fourth Sunday before Christmas
 const baptismOfTheLord = y => { const e = dayNum(y, 1, 6); return e + (7 - weekday(e) || 7); };    // the Sunday after 6 January
 
-// → { name, colour } for a Date (its local calendar day)
+// → { name, color } for a Date (its local calendar day)
 function seasonOf(date) {
   const y = date.getFullYear(), n = dayNum(y, date.getMonth() + 1, date.getDate());
-  if (n >= adventSunday(y)) return n < dayNum(y, 12, 25) ? { name: "Advent", colour: "violet" } : { name: "Christmas", colour: "white" };
-  if (n <= baptismOfTheLord(y)) return { name: "Christmas", colour: "white" };
+  if (n >= adventSunday(y)) return n < dayNum(y, 12, 25) ? { name: "Advent", color: "violet" } : { name: "Christmas", color: "white" };
+  if (n <= baptismOfTheLord(y)) return { name: "Christmas", color: "white" };
   const E = easterDay(y);
-  if (n < E - 46) return { name: "Ordinary Time", colour: "green" };
-  if (n < E - 7) return { name: "Lent", colour: "violet" };
-  if (n < E) return { name: "Holy Week", colour: "red" };
-  if (n < E + 49) return { name: "Easter", colour: "white" };
-  if (n === E + 49) return { name: "Pentecost", colour: "red" };
-  return { name: "Ordinary Time", colour: "green" };
+  if (n < E - 46) return { name: "Ordinary Time", color: "green" };
+  if (n < E - 7) return { name: "Lent", color: "violet" };
+  if (n < E) return { name: "Holy Week", color: "red" };
+  if (n < E + 49) return { name: "Easter", color: "white" };
+  if (n === E + 49) return { name: "Pentecost", color: "red" };
+  return { name: "Ordinary Time", color: "green" };
 }
 
-// the accent for each colour, on the dark and the light page (white is shown as gold: it would vanish on paper)
+// the accent for each color, on the dark and the light page (white is shown as gold: it would vanish on paper)
 const SEASON_ACCENT = {
   violet: { dark: "#a98bc9", light: "#6b4a8f" },
   white:  { dark: "#d6aa5e", light: "#9a7322" },

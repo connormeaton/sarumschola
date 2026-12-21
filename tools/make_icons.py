@@ -7,7 +7,7 @@ rendered to PNGs by tests/render_icons.js). The geometry matches roseWindow() an
 import math, os
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-PAPER, LEAD = "#1B1613", "#0D0A08"   # the app's dark-mode colours: a dark ground, the glass glowing
+PAPER, LEAD = "#1B1613", "#0D0A08"   # the app's dark-mode colors: a dark ground, the glass glowing
 RUBY, BLUE, GOLD, VIOLET = "#D0384D", "#4A72C4", "#E8B947", "#8A5FB3"
 
 def P(r, a):

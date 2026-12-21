@@ -21,10 +21,10 @@ thirty-day cycle, with today's Morning and Evening Prayer psalms on the front pa
 ## Sources
 
 - Psalter text: the 1662 Book of Common Prayer, as transcribed by Lynda M. Howell (eskimo.com/~lhowell/bcp1662).
-- Latin psalter: the Vulgate text with accents from [Divinum Officium](https://github.com/DivinumOfficium/divinum-officium) (MIT licence), in `tools/sources/vulgate/`.
+- Latin psalter: the Vulgate text with accents from [Divinum Officium](https://github.com/DivinumOfficium/divinum-officium) (MIT license), in `tools/sources/vulgate/`.
 - Psalm tone formulas: [jgabc](https://github.com/bbloomf/jgabc) by Benjamin Bloomfield (public domain).
-- Syllable stresses: the CMU Pronouncing Dictionary (BSD licence).
+- Syllable stresses: the CMU Pronouncing Dictionary (BSD license).
 - Organ (the simpler one) and harp: the Fluid R3 GM soundfont by Frank Wen (CC BY 3.0), via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts); packed by `tools/build_samples.py`.
-- Pipe organ: the Gedackt 8' of the Bureå Funeral Chapel organ (Sweden), from the sample set by Lars Palo ([familjenpalo.se/vpo](https://familjenpalo.se/vpo/)), licensed [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/se/). Samples trimmed, looped, retuned and re-encoded by `tools/build_organ.py`; the derived `samples/pipe_organ.js` is under the same licence.
-- Solo tenor and baritone: [VocalSet](https://doi.org/10.5281/zenodo.1442513) (Wilkins, Seetharaman, Wahl & Pardo 2018), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); straight-tone notes retuned, lengthened and levelled by `tools/build_solo.py`.
-- Fonts: EB Garamond and Cinzel Decorative (SIL Open Font Licence).
+- Pipe organ: the Gedackt 8' of the Bureå Funeral Chapel organ (Sweden), from the sample set by Lars Palo ([familjenpalo.se/vpo](https://familjenpalo.se/vpo/)), licensed [CC BY-SA 2.5](https://creativecommons.org/licenses/by-sa/2.5/se/). Samples trimmed, looped, retuned and re-encoded by `tools/build_organ.py`; the derived `samples/pipe_organ.js` is under the same license.
+- Solo tenor and baritone: [VocalSet](https://doi.org/10.5281/zenodo.1442513) (Wilkins, Seetharaman, Wahl & Pardo 2018), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); straight-tone notes retuned, lengthened and leveled by `tools/build_solo.py`.
+- Fonts: EB Garamond and Cinzel Decorative (SIL Open Font License).

@@ -35,8 +35,8 @@ check("syllables and stresses: 'there-fore can I 'lack 'noth-ing", sy.map(s => (
   check("2027: Lent from Ash Wednesday Feb 10, Holy Week Mar 21–27, Easter Mar 28, Pentecost May 16, then Ordinary Time",
     on(2027, 2, 9) === "Ordinary Time" && on(2027, 2, 10) === "Lent" && on(2027, 3, 20) === "Lent" && on(2027, 3, 21) === "Holy Week" && on(2027, 3, 27) === "Holy Week" &&
     on(2027, 3, 28) === "Easter" && on(2027, 5, 15) === "Easter" && on(2027, 5, 16) === "Pentecost" && on(2027, 5, 17) === "Ordinary Time");
-  check("colours: Advent violet, Christmas white, Holy Week red, Ordinary Time green",
-    S.seasonOf(new Date(2026, 11, 15)).colour === "violet" && S.seasonOf(new Date(2026, 11, 26)).colour === "white" && S.seasonOf(new Date(2027, 2, 25)).colour === "red" && S.seasonOf(new Date(2027, 6, 1)).colour === "green");
+  check("colors: Advent violet, Christmas white, Holy Week red, Ordinary Time green",
+    S.seasonOf(new Date(2026, 11, 15)).color === "violet" && S.seasonOf(new Date(2026, 11, 26)).color === "white" && S.seasonOf(new Date(2027, 2, 25)).color === "red" && S.seasonOf(new Date(2027, 6, 1)).color === "green");
   check("Baptism of the Lord when Jan 6 is a Sunday (2030): Christmas runs to Jan 13", on(2030, 1, 13) === "Christmas" && on(2030, 1, 14) === "Ordinary Time");
 }
 
@@ -107,11 +107,11 @@ async function browser() {
     await b.open("file://" + path.join(A, "index.html"));
     for (let i = 0; i < 40 && !(await b.eval(`document.querySelectorAll("#dial .dn").length === 150`)); i++) await sleep(100);
     check("home: today's two offices; the 150 psalms ready to browse", await b.eval(`document.querySelectorAll("#today .office").length === 2 && document.querySelectorAll("#dial .dn").length === 150`));
-    check("home: the date shows today's season, and the accent takes its colour", await b.eval(`(() => { const s = seasonOf(new Date()), lbl = document.querySelector("#today .season");
-      return !!lbl && lbl.textContent.includes(s.name) && getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase() === SEASON_ACCENT[s.colour][document.documentElement.dataset.theme === "dark" ? "dark" : "light"]; })()`));
+    check("home: the date shows today's season, and the accent takes its color", await b.eval(`(() => { const s = seasonOf(new Date()), lbl = document.querySelector("#today .season");
+      return !!lbl && lbl.textContent.includes(s.name) && getComputedStyle(document.documentElement).getPropertyValue("--accent").trim().toLowerCase() === SEASON_ACCENT[s.color][document.documentElement.dataset.theme === "dark" ? "dark" : "light"]; })()`));
     check("home: dark, with the stone tracery behind the title and rose R1 in the O, by default", await b.eval(`document.documentElement.dataset.theme === "dark" && $("hdart").className.includes("stone") && $("homeRose").innerHTML === (d => (d.innerHTML = LOGOS.r1[1](), d.innerHTML))(document.createElement("span")) && !document.querySelector(".tryhint")`));
     await b.eval(`renderSettings()`);
-    check("Settings: appearance is just Light and Dark (dark by default); one rose, one header, no colour choice", await b.eval(`!!$("darkSw") && $("darkSw").classList.contains("on") && cfg.theme === "dark" && !document.getElementById("headChips") && !document.getElementById("logoChips") && !document.getElementById("colourChips") && Object.keys(LOGOS).join() === "r1" && Object.keys(HEADS).join() === "stone"`));
+    check("Settings: appearance is just Light and Dark (dark by default); one rose, one header, no color choice", await b.eval(`!!$("darkSw") && $("darkSw").classList.contains("on") && cfg.theme === "dark" && !document.getElementById("headChips") && !document.getElementById("logoChips") && !document.getElementById("colorChips") && Object.keys(LOGOS).join() === "r1" && Object.keys(HEADS).join() === "stone"`));
     await b.eval(`document.querySelector('#langHome [data-lang="la"]').click(); openUnit(U.findIndex(u => u.ps === 23), {})`); await sleep(500);
     check("Latin: choosing Latin on the home page sings the Vulgate", await b.eval(`cfg.lang === "la" && $("pLatin").textContent.startsWith("Vulgate 22") && document.querySelector(".verse").textContent.includes("Dó") && document.querySelector(".gloriahead").textContent === "Gloria Patri"`));
     await b.eval(`goHome(); document.querySelector('#langHome [data-lang="en"]').click()`);
@@ -182,13 +182,13 @@ async function browser() {
     await b.eval(`$("gloriaSw").click(); closeSheets()`);
     // practice: pick a passage, loop it slowly
     await b.eval(`$("practiceBtn").click()`);
-    check("practise starts with the current verse selected", await b.eval(`practice && sel.part === "verse" && document.querySelectorAll(".syl.sel").length > 5`));
+    check("practice starts with the current verse selected", await b.eval(`practice && sel.part === "verse" && document.querySelectorAll(".syl.sel").length > 5`));
     await b.eval(`document.querySelector('.syl[data-v="1"][data-h="1"][data-s="2"]').click(); document.querySelector('.syl[data-v="1"][data-h="1"][data-s="5"]').click()`);
     check("two taps pick a passage (4 syllables)", await b.eval(`document.querySelectorAll(".syl.sel").length === 4 && !pending`));
     await b.eval(`cfg.accomp = "both"; document.querySelector('[data-rate="2"]').click(); $("playBtn").click()`);
     await sleep(3200);
     check("the passage repeats, counting the times round", await b.eval(`playing && looping && reps >= 2 && cursor.v === 1 && cursor.h === 1 && cursor.s <= 5`));
-    check("practising with 'Drone + harp' chosen: the drone sounds, the harp stays silent, the setting is kept", await b.eval(`!!voice.drone && !voice.harp && cfg.accomp === "both"`));
+    check("practicing with 'Drone + harp' chosen: the drone sounds, the harp stays silent, the setting is kept", await b.eval(`!!voice.drone && !voice.harp && cfg.accomp === "both"`));
     check("the church echo is the same every time (a fixed, chosen response, not random), and a limiter guards the output", await b.eval(`(() => {
       const c = new OfflineAudioContext(2, 100, 44100), a = churchImpulse(c, .5).getChannelData(0), b2 = churchImpulse(c, .5).getChannelData(0);
       return a.every((x, i) => x === b2[i]) && a.some(x => x !== 0); })()`));
@@ -205,12 +205,10 @@ async function browser() {
       const m = (type, x, y) => b.send("Input.dispatchMouseEvent", { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
       await m("mousePressed", h.x, h.y); for (let i = 1; i <= 6; i++) await m("mouseMoved", h.x + (h.tx - h.x) * i / 6, h.y + (h.ty - 20 - h.y) * i / 6); await m("mouseReleased", h.tx, h.ty - 20); await sleep(300);
       check("dragging the start handle back three syllables widens the passage", await b.eval(`sel.a.s === ${h.s - 3} && sel.part === "pick" && sel.b.s === pointed[1].term.length - 1`)); }
-    await b.eval(`sel = { a: { v: 1, h: 1, s: 9 }, b: { v: 1, h: 1, s: 11 }, part: "pick" }; paintSel(); $("prEcho").click(); playPart()`);
-    for (let i = 0; i < 60 && !(await b.eval(`document.body.classList.contains("yourturn")`)); i++) await sleep(100);
-    check("listen, then you: after the passage is sung, the same notes light in silence for the singer", await b.eval(`cfg.pecho && document.body.classList.contains("yourturn") && events[evAt].silent && document.querySelector(".prturn .you") && getComputedStyle($("prTurn")).display !== "none"`));
-    await b.eval(`$("prEcho").click(); stop(); sel = { a: { v: 2, h: 0, s: 1 }, b: { v: 2, h: 0, s: 4 }, part: "pick" }; paintSel(); playPart()`); await sleep(800);
+    check("no \"your turn\" in the practice tool", await b.eval(`!$("prEcho") && !document.querySelector(".prturn") && !("pecho" in cfg)`));
+    await b.eval(`stop(); sel = { a: { v: 2, h: 0, s: 1 }, b: { v: 2, h: 0, s: 4 }, part: "pick" }; paintSel(); playPart()`); await sleep(800);
     await b.eval(`$("tonePill").click(); document.querySelector('.trow[data-t="2"]').click()`); await sleep(1200);
-    check("changing the tone while practising keeps the passage, and loops it", await b.eval(`practice && sel.a.v === 2 && sel.a.s === 1 && sel.b.s === 4 && playing && looping && cursor.v === 2`));
+    check("changing the tone while practicing keeps the passage, and loops it", await b.eval(`practice && sel.a.v === 2 && sel.a.s === 1 && sel.b.s === 4 && playing && looping && cursor.v === 2`));
     await b.eval(`stop(); $("setBtn").click(); $("gloriaSw").click(); $("gloriaSw").click(); closeSheets()`);
     check("a setting that re-draws the psalm keeps the practice passage", await b.eval(`sel.a.v === 2 && sel.a.s === 1 && sel.b.s === 4 && document.querySelectorAll(".syl.sel").length === 4`));
     await b.eval(`$("tonePill").click(); document.querySelector('.trow[data-t="8"]').click(); stop(); selectVerse(3, "verse"); document.querySelector('.verse[data-verse="4"]').dispatchEvent(new MouseEvent("click", { bubbles: true }))`);
@@ -247,7 +245,7 @@ async function browser() {
     // practice › first half: the whole first half, from the first syllable, with the intonation on verse 1
     await b.eval(`openUnit(U.findIndex(u => u.ps === 82), {}); 1`); await sleep(500);
     await b.eval(`setPractice(true); document.querySelector('[data-part="med"]').click(); stop(); 1`); await sleep(300);
-    check("Psalm 82, practise › First half on verse 1: starts with the intonation, the whole half selected", await b.eval(`sel.part === "med" && sel.a.v === 0 && sel.a.s === 0 && pointed[0].med[0].role === "inton" && document.querySelector('.syl[data-v="0"][data-h="0"][data-s="0"]').classList.contains("sel") && document.querySelectorAll('.syl[data-v="0"][data-h="0"].sel').length === pointed[0].med.length`));
+    check("Psalm 82, practice › First half on verse 1: starts with the intonation, the whole half selected", await b.eval(`sel.part === "med" && sel.a.v === 0 && sel.a.s === 0 && pointed[0].med[0].role === "inton" && document.querySelector('.syl[data-v="0"][data-h="0"][data-s="0"]').classList.contains("sel") && document.querySelectorAll('.syl[data-v="0"][data-h="0"].sel').length === pointed[0].med.length`));
     await b.eval(`selectVerse(2, "med"); 1`);
     check("…and on a later verse, from its first syllable to the colon", await b.eval(`sel.a.s === 0 && sel.b.h === 0 && sel.b.s === pointed[2].med.length - 1`));
     await b.eval(`setPractice(false); 1`);

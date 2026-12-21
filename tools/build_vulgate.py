@@ -3,7 +3,7 @@
 one entry per unit of the 1662 psalter (same order as PSALTER.units), so the monthly course works in either language.
 
 Source: tools/sources/vulgate/p1.txt … p150.txt from the Divinum Officium project
-(github.com/DivinumOfficium/divinum-officium, MIT licence), which marks the accent of every word of three or more
+(github.com/DivinumOfficium/divinum-officium, MIT license), which marks the accent of every word of three or more
 syllables and the mid-verse with "*". Numbering there is the Vulgate's (Greek) numbering."""
 import json, os, re, sys
 

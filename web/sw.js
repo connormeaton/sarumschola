@@ -22,7 +22,7 @@ self.addEventListener("fetch", e => {
   if (fresh) {
     const key = req.mode === "navigate" ? "index.html" : req;
     e.respondWith(fetch(req.url, { cache: "no-cache" })
-      .then(res => { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); return res; })
+      .then(res => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(key, copy)); } return res; })   // never keep an error page as the offline copy
       .catch(() => caches.match(key)));
     return;
   }

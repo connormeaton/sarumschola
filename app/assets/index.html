@@ -9,7 +9,8 @@
 <meta name="theme-color" content="#1b1613">
 <link rel="preload" href="fonts/EBGaramond.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="fonts/CinzelDecorative-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<script>document.documentElement.classList.add("boot"); setTimeout(() => document.documentElement.classList.remove("boot"), 3000);   // hidden until the home page is laid out (see reveal())
+<script>if (location.protocol === "http:" && /(^|\.)eatonconnor\.com$/.test(location.hostname)) location.replace("https:" + location.href.slice(5));   // always the secure address
+document.documentElement.classList.add("boot"); setTimeout(() => document.documentElement.classList.remove("boot"), 3000);   // hidden until the home page is laid out (see reveal())
 try { document.documentElement.dataset.theme = (JSON.parse(localStorage.getItem("sarumschola") || "{}").theme === "light") ? "light" : "dark"; } catch (e) { document.documentElement.dataset.theme = "dark"; }</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1544,7 +1545,7 @@ function voiceArc() {
     const rm = (R0 + R1) / 2 + 6, x = (CX + rm * Math.cos(mid)).toFixed(1), y = (CY + rm * Math.sin(mid)).toFixed(1), rot = (mid * 180 / Math.PI + 90).toFixed(1);
     g += `<g data-recite="${VOICES[i][1]}" role="button" aria-label="${VOICES[i][0]}" style="transform:translate(${(lift * Math.cos(mid)).toFixed(1)}px,${(lift * Math.sin(mid)).toFixed(1)}px)">
       <path d="${seg(i)}" fill="${mine ? c : `color-mix(in srgb, ${c} 26%, var(--card))`}" ${mine ? `stroke="var(--card)" stroke-width="3" filter="url(#vsh)"` : ""}/>
-      <text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" fill="${mine ? "var(--card)" : c}" style="font-size:${mine ? 17.5 : 15}px;font-weight:${mine ? 700 : 500}">${VOICES[i][0]}</text></g>`;
+      <text x="${x}" y="${y}" transform="rotate(${rot} ${x} ${y})" fill="${mine ? "var(--card)" : "color-mix(in srgb, var(--ink) 88%, transparent)"}" style="font-size:${mine ? 17.5 : 16}px;font-weight:${mine ? 700 : 500}">${VOICES[i][0]}</text></g>`;
   });
   g += `<path d="M${CX - R0 + 6} ${CY} A${R0 - 6} ${R0 - 6} 0 0 1 ${CX + R0 - 6} ${CY}Z" fill="var(--paper)" stroke="var(--rule)"/>`;
   return `<svg width="328" height="${CY + 6}" viewBox="0 0 328 ${CY + 6}">${g}</svg>`;

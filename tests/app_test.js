@@ -114,6 +114,11 @@ async function browser() {
     check("first opening: a note points to the (i) how-to, once", await b.eval(`(() => { delete cfg.howtoHint; document.getElementById("hint")?.remove(); showHint();
       const h = $("hint"), ok = !!h && h.textContent.includes("how-to") && $("aboutBtn").classList.contains("hinted") && cfg.howtoHint === true;
       h.remove(); $("aboutBtn").classList.remove("hinted"); showHint(); return ok && !$("hint"); })()`));
+    check("voice picker: the unchosen voices are labelled in the text color, not their own dim glass", await b.eval(`(() => { renderSettings();
+      const t = [...document.querySelectorAll("#voiceArc text")]; return t.length === 5 && t.filter(x => x.getAttribute("fill").includes("--ink")).length === 4; })()`));
+    check("on the website, the plain http address moves to https (the page and the how-to)", [fs.readFileSync(path.join(__dirname, "../app/assets/index.html"), "utf8"), fs.readFileSync(path.join(__dirname, "../web/howto/index.html"), "utf8")]
+      .every(h => /location\.protocol === "http:" && [^\n]*eatonconnor[^\n]*location\.replace\("https:"/.test(h)) &&
+      /if \(res\.ok\) \{ const copy/.test(fs.readFileSync(path.join(__dirname, "../web/sw.js"), "utf8")));
     check("no light/dark button on the psalm page (dark mode is in Settings)", await b.eval(`!document.querySelector(".themebtn") && !!$("darkSw")`));
     check("Settings: appearance is just Light and Dark (dark by default); one rose, one header, no color choice", await b.eval(`!!$("darkSw") && $("darkSw").classList.contains("on") && cfg.theme === "dark" && !document.getElementById("headChips") && !document.getElementById("logoChips") && !document.getElementById("colorChips") && Object.keys(LOGOS).join() === "r1" && Object.keys(HEADS).join() === "stone"`));
     await b.eval(`document.querySelector('#langHome [data-lang="la"]').click(); openUnit(U.findIndex(u => u.ps === 23), {})`); await sleep(500);
